@@ -1,10 +1,10 @@
 {
- "generated_kst": "2026-12-12 03:16",
+ "generated_kst": "2026-12-12 07:41",
  "market_date": "2026-12-11",
  "problems": [
   "가격 데이터를 못 받은 종목 1개: QRVO",
   "시가총액: UnicodeEncodeError: 'latin-1' codec can't encode characters in position 0-1: ordinal not in range(256)",
-  "재무 정보: 아직 256개 종목은 다음 실행 때 받아요 (하루 160개씩)",
+  "재무 정보: 아직 96개 종목은 다음 실행 때 받아요 (하루 160개씩)",
   "AI 요약(_gemini): 'latin-1' codec can't encode character '\\ub85c' in position 7: ordinal not in range(256)",
   "번역: Server Error: You made too many requests to the server.According to google, you are allowed to make 5 requests per secon",
   "번역: Server Error: You made too many requests to the server.According to google, you are allowed to make 5 requests per secon",
@@ -70,10 +70,13 @@
   "AI 요약(_gemini): 'latin-1' codec can't encode character '\\ub85c' in position 7: ordinal not in range(256)",
   "AI 요약(_gemini): 'latin-1' codec can't encode character '\\ub85c' in position 7: ordinal not in range(256)",
   "AI 요약(_gemini): 'latin-1' codec can't encode character '\\ub85c' in position 7: ordinal not in range(256)",
-  "AI 요약(_gemini): 'latin-1' codec can't encode character '\\ub85c' in position 7: ordinal not in range(256)",
   "번역: Server Error: You made too many requests to the server.According to google, you are allowed to make 5 requests per secon",
   "AI 요약(_gemini): 'latin-1' codec can't encode character '\\ub85c' in position 7: ordinal not in range(256)",
   "번역: Server Error: You made too many requests to the server.According to google, you are allowed to make 5 requests per secon",
-  "대가 글 ARK 리서치: 403 Client Error: Forbidden for url: https://www.ark-invest.com/articles"
+  "대가 글 ARK 리서치: 403 Client Error: Forbidden for url: https://www.ark-invest.com/articles",
+  "AI 요약(_gemini): 'latin-1' codec can't encode character '\\ub85c' in position 7: ordinal not in range(256)",
+  "번역: Server Error: You made too many requests to the server.According to google, you are allowed to make 5 requests per secon",
+  "AI 요약(_gemini): 'latin-1' codec can't encode character '\\ub85c' in position 7: ordinal not in range(256)",
+  "번역: Server Error: You made too many requests to the server.According to google, you are allowed to make 5 requests per secon"
  ]
 }
