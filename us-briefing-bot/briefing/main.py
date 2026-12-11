@@ -1,0 +1,225 @@
+"""브리핑 봇 실행 파일.
+
+    python -m briefing.main            # 실제 실행 (자료 수집 → 텔레그램 + 웹페이지)
+    python -m briefing.main --demo     # 가짜 데이터로 화면만 확인 (인터넷 필요 없음)
+    python -m briefing.main --no-send  # 텔레그램은 보내지 않고 웹페이지만 만들기
+"""
+import json
+import os
+import sys
+
+import json as _json
+from datetime import timedelta
+
+from . import (calendar_events, caps, congress, digest, options_store, feeds, fundamentals, insider, llm, macro, market, moneyflow, options,
+               prices, screener, sec, universe)
+from .render_html import render_page
+from .telegram import build_message, send_telegram
+from .util import NY, PROBLEMS, ROOT, load_config, load_state, now_kst, safe, save_state
+
+
+def page_url() -> str:
+    if os.environ.get("PAGE_URL"):
+        return os.environ["PAGE_URL"]
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    if "/" in repo:
+        owner, name = repo.split("/", 1)
+        return f"https://{owner.lower()}.github.io/{name}/"
+    return ""
+
+
+def numbers_text(d: dict) -> str:
+    lines = []
+    for group in ("us", "futures", "macro_q"):
+        for q in d.get(group) or []:
+            lines.append(f"{q['name']}: {q['price']:,.2f} ({q['chg_pct']:+.2f}%)")
+    if d.get("vix"):
+        lines.append(f"VIX: {d['vix']['price']:.2f} ({d['vix']['chg_pct']:+.2f}%)")
+    if d.get("fg"):
+        lines.append(f"CNN 공포탐욕지수: {d['fg']['score']} ({d['fg']['rating']})")
+    for s in sorted(d.get("sectors") or [], key=lambda x: -x["chg_pct"]):
+        lines.append(f"섹터 {s['name']}({s['etf']}): {s['chg_pct']:+.2f}%")
+    movers = sorted((r for r in d.get("uni_rows", []) if r.get("ch") is not None and (r.get("dv") or 0) > 5e8),
+                    key=lambda r: r["ch"])
+    if movers:
+        lines.append("크게 내린 대형주: " + ", ".join(f"{r['t']} {r['ch']:+.1f}%" for r in movers[:6]))
+        lines.append("크게 오른 대형주: " + ", ".join(f"{r['t']} {r['ch']:+.1f}%" for r in movers[-6:][::-1]))
+    return "\n".join(lines)
+
+
+def collect(cfg: dict, state: dict) -> dict:
+    d = {"generated_kst": now_kst().strftime("%Y-%m-%d %H:%M"), "page_url": page_url()}
+    ny_today = now_kst().astimezone(NY).date()
+
+    # 1) 종목 목록 + 가격을 한꺼번에 받기 (야후 요청을 줄이려고 한 번에 모음)
+    uni = safe("종목 목록", universe.build, cfg, default={}) or {}
+    groups = [cfg["us_indices"], cfg["futures"], cfg["global_indices"], cfg["macro_quotes"], cfg["vix_term"],
+              {"^VIX": "VIX"}, {k: v["name"] for k, v in cfg["sectors"].items()}]
+    extra = [t for g in groups for t in g]
+    frames = safe("가격 수집", prices.download_all, extra + list(uni), default={}) or {}
+
+    q = lambda m: prices.quotes_from(frames, m)  # noqa: E731
+    d["us"], d["futures"] = q(cfg["us_indices"]), q(cfg["futures"])
+    d["global"], d["macro_q"] = q(cfg["global_indices"]), q(cfg["macro_quotes"])
+    d["vix_term"] = q(cfg["vix_term"])
+    vix = q({"^VIX": "VIX"})
+    d["vix"] = vix[0] if vix else None
+    d["fg"] = safe("공포탐욕지수", market.get_fear_greed)
+    sq = {x["ticker"]: x for x in q({**{k: v["name"] for k, v in cfg["sectors"].items()},
+                                     **{t: t for v in cfg["sectors"].values() for t in v["leaders"]}})}
+    d["sectors"] = [{
+        "etf": etf, "name": v["name"], "chg_pct": sq[etf]["chg_pct"],
+        "leaders": [{"ticker": t, "chg_pct": sq[t]["chg_pct"]} for t in v["leaders"] if t in sq],
+    } for etf, v in cfg["sectors"].items() if etf in sq]
+    d["market_date"] = market.last_trading_day(d["us"])
+    d["holiday"] = bool(d["market_date"]) and d["market_date"] != ny_today.isoformat()
+
+    # 2) 종목별 지표 + 시가총액 → 히트맵·거래대금·검색에 쓰는 표
+    met = {t: safe(f"{t} 지표", prices.metrics, frames[t]) for t in uni if t in frames}
+    met = {t: m for t, m in met.items() if m}
+    cap = safe("시가총액", caps.market_caps, uni, {t: m["p"] for t, m in met.items()}, state, default={}) or {}
+    rows = []
+    for t, u in uni.items():
+        m = met.get(t)
+        if not m:
+            continue
+        rows.append({"t": t, "n": u["n"], "s": u["s"], "g": u["g"], "etf": u.get("etf", False), "c": cap.get(t),
+                     **{k: (round(v, 4) if isinstance(v, float) else v) for k, v in m.items()
+                        if k in ("p", "ch", "w", "m1", "m3", "ytd", "dv", "dv20", "vr", "rsi", "ma20", "ma50", "ma200", "hi52", "lo52", "f1", "f5")}})
+    d["uni_rows"] = rows
+    d["_series"] = {t: {"d": [x.strftime("%Y-%m-%d") for x in frames[t].index[-252:]],
+                        "c": [round(float(v), 2) for v in frames[t]["Close"].iloc[-252:]]}
+                    for t in uni if t in frames}
+
+    # 2-1) 재무지표·회사 소개 (하루 최대 160종목씩 새로 받음)
+    fundamentals.set_cfg(cfg)
+    d["_fund"] = safe("재무 정보", fundamentals.refresh, uni, cap, default={}) or {}
+    for r in rows:
+        f = d["_fund"].get(r["t"], {})
+        if f.get("earn"):
+            r["ed"] = f["earn"]
+
+    # 3) 옵션 (여러 종목 미리 계산)
+    d["options"] = safe("옵션", options_store.run, cfg.get("options_symbols", []), uni, cap, met, ny_today, default={}) or {}
+    d["opt_index"] = options_store.load_index()
+    d["opt_core"] = cfg.get("options_symbols", [])
+
+    # 4) 연준·경제지표·공시
+    d["fed"] = safe("연준", macro.fed_news, default=[])
+    d["fred"] = safe("FRED 지표", macro.fred_latest, cfg["fred_series"], default=[])
+    econ = safe("발표 일정", macro.release_calendar, cfg["calendar_keywords"], 45, 7, default=[]) or []
+    d["calendar"] = [c for c in econ if ny_today.isoformat() <= c["date"] <= (ny_today + timedelta(days=7)).isoformat()]
+    d["events"] = safe("일정", calendar_events.build, ny_today - timedelta(days=7), ny_today + timedelta(days=45), econ,
+                       d["_fund"], cap, {t: u["n"] for t, u in uni.items()}, default=[]) or []
+    d["filings_all"] = safe("SEC 공시", sec.latest_filings, default={}) or {}
+    d["filings"] = d["filings_all"].get("8-K", [])
+
+    # 5) 임원 매매·13F
+    d["insider"] = safe("임원 매매", insider.insider_trades, cfg["insider_min_buy_k"], cfg["insider_min_sell_k"],
+                        default={"buys": [], "sells": []})
+    c13 = ROOT / "state" / "13f.json"
+    try:
+        cache13 = _json.loads(c13.read_text(encoding="utf-8")) if c13.exists() else {}
+    except Exception:  # noqa: BLE001
+        cache13 = {}
+    pf = safe("13F", sec.guru_portfolios, cfg["gurus"], cache13, state.get("13f_seen", []),
+              default={"funds": [], "consensus": {}, "seen": []})
+    d["funds"], d["consensus"] = pf["funds"], pf["consensus"]
+    d["guru_changes"] = [f for f in pf["funds"] if f.get("new")]
+    state["13f_seen"] = list(dict.fromkeys(state.get("13f_seen", []) + pf["seen"]))
+    c13.write_text(_json.dumps(cache13, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    # 의회 의원 거래
+    d["congress"] = safe("의회 거래", congress.trades, default=[]) or []
+    d["congress_sum"] = congress.summary(d["congress"])
+
+    # 머니플로우 (추정)
+    d["flows"] = {"sectors": moneyflow.sector_flows(rows), "lev": moneyflow.leveraged_sentiment(rows),
+                  "opt": moneyflow.option_flows(d["options"])}
+
+    # 6) 종목발굴
+    d["screens"] = safe("종목발굴", screener.run, uni, met, d["insider"].get("buys", []), default={}) or {}
+
+    # 7) 뉴스: 전부 번역 + AI 요약
+    heads = safe("뉴스", feeds.headlines, cfg["news_feeds"], default=[]) or []
+    d["news"] = safe("뉴스 번역", llm.translate_headlines, heads, cfg, default=heads) or heads
+    d["digest"] = digest.build(d)
+    upcoming = "\n".join(f"{e['d']} {e['title']} {e.get('time') or ''}" for e in d["events"]
+                          if e["d"] >= ny_today.isoformat() and e["imp"] >= 2)[:1500]
+    story = safe("AI 시장 요약", llm.market_story, numbers_text(d) + "\n" + "\n".join(d["digest"]), heads, d["fed"], cfg, upcoming) or {}
+    why = {}
+    for n in story.get("news", []):
+        try:
+            why[int(n["i"])] = n.get("why", "")
+        except (KeyError, ValueError, TypeError):
+            pass
+    for i, n in enumerate(d["news"]):
+        n["i"] = i
+        n["why"] = why.get(i, "")
+        n["top"] = i in why
+    fed_map = {f"F{i}": f for i, f in enumerate(d["fed"])}
+    fed_out = []
+    for f in story.get("fed", []):
+        src = fed_map.get(str(f.get("i")))
+        if src:
+            fed_out.append({**src, "ko": f.get("ko", ""), "point": f.get("point", "")})
+    if not fed_out and d["fed"]:
+        fed_out = [{**f, "ko": k, "point": ""} for f, k in zip(d["fed"], llm.translate([f["title"] for f in d["fed"]]))]
+    d["story"] = {"headline": story.get("headline", ""), "reasons": story.get("reasons", []), "fed": fed_out,
+                  "summary": story.get("summary", []), "watch": story.get("watch", [])}
+
+    # 8) 투자 대가들의 새 글
+    posts = safe("대가 새 글", feeds.new_expert_posts, cfg["experts"], state, default=[]) or []
+    for p in posts:
+        s = safe("대가 글 요약", llm.expert_summary, p["source"], p["title"], p["text"], cfg) or {}
+        p.update(title_ko=s.get("title_ko") or (llm.translate([p["title"]]) or [p["title"]])[0],
+                 summary=s.get("summary", []), takeaway=s.get("takeaway", ""))
+        p.pop("text", None)
+    d["experts"] = posts
+    return d
+
+
+def main():
+    demo = "--demo" in sys.argv
+    cfg = load_config()
+    if not demo:
+        from .secrets_check import check
+        check()
+    if demo:
+        from .demo import demo_data
+        d = demo_data(cfg)
+        state = {}
+    else:
+        state = load_state()
+        d = collect(cfg, state)
+    d["problems"] = list(PROBLEMS)
+
+    out_dir = ROOT / ("demo_output" if demo else "docs")
+    (out_dir / "archive").mkdir(parents=True, exist_ok=True)
+    if d.get("_fund") or d.get("_series"):
+        uni_s = {r["t"]: {"s": r["s"]} for r in d.get("uni_rows", [])}
+        fundamentals.stock_files(d.get("_fund", {}), uni_s, out_dir / "stocks", d.get("_series"),
+                                 fundamentals.sector_medians(d.get("_fund", {}), uni_s))
+    html = render_page(d, "A")
+    (out_dir / "index.html").write_text(html, encoding="utf-8")
+    (out_dir / "b.html").write_text(render_page(d, "B"), encoding="utf-8")
+    if d.get("market_date"):
+        (out_dir / "archive" / f"{d['market_date']}.html").write_text(html, encoding="utf-8")
+
+    msg = build_message(d)
+    (out_dir / "telegram_preview.txt").write_text(msg, encoding="utf-8")
+    if not demo:
+        if "--no-send" not in sys.argv:
+            err = send_telegram(msg)
+            if err:
+                PROBLEMS.append(f"텔레그램 전송 실패: {err}")
+        d["problems"] = list(PROBLEMS)
+        (ROOT / "state" / "last_run.json").write_text(
+            json.dumps({k: d.get(k) for k in ("generated_kst", "market_date", "problems")}, ensure_ascii=False, indent=1),
+            encoding="utf-8")
+        save_state(state)
+    print("완료. 문제", len(PROBLEMS), "건")
+
+
+if __name__ == "__main__":
+    main()
