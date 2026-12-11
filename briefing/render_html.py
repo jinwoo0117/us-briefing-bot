@@ -1,0 +1,602 @@
+"""대시보드 웹페이지(HTML) 만들기. 휴대폰 화면 우선, 탭 구조.
+
+화면에 그리는 일 대부분은 app_js.py가 하고, 여기서는 틀과 데이터를 넣습니다.
+"""
+import html
+import json
+from datetime import date
+
+from .app_js import JS
+from .glossary import CATEGORIES, all_terms
+from .screener import SCREENS
+from .styles import CSS
+
+GL = all_terms()
+GL_ID = {g["t"]: g["id"] for g in GL}
+WEEK = "월화수목금토일"
+FONT = "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+
+
+def e(s) -> str:
+    return html.escape("" if s is None else str(s))
+
+
+def num(v, nd=2):
+    return "-" if v is None else f"{v:,.{nd}f}"
+
+
+def pill(p, nd=2):
+    if p is None:
+        return '<span class="pill flat">-</span>'
+    c = "up" if p > 0.005 else ("down" if p < -0.005 else "flat")
+    arrow = "▲" if c == "up" else ("▼" if c == "down" else "")
+    return f'<span class="pill {c}">{arrow}{abs(p):.{nd}f}%</span>'
+
+
+def T(label: str, term: str | None = None) -> str:
+    gid = GL_ID.get(term or label)
+    return f'<button class="tm" data-id="{gid}">{e(label)}</button>' if gid else e(label)
+
+
+def row(name, value, chg, term=None, sub=""):
+    sub_html = f'<div class="sm">{sub}</div>' if sub else ""
+    return (f'<div class="row"><div class="nm">{T(name, term) if term else e(name)}{sub_html}</div>'
+            f'<div class="vl">{value}</div>{pill(chg)}</div>')
+
+
+def nice_date(s):
+    try:
+        d = date.fromisoformat(s)
+        return f"{d.month}월 {d.day}일 ({WEEK[d.weekday()]})"
+    except (TypeError, ValueError):
+        return e(s)
+
+
+def jdump(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
+def diverging_bars(rows, label_w=92, fmt="{:+.2f}%", axis="{:+.1f}%", legend=("상승", "하락")):
+    if not rows:
+        return '<p class="empty">자료를 가져오지 못했어요.</p>'
+    rows = sorted(rows, key=lambda r: -r["value"])
+    W, rh, pad = 420, 28, 58
+    H = rh * len(rows) + 24
+    m = max(abs(r["value"]) for r in rows) or 1
+    half = (W - label_w - pad * 2) / 2
+    cx = label_w + pad + half
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="등락률 막대그래프">']
+    for t in (-m, 0, m):
+        x = cx + t / m * half
+        o.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="2" y2="{H-20}" stroke="var(--line)" stroke-width="{1.5 if t == 0 else 1}"/>'
+                 f'<text x="{x:.1f}" y="{H-5}" font-size="11" fill="var(--ink2)" text-anchor="middle">{axis.format(t)}</text>')
+    for i, r in enumerate(rows):
+        y = 2 + i * rh
+        v = r["value"]
+        w = max(abs(v) / m * half, 2)
+        x = cx if v >= 0 else cx - w
+        col = "var(--up)" if v >= 0 else "var(--down)"
+        tx, anc = (cx + w + 5, "start") if v >= 0 else (cx - w - 5, "end")
+        o.append(f'<g data-tip="{e(r.get("tip", ""))}"><rect x="0" y="{y}" width="{W}" height="{rh}" fill="transparent"/>'
+                 f'<text x="{label_w - 4}" y="{y + 18}" font-size="13" fill="var(--ink)" text-anchor="end">{e(r["label"])}</text>'
+                 f'<rect x="{x:.1f}" y="{y + 6}" width="{w:.1f}" height="{rh - 12}" rx="4" fill="{col}"/>'
+                 f'<text x="{tx:.1f}" y="{y + 18}" font-size="12" fill="var(--ink2)" text-anchor="{anc}">{fmt.format(v)}</text></g>')
+    o.append("</svg>")
+    return (f'<div class="legend"><span><i style="background:var(--up)"></i>{legend[0]}</span>'
+            f'<span><i style="background:var(--down)"></i>{legend[1]}</span><span>막대를 누르면 자세히</span></div>' + "".join(o))
+
+
+def vix_term_chart(vt):
+    if len(vt) < 2:
+        return '<p class="empty">자료 없음</p>'
+    W, H, px, top, bot = 420, 150, 36, 24, 34
+    vals = [q["price"] for q in vt]
+    lo, hi = min(vals) * 0.9, max(vals) * 1.08
+    xs = [px + i * (W - 2 * px) / (len(vt) - 1) for i in range(len(vt))]
+    ys = [top + (hi - v) / (hi - lo) * (H - top - bot) for v in vals]
+    pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
+    o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="VIX 기간구조">',
+         f'<line x1="{px}" x2="{W - px}" y1="{H - bot}" y2="{H - bot}" stroke="var(--line)"/>',
+         f'<polyline points="{pts}" fill="none" stroke="var(--accent)" stroke-width="2"/>']
+    for x, y, q in zip(xs, ys, vt):
+        o.append(f'<g data-tip="{e(q["name"])} {q["price"]:.2f} ({q["chg_pct"]:+.1f}%)"><circle cx="{x:.1f}" cy="{y:.1f}" r="12" fill="transparent"/>'
+                 f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>'
+                 f'<text x="{x:.1f}" y="{y - 10:.1f}" font-size="12.5" font-weight="700" fill="var(--ink)" text-anchor="middle">{q["price"]:.1f}</text>'
+                 f'<text x="{x:.1f}" y="{H - 14}" font-size="11.5" fill="var(--ink2)" text-anchor="middle">{e(q["name"])}</text></g>')
+    o.append("</svg>")
+    back = vals[0] > vals[-1]
+    msg = ("단기 변동성이 장기보다 높은 백워데이션이에요. 당장의 불안이 큰 상태예요." if back
+           else "장기로 갈수록 높아지는 콘탱고예요. 시장이 당장 큰 충격을 걱정하지 않는 평소 모습이에요.")
+    return "".join(o) + f'<p class="note">{T("백워데이션") if back else T("콘탱고")}: {msg}</p>'
+
+
+# ── 탭: 시장 ─────────────────────────────────
+def rate_row(name, val, bp, term=None, sub=""):
+    c = "up" if bp and bp > 0.5 else ("down" if bp and bp < -0.5 else "flat")
+    chip = f'<span class="pill {c}">{"▲" if c == "up" else "▼" if c == "down" else ""}{abs(bp):.0f}bp</span>' if bp is not None else '<span class="pill flat">-</span>'
+    sub_html = f'<div class="sm">{sub}</div>' if sub else ""
+    return (f'<div class="row"><div class="nm">{T(name, term) if term else e(name)}{sub_html}</div>'
+            f'<div class="vl">{val:.2f}%</div>{chip}</div>')
+
+
+def news_li(n):
+    title = e(n.get("ko") or n.get("title"))
+    head = f'<a href="{e(n["link"])}" target="_blank" rel="noopener">{title}</a>' if n.get("link") else title
+    why = f'<div class="w">{e(n["why"])}</div>' if n.get("why") else ""
+    return f'<li><div class="t"><span class="tag">{e(n.get("cat", ""))}</span>{head}</div>{why}<div class="o">{e(n.get("source"))}</div></li>'
+
+
+def panel_market(d):
+    st = d.get("story") or {}
+    P = []
+    summ = "".join(f"<p>{e(x)}</p>" for x in st.get("summary", []))
+    dig = "".join(f"<li>{e(x)}</li>" for x in d.get("digest", []))
+    watch = "".join(f"<li>{e(x)}</li>" for x in st.get("watch", []))
+    reasons = "".join(f"<li>{e(r)}</li>" for r in st.get("reasons", []))
+    P.append('<div class="card digest-card"><h2>오늘 증시 요약</h2>' +
+             (f'<div class="prose">{summ}</div>' if summ else "") +
+             (f'<h3>왜 움직였나</h3><ul class="reasons">{reasons}</ul>' if reasons else "") +
+             (f'<h3>숫자로 본 오늘</h3><ul class="reasons">{dig}</ul>' if dig else "") +
+             (f'<h3>다음 장에서 볼 것</h3><ul class="reasons">{watch}</ul>' if watch else "") +
+             '<p class="note">요약 문단은 AI가 오늘 숫자와 뉴스 헤드라인만 근거로 썼어요. "숫자로 본 오늘"은 계산으로 만든 부분이라 항상 나와요.</p></div>')
+    top = [n for n in d.get("news", []) if n.get("top")] or [n for n in d.get("news", []) if n.get("imp", 0) >= 3]
+    items = "".join(news_li(n) for n in top[:8])
+    P.append(f'<div class="card"><h2>오늘의 주요 뉴스</h2><ul class="list">{items or "<li class=empty>주요 뉴스를 고르지 못했어요. 뉴스 탭에서 전체를 볼 수 있어요.</li>"}</ul>'
+             '<button class="more-btn" onclick="openTab(\'news\',true)">뉴스 전체 보기</button></div>')
+    fg, vix = d.get("fg"), d.get("vix")
+    mood = ['<div class="card"><h2>투자 심리</h2>']
+    if fg:
+        mood.append(f'<div class="sm">{T("CNN 공포탐욕지수")}</div><div class="fg"><span class="num">{fg["score"]}</span>'
+                    f'<b>{e(fg["rating"])}</b></div><div class="meter"><i style="left:{fg["score"]}%"></i></div>'
+                    '<div class="scale"><span>0 극단적 공포</span><span>극단적 탐욕 100</span></div>'
+                    f'<div class="ago"><span>전일 {fg["prev_close"]}</span><span>1주 전 {fg["week_ago"]}</span><span>1달 전 {fg["month_ago"]}</span></div>')
+    if vix:
+        mood.append('<div class="rows" style="margin-top:8px">' +
+                    row("VIX 공포지수", num(vix["price"]), vix["chg_pct"], "VIX (변동성 지수)", "20 위면 불안, 30 위면 공포 국면") + "</div>")
+    mood.append("</div>")
+    P.append("".join(mood))
+    P.append('<div class="card"><h2>지수 선물</h2><div class="rows two">' +
+             "".join(row(q["name"], num(q["price"]), q["chg_pct"], "선물") for q in d.get("futures", [])) +
+             '</div><p class="note">선물은 거의 24시간 거래돼서 이 페이지를 만든 시점의 값이에요.</p></div>')
+    # 금리: 2년(FRED) · 10년 · 30년(야후)
+    rates = []
+    fred = {r.get("id"): r for r in d.get("fred", [])}
+    if "DGS2" in fred and fred["DGS2"].get("prev") is not None:
+        r2 = fred["DGS2"]
+        rates.append(rate_row("미국 2년물 금리", r2["value"], (r2["value"] - r2["prev"]) * 100, "2년물 국채금리", f"FRED {str(r2['date'])[5:]} 기준"))
+    mq = {q["ticker"]: q for q in d.get("macro_q", [])}
+    for t, nm, term in (("^TNX", "미국 10년물 금리", "10년물 국채금리"), ("^TYX", "미국 30년물 금리", "국채")):
+        if t in mq:
+            q = mq[t]
+            prev = q["price"] / (1 + q["chg_pct"] / 100)
+            rates.append(rate_row(nm, q["price"], (q["price"] - prev) * 100, term))
+    if "DGS2" in fred and "^TNX" in mq:
+        spread = mq["^TNX"]["price"] - fred["DGS2"]["value"]
+        rates.append(f'<div class="row"><div class="nm">{T("장단기 금리차")} (10년-2년)</div><div class="vl">{spread:+.2f}%p</div>'
+                     f'<span class="pill {"down" if spread < 0 else "flat"}">{"역전" if spread < 0 else "정상"}</span></div>')
+    terms = {"DX-Y.NYB": "달러인덱스 (DXY)", "KRW=X": "원/달러 환율", "CL=F": "WTI 유가", "GC=F": "금"}
+    others = "".join(row(q["name"], num(q["price"]), q["chg_pct"], terms.get(q["ticker"])) for q in d.get("macro_q", [])
+                     if q["ticker"] not in ("^TNX", "^TYX"))
+    P.append(f'<div class="card"><h2>금리</h2><div class="rows">{"".join(rates)}</div>'
+             '<p class="note">금리 변화는 bp(0.01%p) 단위예요. 2년물은 연준 금리 기대를, 10·30년물은 경기·물가·재정 기대를 반영해요.</p></div>'
+             f'<div class="card"><h2>달러 · 원자재</h2><div class="rows two">{others}</div></div>')
+    rows = [{"label": x["name"], "value": x["chg_pct"],
+             "tip": f'{x["name"]} ({x["etf"]}) {x["chg_pct"]:+.2f}%\n대장주: ' + ", ".join(f'{l["ticker"]} {l["chg_pct"]:+.1f}%' for l in x["leaders"])}
+            for x in d.get("sectors", [])]
+    lead = "".join(f'<tr><td>{e(x["name"])}<div class="sm">{e(x["etf"])}</div></td><td class="r">{pill(x["chg_pct"])}</td><td>' +
+                   " ".join(f'<span style="white-space:nowrap;margin-right:8px">{e(l["ticker"])} {pill(l["chg_pct"], 1)}</span>' for l in x["leaders"]) +
+                   "</td></tr>" for x in sorted(d.get("sectors", []), key=lambda z: -z["chg_pct"]))
+    P.append(f'<div class="card"><h2>섹터 등락</h2><p class="sub" style="margin:-4px 0 10px">{T("섹터 ETF (SPDR)")} 기준</p>{diverging_bars(rows)}'
+             f'<details class="more"><summary>섹터별 대장주 보기</summary><div class="scroll"><table class="tbl">{lead}</table></div></details></div>')
+    g = [{"label": q["name"], "value": q["chg_pct"], "tip": f'{q["name"]} {num(q["price"])}\n{q["date"]} 기준'} for q in d.get("global", [])]
+    P.append(f'<div class="card"><h2>세계 증시</h2>{diverging_bars(g)}<p class="note">아시아·유럽은 각 시장의 마지막 거래일 기준이에요.</p></div>')
+    return "".join(P)
+
+
+def panel_rank(d):
+    sec = {}
+    for r in d.get("uni_rows", []):
+        if r.get("etf") or not r.get("dv"):
+            continue
+        sec[r["s"] or "기타"] = sec.get(r["s"] or "기타", 0) + r["dv"]
+    tot = sum(sec.values()) or 1
+    mx = max(sec.values()) if sec else 1
+    bars = "".join(f'<div class="row"><div class="nm">{e(k)}<div class="bar" style="width:{v / mx * 100:.1f}%"></div></div>'
+                   f'<div class="vl">${v / 1e9:,.1f}B</div><span class="pill flat">{v / tot * 100:.1f}%</span></div>'
+                   for k, v in sorted(sec.items(), key=lambda kv: -kv[1]))
+    modes = [("cap", "시가총액"), ("dv", "거래대금"), ("x", "거래 급증"), ("up", "상승률"), ("down", "하락률")]
+    seg = "".join(f'<button class="chip" data-rk="{k}" aria-pressed="{str(i == 0).lower()}">{v}</button>' for i, (k, v) in enumerate(modes))
+    idx = "".join(f'<button class="chip" data-rg="{k}" aria-pressed="{str(i == 0).lower()}">{v}</button>'
+                  for i, (k, v) in enumerate((("all", "전체"), ("SPY", "S&P500"), ("QQQ", "나스닥100"), ("DIA", "다우"), ("SOXX", "반도체"), ("ETF", "ETF"))))
+    secs = "".join(f'<option value="{e(x)}">{e(x)}</option>' for x in ["기술", "커뮤니케이션", "경기소비재", "금융", "헬스케어", "산업재", "에너지", "소재", "유틸리티", "부동산", "필수소비재"])
+    return (f'<div class="card"><h2>순위</h2><div class="chips">{seg}</div>'
+            f'<div class="chips">{idx}</div>'
+            f'<div class="toolbar"><select id="rk-sec" class="sel" aria-label="섹터"><option value="">모든 섹터</option>{secs}</select></div>'
+            '<p class="sub" id="rk-desc"></p><div id="rk-list"></div><button class="more-btn" id="rk-more">100위까지 보기</button>'
+            '<p class="note">분석 대상 약 650개 종목(S&P500·나스닥100·다우·주요 ETF·인기 종목) 안의 순위예요. 시가총액은 SEC 공식 주식 수 × 종가로 계산해요. '
+            '"거래 급증"은 최근 20일 평균보다 거래대금이 몇 배 늘었는지 순서예요(평소 하루 5천만 달러 이상만).</p></div>'
+            f'<div class="card"><h2>섹터별 거래대금</h2><div class="rows">{bars}</div><p class="note">오늘 주식 거래대금이 어느 섹터에 몰렸는지 보여 줘요.</p></div>')
+
+
+def panel_portfolio():
+    return """<div class="card"><h2>내 포트폴리오</h2>
+<p class="sub" style="margin-top:-4px">보유 종목과 현금을 넣으면 평가금액, 수익률, 비중, 리밸런싱을 계산해요. 입력한 내용은 <b>이 휴대폰(브라우저)에만</b> 저장되고 어디에도 전송되지 않아요.</p>
+<div id="pf-sum"></div></div>
+<div class="card"><h2>보유 종목</h2><div id="pf-rows"></div>
+<div class="pf-add"><input id="pf-t" placeholder="티커 (예: NVDA)" autocomplete="off" aria-label="티커"><input id="pf-q" type="number" inputmode="decimal" placeholder="수량" aria-label="수량">
+<input id="pf-c" type="number" inputmode="decimal" placeholder="평균 단가 $" aria-label="평균 단가"><input id="pf-w" type="number" inputmode="decimal" placeholder="목표 %" aria-label="목표 비중"><button id="pf-addbtn" class="primary-btn">추가</button></div>
+<div class="suggest" id="pf-box" hidden></div>
+<h3>현금</h3><div class="pf-add"><label class="pf-l">달러 $<input id="pf-usd" type="number" inputmode="decimal" placeholder="0"></label>
+<label class="pf-l">원화 ₩<input id="pf-krw" type="number" inputmode="decimal" placeholder="0"></label><label class="pf-l">현금 목표 %<input id="pf-cw" type="number" inputmode="decimal" placeholder="0"></label></div>
+<p class="note">현재가는 마지막 거래일 종가예요. 목록에 없는 종목은 현재가를 직접 넣을 수 있어요. 원화 환산은 오늘 원/달러 환율을 써요.</p></div>
+<div class="card"><h2>비중</h2><div class="seg"><button data-pv="hold" aria-pressed="true">종목별</button><button data-pv="sec" aria-pressed="false">섹터별</button></div><div id="pf-chart"></div></div>
+<div class="card"><h2>리밸런싱 계산</h2>
+<p class="sub" style="margin-top:-4px">목표 비중에 맞추려면 무엇을 얼마나 사고팔아야 하는지 계산해요.</p>
+<div class="toolbar"><label class="pf-l">추가 입금 $<input id="pf-extra" type="number" inputmode="decimal" placeholder="0"></label>
+<label class="toggle"><input type="checkbox" id="pf-nosell">팔지 않고 사기만 (추가 입금·현금으로)</label>
+<label class="toggle"><input type="checkbox" id="pf-frac">소수점 주식 허용</label></div>
+<div id="pf-reb"></div>
+<p class="note">목표 비중 합이 100%가 아니면 비율대로 맞춰서 계산해요. 세금·수수료·환전 비용은 넣지 않았어요. 실제 주문 전에 금액을 한 번 더 확인하세요.</p></div>
+<div class="card"><h2>백업</h2><div class="links"><button id="pf-export">내보내기 (복사)</button><button id="pf-import">가져오기</button><button id="pf-clear">모두 지우기</button></div>
+<textarea id="pf-io" rows="3" class="pf-io" placeholder="내보내기를 누르면 여기에 저장 내용이 나와요. 다른 휴대폰·컴퓨터에서 가져오기에 붙여 넣으면 같은 포트폴리오가 생겨요."></textarea></div>"""
+
+
+def panel_heatmap():
+    idx = "".join(f'<button data-hm="{k}" aria-pressed="{str(i == 0).lower()}">{k}</button>' for i, k in enumerate(("SPY", "QQQ", "DIA", "SOXX")))
+    per = "".join(f'<button data-per="{k}" aria-pressed="{str(i == 0).lower()}">{v}</button>'
+                  for i, (k, v) in enumerate((("ch", "1일"), ("w", "1주"), ("m1", "1달"), ("ytd", "올해"))))
+    return (f'<div class="card"><div class="toolbar"><div class="seg" style="margin:0">{idx}</div><div class="seg" style="margin:0">{per}</div></div>'
+            '<div class="hm" id="hm"></div><div class="scalebar" id="hm-scale"></div><p class="note" id="hm-sum"></p>'
+            '<p class="note">네모 크기는 시가총액, 색은 등락률이에요 (빨강 상승, 파랑 하락). 네모를 누르면 종목 정보가 열려요. '
+            'SPY=S&P500, QQQ=나스닥100, DIA=다우30 구성종목이고, SOXX는 주요 반도체 30종목이에요. 휴대폰에서는 두 손가락으로 확대해서 보세요.</p></div>')
+
+
+SEARCH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+
+
+def panel_discover():
+    return ('<div class="card"><h2>오늘의 발굴 조건</h2><div class="chips" id="scr-chips"></div><p class="sub" id="scr-desc"></p><div id="scr-list"></div>'
+            '<p class="note">조건에 맞는 종목을 기계적으로 고른 후보 목록이에요. 매수 추천이 아니니, 종목을 눌러 재무와 차트를 직접 확인하세요. '
+            '하루 평균 거래대금 2천만 달러 이상인 주식만 대상이에요.</p></div>')
+
+
+def panel_stock(d):
+    big = sorted((r for r in d.get("uni_rows", []) if not r.get("etf") and r.get("c")), key=lambda r: -r["c"])[:10]
+    chips = "".join(f'<button class="chip" data-go-stock="{e(r["t"])}">{e(r["t"])}</button>' for r in big)
+    return (f'<div class="card"><div class="search">{SEARCH_SVG}<input id="sq" type="search" placeholder="종목 찾기 (예: NVDA, Tesla, 코카콜라는 KO)" autocomplete="off" aria-label="종목 검색"></div>'
+            f'<div class="suggest" id="sq-box" hidden></div><div class="chips" style="margin-bottom:0">{chips}</div>'
+            '<p class="note">S&P500·나스닥100·다우·주요 ETF·인기 종목 약 650개 안에서 찾아요. 회사 소개, 돈 버는 방법, 재무지표, 실적 발표일, 공시, 뉴스를 한 화면에 모았어요.</p></div>'
+            '<div id="stock-body"></div>')
+
+
+def panel_calendar(d):
+    return ('<div class="card"><div class="toolbar"><div class="seg" style="margin:0"><button data-cv="list" aria-pressed="true">목록</button><button data-cv="month" aria-pressed="false">달력</button></div></div>'
+            '<div class="chips" id="cal-chips"></div><div id="cal-body"></div>'
+            '<p class="note">시간은 한국시간이에요. 미국 날짜 기준으로 묶었기 때문에 밤 이벤트는 한국 날짜로 다음 날 새벽일 수 있어요. '
+            'FOMC와 휴장일은 연준·NYSE 공식 일정, 경제지표는 FRED 발표 예정일, 실적 발표일은 야후파이낸스 자료예요 (회사가 확정 전이면 추정일).</p></div>')
+
+
+def panel_options(d):
+    chips = "".join(f'<button class="chip" data-osym="{s}" onclick="showOpt(\'{s}\')">{s}</button>'
+                    for s in ("SPY", "QQQ", "NVDA", "TSLA", "AAPL", "SOXL", "PLTR", "AMD") if s in (d.get("options") or {}))
+    idx = [k for k, v in (d.get("opt_index") or {}).items() if v != "0000"] or list((d.get("options") or {}).keys())
+    n = len(idx)
+    guide = """<details class="card guide"><summary style="cursor:pointer;font-weight:750;font-size:17px">처음이라면: 옵션 화면 쉽게 보는 법</summary>
+<ol>
+<li><b>옵션이 뭔가요?</b> 콜옵션은 "이 가격에 살 권리", 풋옵션은 "이 가격에 팔 권리"예요. 오를 거라 보면 콜, 떨어질까 걱정되면 풋을 사요.</li>
+<li><b>주식만 하는데 왜 보나요?</b> 옵션을 파는 딜러(증권사)는 손해를 피하려고 주식을 사고팔아요. 이 헤지 매매 때문에 주가가 잘 멈추는 가격, 갑자기 빨라지는 가격이 생겨요. 옵션 숫자로 그 가격대를 미리 짐작하는 거예요.</li>
+<li><b>순서대로 보세요.</b>
+① <b>감마 익스포저</b>: 플러스면 "오늘 장은 출렁임이 작을 가능성", 마이너스면 "크게 출렁일 수 있는 장".<br>
+② <b>감마 전환점</b>: 현재가가 이 가격 위면 잔잔한 쪽, 아래로 깨지면 변동성이 커지는 쪽이에요.<br>
+③ <b>콜월·풋월</b>: 콜월은 천장 후보(저항), 풋월은 바닥 후보(지지)예요. 두 가격 사이가 시장이 예상하는 박스권이에요.<br>
+④ <b>예상 변동폭</b>: 가장 가까운 만기까지 옵션 시장이 "이 정도는 움직일 수 있다"고 보는 폭이에요.<br>
+⑤ <b>풋/콜 비율</b>: 1보다 많이 크면 하락 대비가 많은 것(겁먹은 상태), 많이 작으면 낙관이 강한 것이에요.</li>
+<li><b>차트 보는 법</b>: 가로 막대는 행사가(가격)별 크기예요. 점선이 현재가예요. 현재가 위쪽의 긴 막대는 저항, 아래쪽의 긴 막대는 지지로 자주 작용해요.</li>
+</ol>
+<div class="ex"><b>예시</b> SPY 현재가 682, 콜월 705, 풋월 655, 예상 변동폭 ±1.5%(약 ±10달러), 감마 플러스라면?<br>
+→ 시장은 다음 만기까지 672~692 정도 움직임을 예상하고 있어요. 705 위나 655 아래로는 쉽게 가지 않는 쪽에 무게가 실려 있어요. 감마가 플러스라 그 안에서 출렁임이 작아지는 경향이 있어요.</div>
+<p class="note">주의: 미결제약정은 하루 늦은 자료이고, 감마는 일반적인 가정으로 계산한 추정치예요. 실적 발표나 FOMC 같은 큰 뉴스 앞에서는 잘 맞지 않아요. 옵션 거래가 적은 종목(전체 미결제가 작음)은 참고만 하세요.</p></details>"""
+    return (guide +
+            f'<div class="card"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
+            '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="oq" type="search" placeholder="옵션 볼 종목 검색 (예: TSLA, SOXL)" autocomplete="off" aria-label="옵션 종목 검색"></div>'
+            f'<div class="suggest" id="oq-box" hidden></div><div class="chips" style="margin-bottom:0">{chips}</div>'
+            f'<p class="note">지금 {n}개 종목을 볼 수 있어요. 핵심 60개는 매일, 나머지(시가총액 300억 달러 이상 주식·주요 ETF·인기 종목)는 하루 80개씩 돌아가며 계산해서 '
+            '며칠이면 수백 종목이 채워져요. 종목마다 계산한 날짜가 표시돼요.<br><b>목록에 없는 종목은</b> GitHub 앱이나 웹에서 Actions → "옵션 즉시 계산" → Run workflow를 누르고 '
+            '티커(예: TSLA,AMD)를 넣으면 3~5분 뒤 여기서 볼 수 있어요.</p></div>'
+            '<div id="opt-body"></div>'
+            f'<div class="card"><h2>{T("VIX 기간구조")}</h2>{vix_term_chart(d.get("vix_term") or [])}</div>'
+            '<p class="note">야후파이낸스 무료 옵션 자료라 지연이 있고, 미결제약정은 하루 한 번 갱신돼요. 매매 신호가 아니라 시장 구조를 이해하는 참고 자료예요.</p>')
+
+
+def panel_news(d):
+    st = d.get("story") or {}
+    P = ['<div class="card"><h2>뉴스 전체</h2><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
+         '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="nq" type="search" placeholder="뉴스 검색 (예: 엔비디아, 금리)" autocomplete="off" aria-label="뉴스 검색"></div>'
+         '<div class="chips" id="n-chips"></div><div class="toolbar"><label class="toggle"><input type="checkbox" id="n-imp">중요한 것만</label><span class="mini" id="n-count"></span></div>'
+         '<ul class="list" id="n-list"></ul><p class="note">최근 30시간 동안 CNBC, 마켓워치, WSJ, 야후, 나스닥닷컴, 인베스팅닷컴, 시킹알파에 올라온 헤드라인을 '
+         '빠짐없이 모아 AI가 번역하고 분류했어요. 같은 기사는 하나로 합쳤어요. 중요한 기사는 원문으로 확인하세요.</p></div>']
+    fed = []
+    for f in st.get("fed", []):
+        point = f'<div class="w">{e(f["point"])}</div>' if f.get("point") else ""
+        fed.append(f'<li><div class="t"><span class="tag">{e(f.get("kind", ""))}</span>'
+                   f'<a href="{e(f.get("link"))}" target="_blank" rel="noopener">{e(f.get("ko") or f.get("title"))}</a></div>{point}</li>')
+    P.append(f'<div class="card"><h2>{T("연준", "연준 (Fed)")} 발표 · 연설</h2><ul class="list">{"".join(fed) or "<li class=empty>최근 36시간 동안 새 성명이나 연설이 없어요.</li>"}</ul></div>')
+    fred_terms = {"DFF": "기준금리 (연방기금금리)", "DGS2": "2년물 국채금리", "DGS10": "10년물 국채금리", "T10Y2Y": "장단기 금리차",
+                  "CPIAUCSL": "CPI (소비자물가지수)", "UNRATE": "실업률", "ICSA": "신규 실업수당 청구건수"}
+    fr = "".join(f'<tr><td>{T(r["name"], fred_terms.get(r.get("id")))}</td><td class="r"><b>{num(r["value"])}</b></td>'
+                 f'<td class="r sm">{num(r["prev"])}</td><td class="r sm">{e(str(r["date"])[5:])}</td></tr>' for r in d.get("fred", []))
+    P.append(f'<div class="card"><h2>경제지표</h2><div class="scroll"><table class="tbl"><tr><th>지표</th><th class="r">최근</th><th class="r">직전</th><th class="r">기준일</th></tr>{fr}</table></div>'
+             '<p class="note">출처: FRED (세인트루이스 연은)</p></div>')
+    cal = "".join(f'<div class="row"><div class="nm">{e(c["name"])}</div><div class="sm">{nice_date(c["date"])}</div></div>' for c in d.get("calendar", []))
+    P.append(f'<div class="card"><h2>앞으로 7일 발표 일정</h2>{cal or "<p class=empty>큰 지표 발표가 없어요.</p>"}'
+             f'<p class="note">{T("FOMC", "FOMC (연방공개시장위원회)")} 일정은 <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">연준 공식 달력</a>에서 확인하세요.</p></div>')
+    posts = []
+    for p in d.get("experts", []):
+        summ = "".join(f"<li>{e(x)}</li>" for x in p.get("summary", []))
+        take = f'<div class="w">생각해 볼 점: {e(p["takeaway"])}</div>' if p.get("takeaway") else ""
+        posts.append(f'<li><div class="sm">{e(p["source"])}</div><div class="t"><a href="{e(p["link"])}" target="_blank" rel="noopener">'
+                     f'{e(p.get("title_ko") or p["title"])}</a></div><ul class="reasons">{summ}</ul>{take}</li>')
+    P.append('<div class="card"><h2>투자 대가 칼럼</h2><p class="sub" style="margin:-4px 0 6px">하워드 막스(오크트리), 제러미 그랜섬(GMO), 다모다란 교수, 모건 하우절처럼 '
+             '유명 투자자와 운용사가 시장을 어떻게 보는지 쓴 글이에요. 매일 나오지 않고 새 글이 올라온 날만 한국어 요약이 보여요. '
+             '단기 매매보다는 금리·경기·거품 같은 큰 흐름을 생각할 때 참고하는 용도예요.</p>'
+             f'<ul class="list">{"".join(posts) or "<li class=empty>오늘은 새 글이 없어요.</li>"}</ul></div>')
+    return "".join(P)
+
+
+def money(v):
+    if v is None:
+        return "-"
+    a = abs(v)
+    return ("-" if v < 0 else "") + (f"${a / 1e9:,.1f}B" if a >= 1e9 else f"${a / 1e6:,.0f}M")
+
+
+NEW_TAG = ' <span class="tag hot">새 공시</span>'
+
+
+def lev_row(x):
+    sub = f'{e(x["long"])} {money(x.get("long_dv"))}'
+    if x.get("short"):
+        sub += f' · {e(x["short"])} {money(x.get("short_dv"))}'
+    bar, val = "", ""
+    if x.get("long_share") is not None:
+        bar = f'<div class="split"><i style="width:{x["long_share"]:.0f}%"></i></div>'
+        val = f'상승 베팅 {x["long_share"]:.0f}%'
+    elif x.get("long_vs"):
+        val = f'평소 {x["long_vs"]:.1f}배'
+    return f'<div class="row"><div class="nm"><b>{e(x["label"])}</b><div class="sm">{sub}</div>{bar}</div><div class="vl">{val}</div></div>'
+
+
+def panel_flows(d):
+    from .sec import FORMS
+    fa = d.get("filings_all") or {"8-K": d.get("filings", [])}
+    chips = "".join(f'<button class="chip" data-form="{e(k)}" aria-pressed="{str(k == "8-K").lower()}">{e(k)} <span class="mini">{len(fa.get(k, []))}</span></button>' for k in FORMS)
+    P = [f'<div class="card"><h2>공시</h2><div class="chips">{chips}</div><p class="sub" id="form-desc"></p>'
+         f'<div class="search">{SEARCH_SVG}<input id="fq" type="search" placeholder="티커나 회사 이름으로 찾기" autocomplete="off" aria-label="공시 검색"></div>'
+         '<div class="toolbar"><label class="toggle" id="f-imp-wrap"><input type="checkbox" id="f-imp" checked>중요 공시만</label><span class="mini" id="f-count"></span></div>'
+         '<div id="f-list"></div><button class="more-btn" id="f-more">더 보기</button>'
+         '<p class="note">최근 36시간 동안 SEC에 올라온 상장사 공시예요. 큰 회사부터 보여요. 8-K의 "중요"는 실적, 임원 변경, 중요 계약, 인수합병, 구조조정 같은 항목이에요.</p></div>']
+    # 머니플로우
+    fl = d.get("flows") or {}
+    secs = fl.get("sectors", [])
+    rows = [{"label": x["s"], "value": x["f1"] / 1e9 if x["f1"] else 0,
+             "tip": f'{x["s"]}\n1일 {money(x["f1"])}, 5일 {money(x["f5"])}\n{x["n"]}종목 중 {x["up"]}개 상승'} for x in secs]
+    lev = "".join(lev_row(x) for x in fl.get("lev", []))
+    of = fl.get("opt", [])
+    callh = sorted((x for x in of if x["call_share"] >= 50), key=lambda x: -x["call_share"])[:6]
+    puth = sorted((x for x in of if x["call_share"] < 50), key=lambda x: x["call_share"])[:6]
+    li = lambda xs: "".join(f'<div class="row"><div class="nm"><b>{e(x["t"])}</b><div class="sm">콜 {x["cv"]:,.0f} · 풋 {x["pv"]:,.0f}계약</div></div>'
+                            f'<span class="pill {"up" if x["call_share"] >= 50 else "down"}">콜 {x["call_share"]:.0f}%</span></div>' for x in xs)
+    P.append(f'<div class="card"><h2>머니플로우 (자금 흐름 추정)</h2>'
+             f'<h3>섹터별 자금 흐름 (오늘)</h3>{diverging_bars(rows, fmt="{:+,.1f}B", axis="{:+,.1f}B", legend=("돈이 들어옴(추정)", "돈이 빠짐(추정)")) if rows else "<p class=empty>자료 없음</p>"}'
+             f'<h3>레버리지 ETF로 본 개인 심리</h3><div class="rows">{lev or "<p class=empty>자료 없음</p>"}</div>'
+             f'<h3>옵션 쏠림</h3><div class="rows two"><div><p class="sm">콜(상승 베팅)이 많은 종목</p>{li(callh)}</div><div><p class="sm">풋(하락 대비)이 많은 종목</p>{li(puth)}</div></div>'
+             '<p class="note">무료로 구할 수 있는 실제 펀드 자금 유출입 자료가 없어서 추정치예요. 섹터 흐름은 오른 종목의 거래대금은 +, 내린 종목은 -로 더한 값이에요. '
+             '레버리지 ETF는 상승 베팅(TQQQ·SOXL)과 하락 베팅(SQQQ·SOXS) 거래대금 비율이에요. 옵션 쏠림은 미리 계산한 옵션 종목 안에서 비교해요.</p></div>')
+    # 임원 매매
+    ins = d.get("insider") or {}
+    many = ' <span class="tag hot">여러 명</span>'
+
+    def ins_rows(rs):
+        if not rs:
+            return '<p class="empty">해당하는 거래가 없어요.</p>'
+        body = "".join(f'<tr><td><b>{e(r["ticker"])}</b>{many if r.get("cluster") else ""}'
+                       f'<div class="sm">{e(r["company"])}</div></td><td>{e(r["insider"])}<div class="sm">{e(r["title"])}</div></td>'
+                       f'<td class="r"><b>{e(r["value"].replace("+", ""))}</b><div class="sm">지분 {e(r["own_chg"])}</div></td></tr>' for r in rs)
+        return f'<div class="scroll"><table class="tbl">{body}</table></div>'
+
+    P.append(f'<div class="card"><h2>{T("임원 매매", "내부자 거래 (임원 매매)")}</h2><p class="sub" style="margin:-4px 0 4px">최근 2일 신고분 (Form 4)</p>'
+             f'<h3>매수 (50만 달러 이상)</h3>{ins_rows(ins.get("buys", []))}<h3>매도 (1천만 달러 이상)</h3>{ins_rows(ins.get("sells", []))}'
+             f'<p class="note">{T("클러스터 매수")}처럼 여러 임원이 함께 산 경우가 더 의미 있어요. 매도는 세금·분산 목적이 많아 신호가 약해요. '
+             '출처: <a href="http://openinsider.com" target="_blank" rel="noopener">openinsider</a>. 정치인 거래는 '
+             '<a href="https://www.capitoltrades.com/trades" target="_blank" rel="noopener">capitoltrades</a> (최대 45일 늦게 신고)</p></div>')
+    # 헤지펀드·기관 포트폴리오
+    cons = d.get("consensus") or {}
+    ctxt = ""
+    if cons.get("buys"):
+        ctxt += "<p><b>여러 곳이 함께 산 종목</b> " + ", ".join(f"{e(k)} ({v}곳)" for k, v in cons["buys"]) + "</p>"
+    if cons.get("sells"):
+        ctxt += "<p><b>여러 곳이 함께 판 종목</b> " + ", ".join(f"{e(k)} ({v}곳)" for k, v in cons["sells"]) + "</p>"
+    if cons.get("held"):
+        ctxt += "<p><b>많이 들고 있는 종목</b> " + ", ".join(f"{e(k)} ({v}곳)" for k, v in cons["held"]) + "</p>"
+    funds = []
+    for f in d.get("funds", []):
+        top = "".join(f'<tr><td>{e(t["stock"])}</td><td class="r">{t["w"]:.1f}%</td><td class="r sm">{e(t["chg"])}</td></tr>' for t in f["top"][:10])
+        bs = ", ".join(f'{e(b["stock"])}({e(b["act"])})' for b in f["buys"][:5]) or "-"
+        ss = ", ".join(f'{e(x["stock"])}({e(x["act"])})' for x in f["sells"][:5]) or "-"
+        funds.append(f'<details class="fund"><summary><b>{e(f["name"])}</b>{NEW_TAG if f.get("new") else ""}'
+                     f'<span class="sm">{e(f["period"])} 분기 · {f["count"]}종목 · ${f["total_b"]:,.1f}B</span></summary>'
+                     f'<div class="scroll"><table class="tbl"><tr><th>보유 상위</th><th class="r">비중</th><th class="r">직전 대비</th></tr>{top}</table></div>'
+                     f'<p class="sm" style="margin:8px 0 2px"><b>산 종목</b> {bs}</p><p class="sm" style="margin:2px 0"><b>판 종목</b> {ss}</p>'
+                     f'<p class="note"><a href="{e(f["link"])}" target="_blank" rel="noopener">SEC 원문</a> · {e(f["date"])} 공시</p></details>')
+    P.append(f'<div class="card"><h2>헤지펀드·기관 포트폴리오 ({T("13F")})</h2>{ctxt}'
+             f'{"".join(funds) or "<p class=empty>자료를 가져오지 못했어요.</p>"}'
+             '<p class="note">버핏, 드러켄밀러, 애크먼, 르네상스 등 16곳의 가장 최근 13F예요. 13F는 분기가 끝나고 최대 45일 뒤에 나오고 미국 주식 매수 포지션만 보여 줘요. '
+             '지금도 보유 중이라는 뜻은 아니에요. 더 보기: <a href="https://www.dataroma.com/m/home.php" target="_blank" rel="noopener">dataroma</a>, '
+             '<a href="https://whalewisdom.com" target="_blank" rel="noopener">whalewisdom</a></p></div>')
+    # 의회 의원 거래
+    cs = d.get("congress_sum") or {}
+    hot = ""
+    if cs.get("buys"):
+        hot += "<p><b>많이 산 종목</b> " + ", ".join(f'<a href="#" data-stock="{e(k)}">{e(k)}</a> {v}건' for k, v in cs["buys"][:8]) + "</p>"
+    if cs.get("sells"):
+        hot += "<p><b>많이 판 종목</b> " + ", ".join(f'<a href="#" data-stock="{e(k)}">{e(k)}</a> {v}건' for k, v in cs["sells"][:8]) + "</p>"
+    chips = "".join(f'<button class="chip" data-cgf="{k}" aria-pressed="{str(k == "all").lower()}">{v}</button>'
+                    for k, v in (("all", "전체"), ("민주당", "민주당"), ("공화당", "공화당"), ("상원", "상원"), ("하원", "하원"), ("매수", "매수"), ("매도", "매도")))
+    P.append('<div class="card"><h2>미국 의회 의원 주식 거래</h2>'
+             '<p class="credit">거래 자료: <a href="https://www.bargo.ai/free-apis/congress" target="_blank" rel="noopener">Bargo Congress Trades</a> '
+             '(하원 서기·상원 공식 신고서 기반) · 정당: congress-legislators 공개 명단</p>'
+             f'{hot}<div class="chips">{chips}</div>'
+             f'<div class="search">{SEARCH_SVG}<input id="cgq" type="search" placeholder="의원 이름이나 티커로 찾기" autocomplete="off" aria-label="의원 거래 검색"></div>'
+             '<div class="mini" id="cg-count"></div><div id="cg-list"></div><button class="more-btn" id="cg-more">더 보기</button>'
+             f'<p class="note">{T("정치인 주식 거래")} 신고는 거래 후 최대 45일 늦게 나와요. 금액은 구간(예: $1,001~$15,000)으로만 공개돼요. '
+             '"신고 후 수익률"은 신고 당시 추정 가격 대비 최근 가격 변화예요. 원본 자료를 통째로 다시 배포하는 것은 이용 조건상 안 돼요.</p></div>')
+    P.append('<div class="card"><h2>트럼프 대통령 거래 공시</h2>'
+             '<p style="line-height:1.7;margin:0 0 8px">대통령은 미국 정부윤리청(OGE)에 거래 보고서(Form 278-T)를 내요. 엔비디아·팔란티어 같은 개별 주식과 지방채·회사채 거래가 수백~수천 건씩 담겨 있어요. '
+             '보고서가 <b>스캔한 PDF</b>로만 공개돼서 이 대시보드가 숫자를 자동으로 읽어 올 수는 없어요. 아래 공식 목록에서 최신 보고서를 직접 확인하세요.</p>'
+             '<div class="links"><a href="https://extapps2.oge.gov/201/Presiden.nsf/PAS+Index?OpenView" target="_blank" rel="noopener">OGE 대통령·부통령 공시 목록</a>'
+             '</div>'
+             '<p class="note">278-T는 거래 후 30~45일 안에 내야 하지만 늦게 내는 경우도 있어요. 금액은 구간으로만 나와요.</p></div>')
+    return "".join(P)
+
+
+def panel_glossary():
+    chips = "".join(f'<button class="chip" data-c="{c}">{c}</button>' for c in ["전체"] + CATEGORIES)
+    return ('<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
+            '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+            '<input id="q" type="search" placeholder="용어 검색 (예: CPI, 감마, PER, 콘탱고)" autocomplete="off" aria-label="용어 검색"></div>'
+            f'<div class="chips">{chips}</div><div class="gcount" id="gcount"></div><div class="gl" id="gl"></div>')
+
+
+# ── 데이터 정리 (화면용으로 작게) ─────────────────
+def _round(v, nd=2):
+    return round(v, nd) if isinstance(v, float) else v
+
+
+def compact_uni(rows):
+    out = []
+    for r in rows:
+        x = {k: _round(r.get(k)) for k in ("t", "n", "s", "g", "p", "ch", "w", "m1", "m3", "ytd", "vr", "rsi", "ma20", "ma50", "ma200", "hi52")}
+        x["dv"] = round(r["dv"]) if r.get("dv") else None
+        x["dv20"] = round(r["dv20"]) if r.get("dv20") else None
+        x["c"] = round(r["c"]) if r.get("c") else None
+        x["g"] = [g for g in r.get("g", []) if g != "EXTRA"]
+        if r.get("etf"):
+            x["etf"] = 1
+        out.append({k: v for k, v in x.items() if v is not None})
+    return out
+
+
+def compact_opt(opts, only=None):
+    out = {}
+    for s, o in opts.items():
+        if only is not None and s not in only:
+            continue
+        ex = o.get("expiries", [])
+        out[s] = {
+            "spot": o["spot"], "gex_b": o["gex_total_b"], "zg": o.get("zero_gamma"), "call_wall": o.get("call_wall"),
+            "put_wall": o.get("put_wall"), "max_pain": o.get("max_pain"), "near_exp": o["near_exp"], "em": o["exp_move"],
+            "em_pct": o["exp_move_pct"], "iv": o.get("atm_iv"), "pc_oi": o["pc_oi"], "pc_vol": o["pc_vol"], "notes": o["notes"],
+            "gex": [{"k": r["strike"], "g": round(r["gex"], 2)} for r in o["gex_chart"]],
+            "oi": [{"k": r["strike"], "c": int(r["call"]), "p": int(r["put"])} for r in o["oi_chart"]],
+            "exps": f"{ex[0][5:]}~{ex[-1][5:]} ({len(ex)}개)" if ex else "", "step": o.get("step", 1),
+            "oi_total": o.get("total_oi", 0),
+        }
+    return out
+
+
+TABS = [("market", "시장", "M3 12l3-3 4 4 7-8 4 4"), ("heatmap", "히트맵", "M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"),
+        ("rank", "순위", "M5 20V10M12 20V4M19 20v-7"), ("stock", "종목", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"),
+        ("discover", "발굴", "M12 3l2.5 6H21l-5 4 2 7-6-4-6 4 2-7-5-4h6.5z"), ("options", "옵션", "M4 18c4 0 4-12 8-12s4 12 8 12"),
+        ("calendar", "일정", "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5"), ("news", "뉴스·연준", "M5 5h14v14H5zM8 9h8M8 13h8M8 17h5"),
+        ("flows", "공시·수급", "M7 4h7l4 4v12H7zM14 4v4h4"), ("portfolio", "내 포트폴리오", "M12 3a9 9 0 1 0 9 9h-9z M14 3.2A9 9 0 0 1 20.8 10H14z"),
+        ("glossary", "용어사전", "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11")]
+B_NAV = ["market", "heatmap", "stock", "portfolio"]
+
+
+def _icon(path):
+    return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg>'
+
+
+def render_page(d: dict, variant: str = "A") -> str:
+    from .sec import FORMS
+    from .styles import CSS_B
+    st = d.get("story") or {}
+    headline = st.get("headline") or "오늘의 미국증시"
+    tape = "".join(f'<div class="tk"><div class="n">{e(q["name"])}</div><div class="v">{num(q["price"])}</div>{pill(q["chg_pct"])}</div>'
+                   for q in d.get("us", []))
+    demo = ('<div class="demo"><b>샘플 화면이에요.</b> 숫자와 뉴스는 화면 확인용 가짜 데이터라 실제 시장과 관계없어요.</div>'
+            if d.get("demo") else "")
+    holiday = '<span>미국 휴장일이라 마지막 거래일 기준이에요</span>' if d.get("holiday") else ""
+    probs = d.get("problems") or []
+    foot = ('<p class="note">출처: 야후파이낸스(시세·옵션·재무), CNN(공포탐욕), FRED, federalreserve.gov, SEC EDGAR(공시·13F·주식수), '
+            '위키백과(지수 구성종목), openinsider, 각 언론사 RSS, NYSE(휴장일).</p>' +
+            (f'<details class="more"><summary>수집하지 못한 자료 {len(probs)}건</summary><ul class="note">' +
+             "".join(f"<li>{e(p)}</li>" for p in probs) + "</ul></details>" if probs else '<p class="note">모든 자료를 정상으로 가져왔어요.</p>'))
+    scr = {"list": [{"key": k, "label": lab, "desc": desc} for k, lab, desc in SCREENS], "res": d.get("screens") or {}}
+    news = [{k: n.get(k) for k in ("i", "ko", "title", "source", "link", "time", "cat", "imp", "why", "top")} for n in d.get("news", [])]
+    fa = d.get("filings_all") or {"8-K": d.get("filings", [])}
+    fil = {k: [{x: f.get(x) for x in ("ticker", "name", "items", "important", "time", "link", "form")} for f in v] for k, v in fa.items()}
+    forms = {k: v[1] for k, v in FORMS.items()}
+    inline = d.get("stock_inline") or {}
+    data = (f'<script type="application/json" id="gl-data">{jdump(GL)}</script>'
+            f'<script type="application/json" id="uni-data">{jdump(compact_uni(d.get("uni_rows", [])))}</script>'
+            f'<script type="application/json" id="scr-data">{jdump(scr)}</script>'
+            f'<script type="application/json" id="opt-data">{jdump(compact_opt(d.get("options") or {}, d.get("opt_core")))}</script>'
+            f'<script type="application/json" id="optidx-data">{jdump(sorted(k for k, v in (d.get("opt_index") or {}).items() if v != "0000") or sorted((d.get("options") or {}).keys()))}</script>'
+            f'<script type="application/json" id="cg-data">{jdump(d.get("congress", []))}</script>'
+            f'<script type="application/json" id="fx-data">{jdump(next((q["price"] for q in d.get("macro_q", []) if q["ticker"] == "KRW=X"), None))}</script>'
+            f'<script type="application/json" id="news-data">{jdump(news)}</script>'
+            f'<script type="application/json" id="fil-data">{jdump(fil)}</script>'
+            f'<script type="application/json" id="forms-data">{jdump(forms)}</script>'
+            f'<script type="application/json" id="ev-data">{jdump(d.get("events", []))}</script>'
+            f'<script type="application/json" id="stk-data">{jdump(inline)}</script>'
+            f'<script type="application/json" id="meta-data">{jdump({"today": d.get("market_date"), "watch": st.get("watch", [])})}</script>')
+    panels = (f'<section class="panel" id="p-market">{panel_market(d)}</section>'
+              f'<section class="panel" id="p-heatmap">{panel_heatmap()}</section>'
+              f'<section class="panel" id="p-rank">{panel_rank(d)}</section>'
+              f'<section class="panel" id="p-portfolio">{panel_portfolio()}</section>'
+              f'<section class="panel" id="p-stock">{panel_stock(d)}</section>'
+              f'<section class="panel" id="p-discover">{panel_discover()}</section>'
+              f'<section class="panel" id="p-options">{panel_options(d)}</section>'
+              f'<section class="panel" id="p-calendar">{panel_calendar(d)}</section>'
+              f'<section class="panel" id="p-news">{panel_news(d)}</section>'
+              f'<section class="panel" id="p-flows">{panel_flows(d)}</section>'
+              f'<section class="panel" id="p-glossary">{panel_glossary()}</section>')
+    sheet = ('<div class="scrim"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheet-body"></div></div>'
+             '<div id="tip"></div>')
+    head = (f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            f'<title>미국증시 브리핑 {e(d.get("market_date"))}</title><link rel="stylesheet" href="{FONT}">')
+    if variant == "B":
+        summ = st.get("summary") or []
+        lead = e(summ[0]) if summ else " ".join(e(x) for x in (d.get("digest") or [])[:2])
+        watch = "".join(f"<li>{e(w)}</li>" for w in st.get("watch", [])[:3])
+        nav = "".join(f'<button class="tab" data-tab="{k}" aria-selected="false">{_icon(ic)}<span>{v}</span></button>'
+                      for k, v, ic in TABS if k in B_NAV)
+        more = "".join(f'<button class="more-item" data-more="{k}">{_icon(ic)}<span>{v}</span></button>' for k, v, ic in TABS if k not in B_NAV)
+        return (head + '<meta name="theme-color" content="#080c18">'
+                f'<style>{CSS}{CSS_B}</style></head><body class="vB">'
+                '<header class="appbar"><div class="wrap"><div class="brand"><span class="logo"></span>미국증시 브리핑</div>'
+                f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{_icon("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4")}<span>종목·용어·뉴스 검색</span></button>'
+                '<a class="switch" href="index.html">A안</a></div></header>'
+                f'<section class="hero wrap"><div class="date"><span>{nice_date(d.get("market_date"))} 뉴욕 마감</span><span>{e(d.get("generated_kst", "")[11:])} 업데이트</span>{holiday}</div>'
+                f'<div class="ai"><div class="ai-head"><span class="ai-dot"></span>AI 브리핑</div><h1 class="headline">{e(headline)}</h1>'
+                f'<p class="ai-lead">{lead}</p>{f"<ul class=ai-watch>{watch}</ul>" if watch else ""}</div>'
+                f'<div class="tape">{tape}</div>{demo}</section>'
+                f'<main class="wrap">{panels}</main><footer class="wrap">{foot}</footer>'
+                f'<nav class="bnav" aria-label="구역">{nav}<button class="tab" id="more-btn" aria-selected="false">{_icon("M5 12h.01M12 12h.01M19 12h.01")}<span>더보기</span></button></nav>'
+                f'<div class="more-menu" id="more-menu" hidden>{more}</div>'
+                '<div class="cmd" id="cmd" hidden><div class="cmd-box"><input id="cmd-q" type="search" placeholder="종목, 용어, 뉴스 검색" autocomplete="off" aria-label="통합 검색">'
+                '<div id="cmd-res"></div></div></div>'
+                f'{sheet}{data}<script>{JS}</script></body></html>')
+    tab_html = "".join(f'<button class="tab" data-tab="{k}" aria-selected="false">{v}</button>' for k, v, _ in TABS)
+    return (head + '<meta name="theme-color" content="#edf0f4" media="(prefers-color-scheme: light)">'
+            '<meta name="theme-color" content="#0d1320" media="(prefers-color-scheme: dark)">'
+            f'<style>{CSS}</style></head><body>'
+            '<header class="top wrap">'
+            f'<div class="date"><span>{nice_date(d.get("market_date"))} 뉴욕 마감</span><span>{e(d.get("generated_kst", "")[11:])} 업데이트</span>{holiday}'
+            '<a class="switch" href="b.html">디자인 B안 보기</a></div>'
+            f'<h1 class="headline">{e(headline)}</h1><div class="tape">{tape}</div>{demo}</header>'
+            f'<nav class="tabs" aria-label="구역"><div class="wrap">{tab_html}</div></nav>'
+            f'<main class="wrap">{panels}</main><footer class="wrap">{foot}</footer>'
+            f'{sheet}{data}<script>{JS}</script></body></html>')

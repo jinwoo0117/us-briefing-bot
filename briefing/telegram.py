@@ -1,0 +1,144 @@
+"""텔레그램 요약 메시지 만들기·보내기."""
+import html
+import os
+
+import requests
+
+UP, DOWN = "🔺", "🔻"
+
+
+def _arrow(p):
+    return UP if p and p > 0 else (DOWN if p and p < 0 else "▪️")
+
+
+def _e(s) -> str:
+    return html.escape(str(s or ""))
+
+
+def _money(v):
+    if v is None:
+        return "-"
+    return f"${v / 1e9:,.1f}B" if v >= 1e9 else f"${v / 1e6:,.0f}M"
+
+
+def build_message(d: dict) -> str:
+    L = []
+    url = d.get("page_url") or ""
+    L.append(f"<b>🇺🇸 미국증시 마감 브리핑</b> ({_e(d.get('market_date'))} 장)")
+    if d.get("holiday"):
+        L.append("⚠️ 오늘은 미국 휴장일이라 마지막 거래일 기준입니다.")
+    st = d.get("story") or {}
+    if st.get("headline"):
+        L.append(f"\n<b>📌 {_e(st['headline'])}</b>")
+    for r in st.get("reasons", [])[:4]:
+        L.append(f"• {_e(r)}")
+    if not st.get("reasons"):
+        L += [f"• {_e(x)}" for x in d.get("digest", [])[:4]]
+
+    L.append("\n<b>지수</b>")
+    for q in d.get("us", []):
+        L.append(f"{_arrow(q['chg_pct'])} {_e(q['name'])} {q['price']:,.2f} ({q['chg_pct']:+.2f}%)")
+    extra = []
+    if d.get("vix"):
+        extra.append(f"VIX {d['vix']['price']:.1f} ({d['vix']['chg_pct']:+.1f}%)")
+    if d.get("fg"):
+        extra.append(f"공포탐욕 {d['fg']['score']} {_e(d['fg']['rating'])}")
+    if extra:
+        L.append("😨 " + " · ".join(extra))
+    mq = {q["ticker"]: q for q in d.get("macro_q", [])}
+    parts = [f"{label} {mq[t]['price']:,.2f}({mq[t]['chg_pct']:+.1f}%)"
+             for t, label in (("^TNX", "10년물"), ("DX-Y.NYB", "달러"), ("KRW=X", "환율"), ("CL=F", "유가"), ("GC=F", "금")) if t in mq]
+    if parts:
+        L.append("💵 " + " · ".join(parts))
+    secs = sorted(d.get("sectors", []), key=lambda s: -s["chg_pct"])
+    if secs:
+        L.append(f"🏭 강한 섹터 {secs[0]['name']} {secs[0]['chg_pct']:+.1f}% / 약한 섹터 {secs[-1]['name']} {secs[-1]['chg_pct']:+.1f}%")
+
+    rows = [r for r in d.get("uni_rows", []) if not r.get("etf") and r.get("dv")]
+    if rows:
+        L.append("\n<b>💰 거래대금 상위</b>")
+        for r in sorted(rows, key=lambda r: -r["dv"])[:5]:
+            L.append(f"{_arrow(r['ch'])} {r['t']} {_money(r['dv'])} ({r['ch']:+.1f}%)")
+
+    sc = d.get("screens") or {}
+    picks = []
+    for key, label in (("newhigh", "신고가"), ("volume", "거래량 급증"), ("golden", "골든크로스"), ("insider", "임원 매수")):
+        if sc.get(key):
+            picks.append(f"{label}: " + ", ".join(r["t"] for r in sc[key][:5]))
+    if picks:
+        L.append("\n<b>🔎 종목발굴</b>")
+        L += [f"• {_e(p)}" for p in picks]
+
+    for sym in ("SPY", "QQQ"):
+        o = (d.get("options") or {}).get(sym)
+        if not o:
+            continue
+        gx = "플러스" if o["gex_total_b"] > 0 else "마이너스"
+        L.append(f"🎲 {sym} 감마 {gx}" + (f"·전환점 {o['zero_gamma']:,.0f}" if o.get("zero_gamma") else "") +
+                 f" · 콜월 {o['call_wall']:,.0f} · 풋월 {o['put_wall']:,.0f} · 예상폭 ±{o['exp_move_pct']:.1f}%")
+
+    news = [n for n in d.get("news", []) if n.get("top")] or [n for n in d.get("news", []) if n.get("imp") == 3]
+    if news:
+        L.append(f"\n<b>📰 주요 뉴스</b> (전체 {len(d.get('news', []))}건은 대시보드)")
+        for n in news[:7]:
+            t = _e(n.get("ko") or n.get("title"))
+            L.append(f"• <a href=\"{_e(n['link'])}\">{t}</a>" if n.get("link") else f"• {t}")
+
+    fed = st.get("fed", [])
+    if fed:
+        L.append("\n<b>🏦 연준</b>")
+        L += [f"• {_e(f.get('ko') or f.get('title'))}" for f in fed[:3]]
+
+    fil = [f for f in d.get("filings", []) if f["important"]]
+    if fil:
+        L.append(f"\n<b>📑 중요 공시</b> (전체 8-K {len(d.get('filings', []))}건)")
+        L += [f"• {f['ticker']}: {_e(', '.join(f['items']))}" for f in fil[:6]]
+
+    buys = d.get("insider", {}).get("buys", [])
+    if buys:
+        L.append("\n<b>🕵️ 임원 큰 매수</b>")
+        L += [f"• {_e(b['ticker'])} {_e(b['value'])} ({_e(b['title'])}){' 👥' if b.get('cluster') else ''}" for b in buys[:3]]
+
+    for g in d.get("guru_changes", []):
+        L.append(f"\n<b>🐋 {_e(g['name'])} 13F 공개</b>")
+        L += [f"• {_e(m['act'])}: {_e(m['stock'])}" for m in (g.get("buys", [])[:3] + g.get("sells", [])[:2])]
+
+    today = d.get("market_date") or ""
+    up = [e for e in d.get("events", []) if e["d"] > today and e["imp"] >= 2][:7]
+    if up:
+        L.append("\n<b>🗓 다가오는 일정</b>")
+        L += [f"• {e['d'][5:].replace('-', '/')} {_e(e['title'])}" + (f" ({_e(e['time'])})" if e.get("time") else "") for e in up]
+    for w in st.get("watch", [])[:3]:
+        L.append(f"👀 {_e(w)}")
+
+    if url:
+        L.append(f"\n👉 <a href=\"{_e(url)}\">대시보드</a> · <a href=\"{_e(url)}#heatmap\">히트맵</a> · "
+                 f"<a href=\"{_e(url)}#discover\">종목발굴</a> · <a href=\"{_e(url)}#calendar\">일정</a> · <a href=\"{_e(url)}b.html\">B안</a>")
+    if d.get("problems"):
+        L.append(f"\n<i>일부 자료 수집 실패 {len(d['problems'])}건 (대시보드 맨 아래 참고)</i>")
+    return "\n".join(L)
+
+
+def _chunks(text: str, size=3900):
+    buf = ""
+    for line in text.split("\n"):
+        if len(buf) + len(line) + 1 > size:
+            yield buf
+            buf = ""
+        buf += line + "\n"
+    if buf.strip():
+        yield buf
+
+
+def send_telegram(text: str):
+    token = os.environ.get("TELEGRAM_BOT_TOKEN")
+    chat = os.environ.get("TELEGRAM_CHAT_ID")
+    if not token or not chat:
+        print("텔레그램 설정이 없어 보내지 않음")
+        return
+    for part in _chunks(text):
+        r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json={
+            "chat_id": chat, "text": part, "parse_mode": "HTML", "disable_web_page_preview": True,
+        }, timeout=30)
+        if not r.ok:
+            print("텔레그램 전송 실패:", r.text[:300])

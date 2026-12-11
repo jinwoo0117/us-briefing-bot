@@ -1,0 +1,196 @@
+# ─────────────────────────────────────────────
+#  미국주식 브리핑 봇 설정 파일
+#  종목을 바꾸고 싶으면 이 파일만 고치면 됩니다.
+#  (# 뒤는 설명이라 프로그램이 무시합니다)
+# ─────────────────────────────────────────────
+
+# 옵션 분석할 종목 (대시보드 옵션 탭에서 검색해서 볼 수 있는 목록)
+# 종목이 많을수록 실행 시간이 길어지고 야후에 막힐 위험이 커집니다 (1종목 ≈ 요청 5번)
+options_symbols: [SPY, QQQ, IWM, DIA, SOXX, SMH, TQQQ, SOXL, TLT, GLD, XLF, XLE, ARKK,
+  NVDA, AAPL, MSFT, AMZN, GOOGL, META, TSLA, AVGO, AMD, NFLX, PLTR, MU, INTC, ORCL, CRM, ADBE,
+  COIN, MSTR, SMCI, ARM, TSM, UBER, SHOP, BABA, JPM, BA, DIS, NKE, WMT, COST, LLY, UNH, XOM,
+  HOOD, SOFI, RIVN, MARA, IONQ, RKLB, HIMS, APP, CRWD, PANW, SNOW, QCOM, ASML, NVO]
+
+# 히트맵의 SOXX 구성종목 (대략적인 주요 종목). ON처럼 YES/NO/ON/OFF로 읽힐 수 있는 티커는 따옴표로 감싸기
+soxx_members: [NVDA, AVGO, AMD, QCOM, TXN, MU, INTC, AMAT, LRCX, KLAC, ADI, MRVL, NXPI, MCHP, "ON",
+  MPWR, TSM, ASML, TER, SWKS, ENTG, QRVO, COHR, LSCC, ONTO, AMKR, MKSI, OLED, ARM, GFS]
+
+# 거래대금·검색에 포함할 주요 ETF
+popular_etfs:
+  SPY: "S&P500"
+  VOO: "S&P500 (뱅가드)"
+  QQQ: "나스닥100"
+  IWM: "러셀2000"
+  DIA: "다우"
+  TQQQ: "나스닥100 3배"
+  SQQQ: "나스닥100 -3배"
+  SOXL: "반도체 3배"
+  SOXS: "반도체 -3배"
+  SOXX: "반도체"
+  SMH: "반도체 (반에크)"
+  TLT: "미국 장기채 20년+"
+  HYG: "하이일드 회사채"
+  GLD: "금"
+  SLV: "은"
+  USO: "원유"
+  IBIT: "비트코인 현물"
+  ARKK: "ARK 혁신"
+  SCHD: "미국 배당"
+  JEPI: "커버드콜 인컴"
+  TSLL: "테슬라 2배"
+  NVDL: "엔비디아 2배"
+  EEM: "신흥국"
+  FXI: "중국 대형주"
+  XLK: "기술 섹터"
+  XLF: "금융 섹터"
+  XLE: "에너지 섹터"
+  XLV: "헬스케어 섹터"
+  XLY: "경기소비재 섹터"
+  XLI: "산업재 섹터"
+  XLC: "커뮤니케이션 섹터"
+  XLP: "필수소비재 섹터"
+  XLU: "유틸리티 섹터"
+  XLB: "소재 섹터"
+  XLRE: "부동산 섹터"
+
+# 지수에 없지만 검색·발굴에 넣고 싶은 종목
+extra_stocks: [PLTR, COIN, MSTR, SMCI, ARM, TSM, ASML, SHOP, BABA, HOOD, SOFI, RIVN, LCID, MARA, RIOT,
+  IONQ, RGTI, RKLB, HIMS, APP, CRWD, SNOW, NET, DDOG, U, RBLX, SNAP, PINS, NIO, PDD, NVO, SE, MELI, CELH, OKLO, SMR, CRCL]
+
+# 중요 공시(8-K)는 아래 섹터 대장주 55개를 확인합니다. 더 볼 종목이 있으면 여기에 추가
+filings_extra: []
+
+# 미국 주요 지수 (야후파이낸스 기호: 화면에 보일 이름)
+us_indices:
+  "^GSPC": "S&P 500"
+  "^IXIC": "나스닥"
+  "^DJI": "다우"
+  "^RUT": "러셀2000"
+  "SOXX": "반도체(SOXX)"
+
+futures:
+  "ES=F": "S&P 선물"
+  "NQ=F": "나스닥 선물"
+  "YM=F": "다우 선물"
+
+global_indices:
+  "^KS11": "코스피"
+  "^N225": "닛케이"
+  "^HSI": "항셍"
+  "000001.SS": "상하이"
+  "^GDAXI": "독일 DAX"
+  "^FTSE": "영국 FTSE"
+  "^STOXX50E": "유로스톡스50"
+
+# VIX 기간구조 (짧은 만기 → 긴 만기)
+vix_term:
+  "^VIX9D": "9일"
+  "^VIX": "30일 (VIX)"
+  "^VIX3M": "3개월"
+  "^VIX6M": "6개월"
+
+macro_quotes:
+  "^TNX": "미국 10년물 금리(%)"
+  "^TYX": "미국 30년물 금리(%)"
+  "DX-Y.NYB": "달러인덱스"
+  "KRW=X": "원/달러 환율"
+  "CL=F": "WTI 유가"
+  "GC=F": "금"
+  "BTC-USD": "비트코인"
+
+# 섹터 ETF (섹터: 대장주 5개)
+sectors:
+  XLK: {name: "기술", leaders: [NVDA, AAPL, MSFT, AVGO, ORCL]}
+  XLC: {name: "커뮤니케이션", leaders: [META, GOOGL, NFLX, TMUS, DIS]}
+  XLY: {name: "경기소비재", leaders: [AMZN, TSLA, HD, MCD, BKNG]}
+  XLF: {name: "금융", leaders: [JPM, V, MA, BAC, GS]}
+  XLV: {name: "헬스케어", leaders: [LLY, UNH, JNJ, ABBV, MRK]}
+  XLI: {name: "산업재", leaders: [GE, CAT, RTX, UBER, HON]}
+  XLE: {name: "에너지", leaders: [XOM, CVX, COP, EOG, SLB]}
+  XLB: {name: "소재", leaders: [LIN, SHW, APD, ECL, FCX]}
+  XLU: {name: "유틸리티", leaders: [NEE, SO, DUK, CEG, VST]}
+  XLRE: {name: "부동산", leaders: [PLD, AMT, EQIX, WELL, SPG]}
+  XLP: {name: "필수소비재", leaders: [COST, WMT, PG, KO, PEP]}
+
+# FRED 경제지표 (FRED 기호: 이름)
+fred_series:
+  DFF: "연방기금금리(%)"
+  DGS2: "2년물 금리(%)"
+  DGS10: "10년물 금리(%)"
+  DGS30: "30년물 금리(%)"
+  T10Y2Y: "장단기 금리차 10Y-2Y(%p)"
+  CPIAUCSL: "소비자물가지수(CPI)"
+  UNRATE: "실업률(%)"
+  ICSA: "신규 실업수당 청구(건)"
+
+# 앞으로 7일 안에 발표되는 지표 중 표시할 것 (이름에 이 단어가 들어가면 표시)
+calendar_keywords:
+  "Consumer Price Index": "CPI 소비자물가"
+  "Employment Situation": "고용보고서(비농업 고용)"
+  "Gross Domestic Product": "GDP"
+  "Personal Income and Outlays": "PCE 물가·개인소득"
+  "Producer Price Index": "PPI 생산자물가"
+  "Advance Monthly Sales for Retail": "소매판매"
+  "Job Openings and Labor Turnover": "JOLTS 구인"
+  "Unemployment Insurance Weekly Claims": "신규 실업수당 청구"
+  "New Residential Construction": "주택착공·건축허가"
+  "Advance Report on Durable Goods": "내구재 주문"
+  "Industrial Production": "산업생산"
+  "Surveys of Consumers": "미시간대 소비자심리"
+
+# 13F를 확인할 유명 투자자 (SEC CIK 번호)
+gurus:
+  "0001067983": "워런 버핏 (버크셔 해서웨이)"
+  "0001649339": "마이클 버리 (사이언)"
+  "0001336528": "빌 애크먼 (퍼싱스퀘어)"
+  "0001350694": "레이 달리오 (브리지워터)"
+  "0001536411": "스탠리 드러켄밀러 (듀케인)"
+  "0001656456": "데이비드 테퍼 (아팔루사)"
+  "0001061768": "세스 클라만 (바우포스트)"
+  "0001029160": "조지 소로스 (소로스 펀드)"
+  "0000949509": "하워드 막스 (오크트리)"
+  "0001167483": "체이스 콜먼 (타이거 글로벌)"
+  "0001135730": "필립 라폰트 (코투)"
+  "0001040273": "댄 롭 (서드 포인트)"
+  "0001079114": "데이비드 아인혼 (그린라이트)"
+  "0001037389": "르네상스 테크놀로지 (퀀트)"
+  "0001103804": "안드레아스 할보르센 (바이킹 글로벌)"
+  "0001061165": "스티븐 맨델 (론 파인)"
+
+# 임원 매매 기준 (단위: 천 달러)
+insider_min_buy_k: 500     # 50만 달러 이상 매수
+insider_min_sell_k: 10000  # 1000만 달러 이상 매도
+
+# 대가들의 글 (새 글이 올라오면 한국어로 요약)
+#  type: feed = RSS 주소, page = 페이지에서 글 링크를 찾아 새 글 감지
+experts:
+  - {name: "하워드 막스 메모 (오크트리)", type: page, url: "https://www.oaktreecapital.com/insights/memos", pattern: "/insights/memo/[a-z0-9-]+"}
+  - {name: "GMO 리서치 (제러미 그랜섬)", type: page, url: "https://www.gmo.com/americas/research-library/", pattern: "/americas/research-library/[a-z0-9-]+_[a-z]+/"}
+  - {name: "다모다란 블로그", type: feed, url: "https://aswathdamodaran.blogspot.com/feeds/posts/default"}
+  - {name: "콜라보 펀드 (모건 하우절)", type: feed, url: "http://feeds.feedburner.com/collabfund"}
+  - {name: "Of Dollars and Data", type: feed, url: "https://ofdollarsanddata.com/feed/"}
+  - {name: "A Wealth of Common Sense", type: feed, url: "https://awealthofcommonsense.com/feed/"}
+  - {name: "The Irrelevant Investor", type: feed, url: "https://theirrelevantinvestor.com/feed/"}
+  - {name: "Visual Capitalist", type: feed, url: "https://www.visualcapitalist.com/feed/"}
+  - {name: "AQR 리서치", type: page, url: "https://www.aqr.com/Insights/Research", pattern: "/Insights/Research/[A-Za-z-]+/[A-Za-z0-9-]+"}
+  - {name: "ARK 리서치", type: page, url: "https://www.ark-invest.com/articles", pattern: "/articles/analyst-research/[a-z0-9-]+"}
+
+# 뉴스 헤드라인 RSS
+news_feeds:
+  - {name: "CNBC 톱뉴스", url: "https://www.cnbc.com/id/100003114/device/rss/rss.html"}
+  - {name: "CNBC 경제", url: "https://www.cnbc.com/id/20910258/device/rss/rss.html"}
+  - {name: "CNBC 투자", url: "https://www.cnbc.com/id/15839069/device/rss/rss.html"}
+  - {name: "CNBC 금융", url: "https://www.cnbc.com/id/10000664/device/rss/rss.html"}
+  - {name: "CNBC 기업실적", url: "https://www.cnbc.com/id/15839135/device/rss/rss.html"}
+  - {name: "CNBC 테크", url: "https://www.cnbc.com/id/19854910/device/rss/rss.html"}
+  - {name: "야후파이낸스", url: "https://finance.yahoo.com/news/rssindex"}
+  - {name: "마켓워치", url: "https://feeds.content.dowjones.io/public/rss/mw_topstories"}
+  - {name: "마켓워치 증시", url: "https://feeds.content.dowjones.io/public/rss/mw_marketpulse"}
+  - {name: "WSJ 마켓", url: "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"}
+  - {name: "나스닥닷컴", url: "https://www.nasdaq.com/feed/rssoutbound?category=Markets"}
+  - {name: "인베스팅닷컴", url: "https://www.investing.com/rss/news_25.rss"}
+  - {name: "시킹알파 마켓", url: "https://seekingalpha.com/market_currents.xml"}
+
+# AI 요약에 쓸 Gemini 모델 (앞에서부터 차례로 시도)
+gemini_models: ["gemini-flash-latest", "gemini-3.7-flash", "gemini-2.5-flash"]
+claude_model: "claude-haiku-5-5"

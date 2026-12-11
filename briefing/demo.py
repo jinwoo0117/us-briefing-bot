@@ -1,0 +1,196 @@
+"""화면 확인용 가짜 데이터. 숫자는 모두 무작위로 만든 것이며 실제 시장과 관계없습니다."""
+from datetime import date, timedelta
+from types import SimpleNamespace
+
+import numpy as np
+import pandas as pd
+
+from . import calendar_events, digest, moneyflow, options, prices, screener
+
+SECTORS = ["기술", "커뮤니케이션", "경기소비재", "금융", "헬스케어", "산업재", "에너지", "소재", "유틸리티", "부동산", "필수소비재"]
+
+
+class _FakeTicker:
+    """옵션 화면 확인용 가짜 옵션 체인."""
+    def __init__(self, spot, seed):
+        self.spot, self.rng = spot, np.random.default_rng(seed)
+        base = date(2026, 12, 11)
+        self.options = [(base + timedelta(days=d)).isoformat() for d in (1, 4, 7, 14, 21, 35, 63)]
+
+    def history(self, period="5d"):
+        return pd.DataFrame({"Close": [self.spot]})
+
+    def option_chain(self, exp):
+        S, r = self.spot, self.rng
+        step = 5 if S > 300 else (2.5 if S > 100 else 1)
+        ks = np.round(np.arange(S * 0.8, S * 1.2, step) / step) * step
+
+        def side(kind):
+            center = S * (1.03 if kind == "call" else 0.96)
+            oi = (r.lognormal(8, 0.6, len(ks)) * np.exp(-((ks - center) / (S * 0.05)) ** 2)).round()
+            oi[np.argmin(abs(ks - center))] *= 3
+            iv = 0.16 + 0.4 * np.abs(ks / S - 1) + (0.05 * (ks < S) if kind == "put" else 0)
+            intrinsic = np.maximum(0, (S - ks) if kind == "call" else (ks - S))
+            price = intrinsic + S * iv * 0.04
+            return pd.DataFrame({"strike": ks, "openInterest": oi, "volume": (oi * r.uniform(0.1, 0.6, len(ks))).round(),
+                                 "impliedVolatility": iv, "bid": price * 0.98, "ask": price * 1.02, "lastPrice": price})
+        return SimpleNamespace(calls=side("call"), puts=side("put"))
+
+
+def _fake_frame(rng, n=260, start=100.0, drift=0.0006, vol=0.02):
+    idx = pd.bdate_range(end="2026-12-11", periods=n)
+    c = start * np.exp(np.cumsum(rng.normal(drift, vol, n)))
+    o = c * (1 + rng.normal(0, 0.006, n))
+    h = np.maximum(o, c) * (1 + np.abs(rng.normal(0, 0.006, n)))
+    lo = np.minimum(o, c) * (1 - np.abs(rng.normal(0, 0.006, n)))
+    v = rng.integers(2_000_000, 30_000_000, n).astype(float)
+    if rng.random() < 0.15:  # 일부 종목은 오늘 거래량 급증 + 상승
+        v[-1] *= 3.5
+        c[-1] = c[-2] * 1.05
+        h[-1] = max(h[-1], c[-1])
+    return pd.DataFrame({"Open": o, "High": h, "Low": lo, "Close": c, "Volume": v}, index=idx)
+
+
+def _q(rng, name, ticker, price):
+    return {"ticker": ticker, "name": name, "price": price * (1 + rng.normal(0, 0.01)),
+            "chg_pct": float(rng.normal(0, 1.2)), "date": "2026-12-11"}
+
+
+def demo_data(cfg):
+    rng = np.random.default_rng(7)
+    d = {"demo": True, "generated_kst": "2026-12-12 06:41", "market_date": "2026-12-11", "holiday": False,
+         "page_url": "https://example.github.io/us-briefing-bot/"}
+    d["us"] = [_q(rng, n, t, p) for (t, n), p in zip(cfg["us_indices"].items(), [6800, 23000, 47000, 2450, 300])]
+    d["futures"] = [_q(rng, n, t, p) for (t, n), p in zip(cfg["futures"].items(), [6810, 25500, 47100])]
+    d["global"] = [_q(rng, n, t, 1000) for t, n in cfg["global_indices"].items()]
+    d["macro_q"] = [_q(rng, n, t, p) for (t, n), p in zip(cfg["macro_quotes"].items(), [4.2, 4.8, 99, 1450, 60, 4200, 92000])]
+    d["vix"] = _q(rng, "VIX", "^VIX", 16)
+    d["vix_term"] = [_q(rng, n, t, p) for (t, n), p in zip(cfg["vix_term"].items(), [14.2, 16.0, 18.1, 19.4])]
+    d["fg"] = {"score": 38, "rating": "공포", "prev_close": 42, "week_ago": 51, "month_ago": 60}
+    d["sectors"] = [{"etf": k, "name": v["name"], "chg_pct": float(rng.normal(0, 1.1)),
+                     "leaders": [{"ticker": t, "chg_pct": float(rng.normal(0, 1.8))} for t in v["leaders"]]}
+                    for k, v in cfg["sectors"].items()]
+
+    # 가짜 종목 목록: 섹터 대장주 + SOXX + 가짜 이름들
+    uni = {}
+    for k, v in cfg["sectors"].items():
+        for t in v["leaders"]:
+            uni[t] = {"n": t + " Inc.", "s": v["name"], "g": ["SPY"], "etf": False}
+    for t in cfg["soxx_members"]:
+        u = uni.setdefault(t, {"n": t + " Corp", "s": "기술", "g": [], "etf": False})
+        u["g"].append("SOXX")
+    for i in range(380):
+        t = "S" + chr(65 + i // 676 % 26) + chr(65 + i // 26 % 26) + chr(65 + i % 26)
+        uni[t] = {"n": f"Sample Company {i}", "s": SECTORS[i % 11], "g": ["SPY"], "etf": False}
+    for t in list(uni)[:100]:
+        uni[t]["g"].append("QQQ")
+    for t in list(uni)[:30]:
+        uni[t]["g"].append("DIA")
+    for t, n in list(cfg["popular_etfs"].items()):
+        uni[t] = {"n": n, "s": "ETF", "g": ["ETF"], "etf": True}
+    frames = {t: _fake_frame(rng, start=float(rng.uniform(20, 600))) for t in uni}
+    met = {t: prices.metrics(f) for t, f in frames.items()}
+    caps = {t: float(rng.lognormal(24.5, 1.1)) for t in uni if not uni[t]["etf"]}
+    d["uni_rows"] = [{"t": t, **u, "c": caps.get(t), **met[t]} for t, u in uni.items()]
+    d["insider"] = {"buys": [{"date": "2026-12-11", "ticker": "SAMPLE", "company": "Sample Corp", "insider": "Jane Doe",
+                              "title": "CEO", "price": "$12.30", "value": "+$1,230,000", "own_chg": "+8%", "cluster": True}],
+                    "sells": []}
+    d["screens"] = screener.run(uni, met, d["insider"]["buys"])
+
+    d["options"] = {}
+    real_ticker = options.yf.Ticker
+    options.time.sleep = lambda x: None
+    for i, (sym, spot) in enumerate((("SPY", 682.4), ("QQQ", 611.2), ("NVDA", 182.5), ("TSLA", 431.0), ("AAPL", 278.3), ("SOXL", 41.2))):
+        options.yf.Ticker = lambda _s, spot=spot, seed=i: _FakeTicker(spot, seed)
+        d["options"][sym] = options.analyze(sym, today=date(2026, 12, 11), spot=spot, max_expiries=5)
+    options.yf.Ticker = real_ticker
+
+    d["story"] = {
+        "headline": "반도체 약세에 나스닥 1% 하락, 금리는 제자리",
+        "summary": ["(샘플 문단) 실제 실행 때는 AI가 오늘 지수 흐름을 숫자와 함께 2~3문장으로 정리해요. 예를 들어 S&P500과 나스닥이 각각 얼마나 움직였고 장중 흐름이 어땠는지를 써요.",
+                    "(샘플 문단) 두 번째 문단에서는 강했던 섹터와 약했던 섹터, 그리고 크게 움직인 대형주를 설명해요.",
+                    "(샘플 문단) 세 번째 문단은 금리·달러·유가·변동성, 네 번째 문단은 오르내린 이유를 뉴스 근거와 함께 정리해요."],
+        "watch": ["(샘플) 다음 주 화요일 CPI 발표", "(샘플) S&P500 6,700 지지 여부", "(샘플) 엔비디아 실적 발표"],
+        "reasons": ["(샘플 문장) 실제 실행 때는 AI가 뉴스 헤드라인을 근거로 2~4개 이유를 씁니다 [0]",
+                    "(샘플 문장) 근거 번호는 뉴스 탭의 기사 번호와 연결됩니다 [1]"],
+        "fed": [{"kind": "연설", "ko": "(샘플) 연준 이사 연설 제목", "point": "핵심 내용 요약", "link": "https://www.federalreserve.gov"}],
+    }
+    cats = ["연준·금리", "경제지표", "실적", "기업", "테크·AI", "정책·정치", "원자재·환율", "시장 흐름"]
+    srcs = ["CNBC 톱뉴스", "마켓워치", "WSJ 마켓", "야후파이낸스", "나스닥닷컴"]
+    d["news"] = [{"i": i, "ko": f"(샘플) 번역된 헤드라인 {i + 1}번이 여기에 표시됩니다", "title": f"Sample English headline number {i + 1}",
+                  "source": srcs[i % 5], "link": "https://www.cnbc.com", "time": f"2026-12-11T{10 + i % 12:02d}:15:00+00:00",
+                  "cat": cats[i % 8], "imp": 3 if i % 7 == 0 else 2, "why": "시장에 왜 중요한지 한 줄 설명" if i < 4 else "",
+                  "top": i < 4} for i in range(46)]
+    d["fred"] = [{"id": k, "name": n, "value": float(rng.uniform(3.5, 4.8)), "prev": float(rng.uniform(3.5, 4.8)), "date": "2026-12-10"}
+                 for k, n in list(cfg["fred_series"].items())[:7]]
+    d["calendar"] = [{"date": "2026-12-16", "name": "CPI 소비자물가"}, {"date": "2026-12-17", "name": "소매판매"}]
+    items = [["실적 발표"], ["임원·이사 변동"], ["기타 중요 사항"], ["공정공시(Reg FD)"], ["주주총회 결과"], ["중요 계약 체결"]]
+    tick = [t for t in uni if not uni[t]["etf"]]
+    d["filings"] = [{"ticker": tick[i * 3 % len(tick)], "name": uni[tick[i * 3 % len(tick)]]["n"], "items": items[i % 6],
+                     "important": i % 6 in (0, 1, 2, 5), "rank": i, "time": f"2026-12-11T{8 + i % 12:02d}:30:00+00:00",
+                     "link": "https://www.sec.gov"} for i in range(140)]
+    d["filings_all"] = {"8-K": d["filings"], "10-Q": [dict(f, form="10-Q", items=[], important=True) for f in d["filings"][:30]],
+                        "10-K": [dict(f, form="10-K", items=[], important=True) for f in d["filings"][:5]],
+                        "13D": [dict(f, form="SC 13D", items=[], important=True) for f in d["filings"][:3]], "13G": [], "S-1": [], "DEF 14A": []}
+    stocks_only = [t for t in uni if not uni[t]["etf"]]
+    d["funds"] = [{"name": n, "period": "2026-09-30", "date": "2026-11-14", "new": i == 0, "total_b": float(rng.uniform(5, 300)),
+                   "count": int(rng.integers(20, 400)),
+                   "top": [{"stock": stocks_only[(i * 5 + j) % len(stocks_only)] + " INC", "w": round(float(20 / (j + 1)), 2),
+                            "chg": ["신규", "+25%", "유지", "-30%", ""][j % 5]} for j in range(10)],
+                   "buys": [{"stock": stocks_only[(i + j) % 40] + " INC", "act": "신규 매수", "w": 2.1} for j in range(3)],
+                   "sells": [{"stock": stocks_only[(i + j + 7) % 40] + " INC", "act": "전량 매도", "w": 0} for j in range(2)],
+                   "link": "https://www.sec.gov"} for i, n in enumerate(list(cfg["gurus"].values()))]
+    d["consensus"] = {"buys": [("NVDA INC", 4), ("AMZN INC", 3)], "sells": [("UNH INC", 3)], "held": [("MSFT INC", 9), ("AAPL INC", 7)]}
+    d["guru_changes"] = [d["funds"][0]]
+    d["flows"] = {"sectors": moneyflow.sector_flows(d["uni_rows"]), "lev": moneyflow.leveraged_sentiment(d["uni_rows"]),
+                  "opt": moneyflow.option_flows(d["options"])}
+    # 재무·회사 소개 (가짜) — 화면 확인용으로 몇 종목만 페이지 안에 넣음
+    fund = {}
+    for t in stocks_only[:60]:
+        fund[t] = {"sector": uni[t]["s"], "industry": "Semiconductors" if uni[t]["s"] == "기술" else "Sample Industry",
+                   "summary": "Sample Company designs and sells sample products to businesses and consumers worldwide. (sample text)",
+                   "ko": {"one": "(샘플) 데이터센터용 반도체를 설계하는 회사", "how": "(샘플) 실제 실행 때는 AI가 이 회사가 무엇을 팔고 누가 고객인지 2~3문장으로 설명해요.",
+                          "know": ["(샘플) 실적을 좌우하는 핵심 변수", "(샘플) 경쟁 구도", "(샘플) 주요 위험"]},
+                   "fin": {"trailingPE": float(rng.uniform(10, 60)), "forwardPE": float(rng.uniform(10, 40)), "priceToSalesTrailing12Months": float(rng.uniform(1, 20)),
+                           "priceToBook": float(rng.uniform(1, 30)), "enterpriseToEbitda": float(rng.uniform(6, 40)), "trailingPegRatio": float(rng.uniform(0.5, 3)),
+                           "grossMargins": float(rng.uniform(0.2, 0.8)), "operatingMargins": float(rng.uniform(0.05, 0.5)), "profitMargins": float(rng.uniform(0.03, 0.4)),
+                           "returnOnEquity": float(rng.uniform(0.05, 0.6)), "returnOnAssets": float(rng.uniform(0.02, 0.2)), "revenueGrowth": float(rng.uniform(-0.1, 0.6)),
+                           "earningsGrowth": float(rng.uniform(-0.2, 0.9)), "totalRevenue": float(rng.uniform(5e9, 4e11)), "netIncomeToCommon": float(rng.uniform(1e9, 1e11)),
+                           "trailingEps": float(rng.uniform(1, 20)), "forwardEps": float(rng.uniform(1, 25)), "totalCash": float(rng.uniform(1e9, 1e11)),
+                           "totalDebt": float(rng.uniform(1e9, 1e11)), "debtToEquity": float(rng.uniform(10, 200)), "currentRatio": float(rng.uniform(0.8, 4)),
+                           "freeCashflow": float(rng.uniform(1e9, 8e10)), "operatingCashflow": float(rng.uniform(2e9, 1e11)), "divYield": float(rng.uniform(0, 3)),
+                           "payoutRatio": float(rng.uniform(0, 0.6)), "beta": float(rng.uniform(0.6, 2)), "targetMeanPrice": met[t]["p"] * float(rng.uniform(0.9, 1.3)),
+                           "numberOfAnalystOpinions": int(rng.integers(5, 50)), "recommendationKey": "buy", "shortPercentOfFloat": float(rng.uniform(0.005, 0.08)),
+                           "heldPercentInstitutions": float(rng.uniform(0.5, 0.9)), "heldPercentInsiders": float(rng.uniform(0, 0.1)),
+                           "fullTimeEmployees": int(rng.integers(1000, 200000)), "fiftyTwoWeekLow": met[t]["lo52"], "fiftyTwoWeekHigh": met[t]["hi52"]},
+                   "earn": (date(2026, 12, 11) + timedelta(days=int(rng.integers(1, 40)))).isoformat(), "earn_when": "장 후", "upd": "2026-12-11"}
+    from . import fundamentals as F
+    meds = F.sector_medians(fund, uni)
+    for t, f in fund.items():
+        fr = frames[t].iloc[-252:]
+        f["px"] = {"d": [x.strftime("%Y-%m-%d") for x in fr.index], "c": [round(float(v), 2) for v in fr["Close"]]}
+        base = float(rng.uniform(5e9, 6e10))
+        f["q"] = [{"d": dd, "rev": base * (1 + 0.06 * i), "oi": base * 0.25 * (1 + 0.08 * i), "ni": base * (0.18 + 0.02 * i) * (1 if i != 1 or t != "NVDA" else -0.3),
+                   "eps": 1.1 + 0.15 * i} for i, dd in enumerate(["2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"])]
+        f["med"] = meds.get(uni[t]["s"], {})
+        f["fin"]["targetLowPrice"] = met[t]["p"] * 0.8
+        f["fin"]["targetHighPrice"] = met[t]["p"] * 1.45
+    d["stock_inline"] = fund
+    d["opt_core"] = list(d["options"])
+    d["opt_index"] = {k: "2026-12-11" for k in d["options"]}
+    names = [("Nancy Pelosi", "민주당", "하원", "CA"), ("Tommy Tuberville", "공화당", "상원", "AL"), ("Ro Khanna", "민주당", "하원", "CA"),
+             ("Marjorie Taylor Greene", "공화당", "하원", "GA"), ("Sheldon Whitehouse", "민주당", "상원", "RI"), ("Dave McCormick", "공화당", "상원", "PA")]
+    d["congress"] = [{"member": f"(샘플) {names[i % 6][0]}", "party": names[i % 6][1], "chamber": names[i % 6][2], "state": names[i % 6][3],
+                      "ticker": stocks_only[(i * 7) % 60], "asset": "Sample Inc. Common Stock", "type": "매수" if i % 3 else "매도",
+                      "amount": ["$1,001 - $15,000", "$15,001 - $50,000", "$50,001 - $100,000", "$250,001 - $500,000"][i % 4],
+                      "tx": f"2026-11-{(i % 27) + 1:02d}", "disc": f"2026-12-{(i % 10) + 1:02d}", "perf": float(rng.normal(2, 8)), "link": ""} for i in range(60)]
+    from . import congress as C
+    d["congress_sum"] = C.summary(d["congress"])
+    econ = [{"date": "2026-12-16", "name": "CPI 소비자물가"}, {"date": "2026-12-17", "name": "소매판매"}, {"date": "2026-12-23", "name": "GDP"},
+            {"date": "2026-12-23", "name": "PCE 물가·개인소득"}, {"date": "2027-01-08", "name": "고용보고서(비농업 고용)"}, {"date": "2026-12-17", "name": "신규 실업수당 청구"}]
+    d["events"] = calendar_events.build(date(2026, 12, 4), date(2027, 1, 25), econ, fund,
+                                        {t: r["c"] for t, r in zip(uni, d["uni_rows"]) if r.get("c")}, {t: u["n"] for t, u in uni.items()})
+    d["digest"] = digest.build(d)
+    d["experts"] = [{"source": "하워드 막스 메모 (오크트리)", "title": "Sample memo", "link": "https://www.oaktreecapital.com",
+                     "title_ko": "(샘플) 새 메모 제목 번역", "summary": ["핵심 1", "핵심 2", "핵심 3"], "takeaway": "생각해 볼 점"}]
+    return d
