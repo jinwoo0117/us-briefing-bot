@@ -1,0 +1,37 @@
+name: 옵션 즉시 계산
+
+on:
+  workflow_dispatch:
+    inputs:
+      tickers:
+        description: "옵션을 계산할 종목 (쉼표로 구분, 예: TSLA,AMD,COIN)"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: briefing
+  cancel-in-progress: false
+
+jobs:
+  options:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 옵션 계산
+        run: python -m briefing.options_now "${{ github.event.inputs.tickers }}"
+      - name: 저장
+        run: |
+          git config user.name "briefing-bot"
+          git config user.email "briefing-bot@users.noreply.github.com"
+          git pull --rebase
+          git add docs/options
+          git commit -m "옵션 즉시 계산: ${{ github.event.inputs.tickers }}" || echo "바뀐 내용 없음"
+          git push
