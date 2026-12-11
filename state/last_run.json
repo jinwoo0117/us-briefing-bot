@@ -1,12 +1,10 @@
 {
- "generated_kst": "2026-12-12 02:45",
+ "generated_kst": "2026-12-12 03:16",
  "market_date": "2026-12-11",
  "problems": [
-  "구성종목 QQQ: 구성종목 표를 찾지 못함: https://en.wikipedia.org/wiki/Nasdaq-100 (지난 목록 사용)",
-  "구성종목 DIA: 구성종목 표를 찾지 못함: https://en.wikipedia.org/wiki/Dow_Jones_Industrial_Average (지난 목록 사용)",
   "가격 데이터를 못 받은 종목 1개: QRVO",
   "시가총액: UnicodeEncodeError: 'latin-1' codec can't encode characters in position 0-1: ordinal not in range(256)",
-  "재무 정보: 아직 416개 종목은 다음 실행 때 받아요 (하루 160개씩)",
+  "재무 정보: 아직 256개 종목은 다음 실행 때 받아요 (하루 160개씩)",
   "AI 요약(_gemini): 'latin-1' codec can't encode character '\\ub85c' in position 7: ordinal not in range(256)",
   "번역: Server Error: You made too many requests to the server.According to google, you are allowed to make 5 requests per secon",
   "번역: Server Error: You made too many requests to the server.According to google, you are allowed to make 5 requests per secon",
