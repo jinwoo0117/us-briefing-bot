@@ -1,8 +1,10 @@
 <b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-11 장)
-• 지수: S&amp;P500 +0.28%, 나스닥 +1.09%, 다우 -0.31%, 러셀2000 -0.26%
-• S&amp;P500 구성종목 503개 중 242개 상승, 261개 하락
-• 강한 섹터: 커뮤니케이션 +1.32%, 기술 +1.21% / 약한 섹터: 유틸리티 -2.50%, 에너지 -4.81%
-• 대형주 상승 상위: AVGO +8.72%, COHR +6.96%, DAL +6.76%
+⚠️ 오늘은 미국 휴장일이라 마지막 거래일 기준입니다.
+
+<b>📌 기술주·반도체 반등 속 유가 급락에 혼조 마감</b>
+• 상원이 자금 지원 법안을 가결하며 정부 셧다운 위기를 일단 모면함 [28][63]
+• WTI 유가가 5.75% 급락하며 에너지 섹터가 4.81% 밀려 시장에 부담 [78]
+• 반도체 및 대형 기술주 중심의 반등세가 이어졌으나 시장 뚜렷한 단일 원인은 미확인 [9][30]
 
 <b>지수</b>
 🔺 S&amp;P 500 7,066.17 (+0.28%)
@@ -11,7 +13,7 @@
 🔻 러셀2000 2,646.16 (-0.26%)
 🔺 반도체(SOXX) 133.75 (+3.89%)
 😨 VIX 23.2 (-11.4%) · 공포탐욕 24 극단적 공포
-💵 10년물 4.88(-0.9%) · 달러 105.49(-0.2%) · 환율 1,323.70(-0.2%) · 유가 76.95(-6.1%) · 금 3,753.40(+0.2%)
+💵 10년물 4.88(-0.9%) · 달러 105.51(-0.2%) · 환율 1,323.70(-0.2%) · 유가 77.20(-5.8%) · 금 3,743.70(-0.1%)
 🏭 강한 섹터 커뮤니케이션 +1.3% / 약한 섹터 에너지 -4.8%
 
 <b>💰 거래대금 상위</b>
@@ -24,20 +26,29 @@
 <b>🔎 종목발굴</b>
 • 거래량 급증: SHOP, CIEN, FDXF, UAL
 • 골든크로스: IBM, HD, RBLX, RTX, CMG
-🎲 SPY 감마 마이너스·전환점 720 · 콜월 750 · 풋월 680 · 예상폭 ±1.2%
-🎲 QQQ 감마 마이너스·전환점 656 · 콜월 700 · 풋월 580 · 예상폭 ±1.6%
+🎲 SPY 감마 마이너스·전환점 721 · 콜월 750 · 풋월 680 · 예상폭 ±1.2%
+🎲 QQQ 감마 마이너스·전환점 657 · 콜월 700 · 풋월 580 · 예상폭 ±1.6%
+
+<b>📰 주요 뉴스</b> (전체 112건은 대시보드)
+• <a href="https://finance.yahoo.com/m/c098a5d0-5f18-3ad3-9746-2afd63666f0d/dow-jones-futures%3A-market.html?.tsrc=rss">다우 선물: 증시 타격 속 앤트로픽·메타 강세… 오라클(ORCL)·마이크론(MU) 실적 발표 대기</a>
+• <a href="https://seekingalpha.com/news/4681906-anthropic-join-nasdaq-100-coreweave-exit?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">앤트로픽, 12월 21일부로 나스닥 100 편입… 코어위브는 편출</a>
+• <a href="https://www.marketwatch.com/story/congress-looks-poised-to-avert-a-government-shutdown-but-get-ready-for-more-budget-battles-next-year-d05192e5?mod=mw_rss_topstories">미 의회, 연방정부 셧다운은 피했지만… 내년에도 예산안 혈투 예고</a>
+• <a href="https://www.nasdaq.com/articles/jensen-huang-says-nvidias-vera-rubin-platform-will-generate-40-billion-revenue-gigawatt-25">젠슨 황 &quot;엔비디아(NVDA) &#x27;베라 루빈&#x27;, 기가와트당 매출 400억 달러 전망… 그레이스 블랙웰(250억 달러) 대비 급증&quot;… 향후 성장 여력 시사</a>
+• <a href="https://www.cnbc.com/2026/12/11/government-shutdown-senate.html">미 상원, 예산안 극적 통과로 마감 시한 앞두고 정부 셧다운 피해</a>
+• <a href="https://www.marketwatch.com/story/principal-financial-stock-tumbles-as-wall-street-wakes-up-to-cyber-incident-that-is-locking-thousands-of-employees-from-their-401-k-plans-3fbba9ad?mod=mw_rss_topstories">프린시펄 파이낸셜(PFG) 주가 급락… 수천 명 퇴직연금(401k) 먹통 만든 사이버 침해 사태 일파만파</a>
+• <a href="https://www.cnbc.com/2026/12/11/fda-approves-foundayo-for-type-2-diabetes.html">FDA, 일라이 릴리(LLY) &#x27;파운다요&#x27; 알약 2형 당뇨 치료제로 승인… 비만 치료제서 영역 확대</a>
 
 <b>🏦 연준</b>
-• Federal Reserve Board issues enforcement actions with former employee of BancFirst, former employee of Bank of Hawaii, and former employee of Frost Bank
-• Cook, Continuous Improvement in Financial Stability Analysis
+• 연준 이사회, 전직 은행 직원들에 대한 제재 조치 발표
+• 쿡 연준 이사, 금융 안정성 분석의 지속적 개선 연설
 
-<b>📑 중요 공시</b> (전체 8-K 323건)
-• COST: 실적 발표
-• C: 임원·이사 변동
+<b>📑 중요 공시</b> (전체 8-K 195건)
 • WELL: 기타 중요 사항
-• SCHW: 임원·이사 변동
-• MRVL: 기타 중요 사항
 • WM: 임원·이사 변동
+• CEG: 임원·이사 변동
+• JCI: 임원·이사 변동
+• EPD: 기타 중요 사항
+• NXPI: 중요 계약 체결, 대규모 차입
 
 <b>🕵️ 임원 큰 매수</b>
 • SKYD +$11,000,056 (Dir)
@@ -52,7 +63,8 @@
 • 12/17 ACN 실적
 • 12/17 CTAS 실적
 • 12/18 쿼드러플 위칭 (선물·옵션 동시 만기)
+👀 오라클(ORCL) 실적 발표 및 소프트웨어 수요 확인
+👀 12월 15일 미국 11월 PPI(생산자물가) 발표
+👀 극단적 공포(24) 지속 속 10년물 금리 4.8%대 안착 여부
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/b.html">B안</a>
-
-<i>일부 자료 수집 실패 45건 (대시보드 맨 아래 참고)</i>
