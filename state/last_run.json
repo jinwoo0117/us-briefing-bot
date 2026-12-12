@@ -1,7 +1,5 @@
 {
- "generated_kst": "2026-12-12 23:09",
+ "generated_kst": "2026-12-12 23:34",
  "market_date": "2026-12-11",
- "problems": [
-  "AI 요약(_gemini): gemini-2.5-flash 404 This model models/gemini-2.5-flash is no longer available to new users. Please update your (같은 문제 3번)"
- ]
+ "problems": []
 }
