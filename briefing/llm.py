@@ -9,7 +9,7 @@ import requests
 from .util import PROBLEMS
 
 
-_GEMINI = {"last": 0.0, "fails": 0}
+_GEMINI = {"last": 0.0, "fails": 0, "dead": set()}  # dead: 없어졌거나 오늘 한도를 다 쓴 모델
 
 
 def ai_ready() -> bool:
@@ -21,11 +21,14 @@ def _gemini(prompt: str, models: list[str]):
     key = os.environ.get("GEMINI_API_KEY")
     if not key or _GEMINI["fails"] >= 3:  # 연속 3번 실패하면 이번 실행에서는 그만 시도
         return None
-    why = "모델 목록이 비어 있음"
+    why = {}  # 모델마다 마지막 실패 이유
     for attempt in range(2):
+        live = [m for m in models if m not in _GEMINI["dead"]]
+        if not live:
+            break
         if attempt:
             time.sleep(40)
-        for m in models:
+        for m in live:
             time.sleep(max(0.0, 6 - (time.time() - _GEMINI["last"])))  # 무료 등급의 분당 횟수 제한
             try:
                 r = requests.post(
@@ -36,7 +39,7 @@ def _gemini(prompt: str, models: list[str]):
                     timeout=120,
                 )
             except requests.RequestException as e:
-                why = f"{m} {type(e).__name__}"
+                why[m] = type(e).__name__
                 continue
             finally:
                 _GEMINI["last"] = time.time()
@@ -44,7 +47,9 @@ def _gemini(prompt: str, models: list[str]):
                 _GEMINI["fails"] = 99
                 raise RuntimeError(f"{r.status_code} GEMINI_API_KEY 또는 요청이 거절됨: {_err(r)}")
             if not r.ok:
-                why = f"{m} {r.status_code} {_err(r)}"
+                why[m] = f"{r.status_code} {_err(r)[:60]}"
+                if r.status_code == 404 or (r.status_code == 429 and "PerDay" in r.text):
+                    _GEMINI["dead"].add(m)
                 continue
             try:
                 parts = r.json()["candidates"][0]["content"]["parts"]
@@ -54,9 +59,9 @@ def _gemini(prompt: str, models: list[str]):
             if out:
                 _GEMINI["fails"] = 0
                 return out
-            why = f"{m} 빈 응답"
+            why[m] = "빈 응답"
     _GEMINI["fails"] += 1
-    raise RuntimeError(why)
+    raise RuntimeError(" / ".join(f"{m} {w}" for m, w in why.items()) or "쓸 수 있는 모델이 없음")
 
 
 def _err(r) -> str:
@@ -87,7 +92,7 @@ def ask(prompt: str, cfg: dict):
             if out:
                 return out
         except Exception as e:  # noqa: BLE001
-            PROBLEMS.append(f"AI 요약({fn.__name__}): {str(e)[:150]}")
+            PROBLEMS.append(f"AI 요약({fn.__name__}): {str(e)[:400]}")
     return None
 
 

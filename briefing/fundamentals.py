@@ -132,7 +132,14 @@ def refresh(uni: dict, caps: dict) -> dict:
     if len(need) > MAX_INFO:
         PROBLEMS.append(f"재무 정보: 아직 {len(need) - MAX_INFO}개 종목은 다음 실행 때 받아요 (하루 {MAX_INFO}개씩)")
 
-    # 한국어 회사 소개
+    _save(cache)
+    return cache
+
+
+def profiles(cache: dict, uni: dict, caps: dict) -> None:
+    """한국어 회사 소개. 무료 AI 한도를 많이 쓰므로 시장 요약이 끝난 뒤에 부릅니다."""
+    order = sorted(uni, key=lambda t: -(caps.get(t) or 0))
+
     def stale(c):
         ko = c.get("ko") or {}
         korean = any("가" <= ch <= "힣" for ch in ko.get("how", ""))
@@ -154,7 +161,6 @@ def refresh(uni: dict, caps: dict) -> dict:
                 cache[t]["ko"] = {"one": r.get("one", ""), "how": r.get("how", ""), "know": r.get("know", [])[:4]}
                 cache[t]["ko_date"] = date.today().isoformat()
     _save(cache)
-    return cache
 
 
 _CFG = {}
@@ -165,7 +171,7 @@ def llm_cfg():
 
 
 def set_cfg(cfg):
-    _CFG.update(cfg)
+    _CFG.update(cfg, gemini_models=cfg.get("gemini_models_light") or cfg.get("gemini_models", []))
 
 
 def stock_files(cache: dict, uni: dict, out_dir, series: dict | None = None, meds: dict | None = None):

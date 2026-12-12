@@ -6,6 +6,7 @@
 """
 import json
 import os
+import re
 import sys
 
 import json as _json
@@ -157,6 +158,7 @@ def collect(cfg: dict, state: dict) -> dict:
     upcoming = "\n".join(f"{e['d']} {e['title']} {e.get('time') or ''}" for e in d["events"]
                           if e["d"] >= ny_today.isoformat() and e["imp"] >= 2)[:1500]
     story = safe("AI 시장 요약", llm.market_story, numbers_text(d) + "\n" + "\n".join(d["digest"]), heads, d["fed"], cfg, upcoming) or {}
+    story = keep_story(story, d.get("market_date"))
     why = {}
     for n in story.get("news", []):
         try:
@@ -186,7 +188,23 @@ def collect(cfg: dict, state: dict) -> dict:
                  summary=s.get("summary", []), takeaway=s.get("takeaway", ""))
         p.pop("text", None)
     d["experts"] = posts
+    safe("회사 소개", fundamentals.profiles, d["_fund"], uni, cap)
     return d
+
+
+def keep_story(story: dict, market_date) -> dict:
+    """잘 나온 AI 요약을 저장해 두고, 같은 거래일에 다시 돌렸을 때 AI가 실패하면 그 요약을 씁니다."""
+    path = ROOT / "state" / "story.json"
+    if story.get("summary"):
+        keep = {k: story.get(k) for k in ("headline", "summary", "watch", "reasons")}
+        keep["reasons"] = [re.sub(r"\s*\[\d+\]", "", str(x)) for x in keep["reasons"] or []]  # 기사 번호는 실행마다 달라짐
+        path.write_text(json.dumps({"market_date": market_date, **keep}, ensure_ascii=False, indent=1), encoding="utf-8")
+        return story
+    if path.exists():
+        old = json.loads(path.read_text(encoding="utf-8"))
+        if old.pop("market_date", None) == market_date:
+            return {**story, **old}
+    return story
 
 
 def main():
@@ -219,7 +237,10 @@ def main():
     msg = build_message(d)
     (out_dir / "telegram_preview.txt").write_text(msg, encoding="utf-8")
     if not demo:
-        if "--no-send" not in sys.argv:
+        once = ROOT / "state" / "no_send_once"  # 이 파일이 있으면 이번 한 번만 텔레그램을 보내지 않음
+        if once.exists():
+            once.unlink()
+        elif "--no-send" not in sys.argv:
             err = send_telegram(msg)
             if err:
                 PROBLEMS.append(f"텔레그램 전송 실패: {err}")

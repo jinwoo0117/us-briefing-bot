@@ -14,8 +14,8 @@ def build(d: dict) -> list[str]:
         out.append("지수: " + ", ".join(idx))
     rows = [r for r in d.get("uni_rows", []) if "SPY" in r.get("g", []) and r.get("ch") is not None]
     if rows:
-        up = sum(1 for r in rows if r["ch"] > 0)
-        out.append(f"S&P500 구성종목 {len(rows)}개 중 {up}개 상승, {len(rows) - up}개 하락"
+        up, down = sum(1 for r in rows if r["ch"] > 0), sum(1 for r in rows if r["ch"] < 0)
+        out.append(f"S&P500 구성종목 {len(rows)}개 중 {up}개 상승, {down}개 하락"
                    + (" (상승 종목이 많은 고른 장)" if up > len(rows) * 0.65 else " (하락 종목이 많은 약한 장)" if up < len(rows) * 0.35 else ""))
     secs = sorted(d.get("sectors", []), key=lambda s: -s["chg_pct"])
     if secs:

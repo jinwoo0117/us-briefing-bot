@@ -191,5 +191,7 @@ news_feeds:
   - {name: "시킹알파 마켓", url: "https://seekingalpha.com/market_currents.xml"}
 
 # AI 요약에 쓸 Gemini 모델 (앞에서부터 차례로 시도)
-gemini_models: ["gemini-flash-latest", "gemini-3.7-flash", "gemini-2.5-flash"]
+gemini_models: ["gemini-flash-latest", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+# 회사 소개처럼 양이 많은 일은 가벼운 모델부터 써서 시장 요약에 쓸 무료 한도를 남겨 둠
+gemini_models_light: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash"]
 claude_model: "claude-haiku-5-5"
