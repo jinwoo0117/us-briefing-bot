@@ -1,7 +1,7 @@
 {
- "generated_kst": "2026-12-12 22:24",
+ "generated_kst": "2026-12-12 23:09",
  "market_date": "2026-12-11",
  "problems": [
-  "텔레그램 전송 실패: TELEGRAM_CHAT_ID의 1번째 값: 400 {\"ok\":false,\"error_code\":400,\"description\":\"Bad Request: chat not found\"} → 이 ID가 맞는지, 봇에게 /start를 보냈는지 확인"
+  "AI 요약(_gemini): gemini-2.5-flash 404 This model models/gemini-2.5-flash is no longer available to new users. Please update your (같은 문제 3번)"
  ]
 }
