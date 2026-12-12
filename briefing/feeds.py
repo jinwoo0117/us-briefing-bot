@@ -20,7 +20,8 @@ def headlines(feeds: list[dict], hours=30, limit=150) -> list[dict]:
     out, seen = [], set()
     for f in feeds:
         try:
-            feed = feedparser.parse(http_get(f["url"]).content)
+            # 야후는 긴 브라우저 이름표를 막아서 config.yaml의 ua 값으로 바꿔 요청
+            feed = feedparser.parse(http_get(f["url"], headers={"User-Agent": f["ua"]} if f.get("ua") else None).content)
         except Exception as e:  # noqa: BLE001
             PROBLEMS.append(f"뉴스 {f['name']}: {str(e)[:100]}")
             continue

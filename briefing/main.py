@@ -15,7 +15,7 @@ from . import (calendar_events, caps, congress, digest, options_store, feeds, fu
                prices, screener, sec, universe)
 from .render_html import render_page
 from .telegram import build_message, send_telegram
-from .util import redact, NY, PROBLEMS, ROOT, load_config, load_state, now_kst, safe, save_state
+from .util import NY, PROBLEMS, ROOT, load_config, load_state, now_kst, safe, save_state, tidy_problems
 
 
 def page_url() -> str:
@@ -199,7 +199,7 @@ def main():
     else:
         state = load_state()
         d = collect(cfg, state)
-    d["problems"] = [redact(p) for p in PROBLEMS]
+    d["problems"] = tidy_problems()
 
     out_dir = ROOT / ("demo_output" if demo else "docs")
     (out_dir / "archive").mkdir(parents=True, exist_ok=True)
@@ -220,7 +220,7 @@ def main():
             err = send_telegram(msg)
             if err:
                 PROBLEMS.append(f"텔레그램 전송 실패: {err}")
-        d["problems"] = [redact(p) for p in PROBLEMS]
+        d["problems"] = tidy_problems()
         (ROOT / "state" / "last_run.json").write_text(
             json.dumps({k: d.get(k) for k in ("generated_kst", "market_date", "problems")}, ensure_ascii=False, indent=1),
             encoding="utf-8")

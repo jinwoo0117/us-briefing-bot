@@ -9,7 +9,7 @@ RULES = {
     "TELEGRAM_BOT_TOKEN": (r"^\d{6,}:[A-Za-z0-9_-]{30,}$", "숫자:영문 형태의 BotFather 토큰"),
     "TELEGRAM_CHAT_ID": (r"^\s*(-?\d{5,}|@[A-Za-z][A-Za-z0-9_]{3,})(\s*,\s*(-?\d{5,}|@[A-Za-z][A-Za-z0-9_]{3,}))*\s*$", "숫자 ID 또는 @채널이름 (여러 곳이면 쉼표로 구분)"),
     "FRED_API_KEY": (r"^[a-z0-9]{32}$", "영문 소문자+숫자 32자리"),
-    "GEMINI_API_KEY": (r"^AIza[0-9A-Za-z_-]{20,}$", "AIza로 시작하는 키"),
+    "GEMINI_API_KEY": (r"^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,})$", "AQ. 또는 AIza로 시작하는 키 (Google AI Studio에서 발급)"),
     "ANTHROPIC_API_KEY": (r"^sk-ant-[0-9A-Za-z_-]{20,}$", "sk-ant-로 시작하는 키"),
     "SEC_USER_AGENT": (r"^[ -~]+@[ -~]+$", "영문 이름과 이메일 (예: Jinwoo Lee me@gmail.com)"),
     "BARGO_API_KEY": (r"^[ -~]{8,}$", "Bargo 키"),

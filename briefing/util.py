@@ -100,8 +100,15 @@ def redact(text: str) -> str:
     s = str(text)
     for n in SECRET_NAMES:
         v = os.environ.get(n)
-        if v and len(v) >= 6:
-            s = s.replace(v, "***")
+        for x in [v, *(v.split(",") if v and n == "TELEGRAM_CHAT_ID" else [])]:
+            if x and len(x.strip()) >= 6:
+                s = s.replace(x.strip(), "***")
     s = _re.sub(r"(api_key|apikey|key|token)=([^&\s'\"]+)", r"\1=***", s, flags=_re.I)
     s = _re.sub(r"/bot\d+:[A-Za-z0-9_-]+", "/bot***", s)
     return s
+
+
+def tidy_problems() -> list[str]:
+    """키를 가리고, 똑같은 문제는 한 줄로 묶습니다."""
+    from collections import Counter
+    return [p + (f" (같은 문제 {n}번)" if n > 1 else "") for p, n in Counter(redact(p) for p in PROBLEMS).items()]

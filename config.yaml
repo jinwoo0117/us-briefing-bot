@@ -13,7 +13,7 @@ options_symbols: [SPY, QQQ, IWM, DIA, SOXX, SMH, TQQQ, SOXL, TLT, GLD, XLF, XLE,
 
 # 히트맵의 SOXX 구성종목 (대략적인 주요 종목). ON처럼 YES/NO/ON/OFF로 읽힐 수 있는 티커는 따옴표로 감싸기
 soxx_members: [NVDA, AVGO, AMD, QCOM, TXN, MU, INTC, AMAT, LRCX, KLAC, ADI, MRVL, NXPI, MCHP, "ON",
-  MPWR, TSM, ASML, TER, SWKS, ENTG, QRVO, COHR, LSCC, ONTO, AMKR, MKSI, OLED, ARM, GFS]
+  MPWR, TSM, ASML, TER, SWKS, ENTG, COHR, LSCC, ONTO, AMKR, MKSI, OLED, ARM, GFS]
 
 # 거래대금·검색에 포함할 주요 ETF
 popular_etfs:
@@ -182,7 +182,7 @@ news_feeds:
   - {name: "CNBC 금융", url: "https://www.cnbc.com/id/10000664/device/rss/rss.html"}
   - {name: "CNBC 기업실적", url: "https://www.cnbc.com/id/15839135/device/rss/rss.html"}
   - {name: "CNBC 테크", url: "https://www.cnbc.com/id/19854910/device/rss/rss.html"}
-  - {name: "야후파이낸스", url: "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5EIXIC,%5EDJI&region=US&lang=en-US"}
+  - {name: "야후파이낸스", url: "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5EIXIC,%5EDJI&region=US&lang=en-US", ua: "Mozilla/5.0"}
   - {name: "마켓워치", url: "https://feeds.content.dowjones.io/public/rss/mw_topstories"}
   - {name: "마켓워치 증시", url: "https://feeds.content.dowjones.io/public/rss/mw_marketpulse"}
   - {name: "WSJ 마켓", url: "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"}

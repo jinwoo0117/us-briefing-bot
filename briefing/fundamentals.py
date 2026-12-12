@@ -133,7 +133,13 @@ def refresh(uni: dict, caps: dict) -> dict:
         PROBLEMS.append(f"재무 정보: 아직 {len(need) - MAX_INFO}개 종목은 다음 실행 때 받아요 (하루 {MAX_INFO}개씩)")
 
     # 한국어 회사 소개
-    todo = [t for t in order if cache.get(t, {}).get("summary") and _age(cache[t].get("ko_date")) > AI_DAYS
+    def stale(c):
+        ko = c.get("ko") or {}
+        korean = any("가" <= ch <= "힣" for ch in ko.get("how", ""))
+        # 번역에 실패해 영어로 남았거나, AI 없이 간단히 만든 소개는 90일을 기다리지 않고 다시 만듦
+        return _age(c.get("ko_date")) > AI_DAYS or not korean or (llm.ai_ready() and not ko.get("one"))
+
+    todo = [t for t in order if cache.get(t, {}).get("summary") and stale(cache[t])
             and not uni.get(t, {}).get("etf")][:MAX_AI]
     for i in range(0, len(todo), 8):
         part = todo[i:i + 8]

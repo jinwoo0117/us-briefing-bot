@@ -139,10 +139,12 @@ def send_telegram(text: str):
     if not token or not chats:
         return "TELEGRAM_BOT_TOKEN 또는 TELEGRAM_CHAT_ID가 없거나 잘못돼 보내지 않았어요"
     errors = []
-    for chat in chats:
+    for n, chat in enumerate(chats, 1):
         err = _send_one(token, chat, text)
         if err:
-            errors.append(f"{chat}: {err}")
+            # 기록은 공개 저장소에 남으므로 채팅 ID 대신 순서만 적음
+            hint = " → 이 ID가 맞는지, 봇에게 /start를 보냈는지 확인" if "chat not found" in err else ""
+            errors.append(f"TELEGRAM_CHAT_ID의 {n}번째 값: {err.replace(chat, '***')}{hint}")
     return " / ".join(errors) or None
 
 

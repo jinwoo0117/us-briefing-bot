@@ -2,30 +2,68 @@
 import json
 import os
 import re
+import time
 
 import requests
 
 from .util import PROBLEMS
 
 
+_GEMINI = {"last": 0.0, "fails": 0}
+
+
+def ai_ready() -> bool:
+    return bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY"))
+
+
 def _gemini(prompt: str, models: list[str]):
+    """모델을 차례로 시도하고, 한도 초과·일시 오류면 잠시 쉬었다 한 번 더 돌아봅니다."""
     key = os.environ.get("GEMINI_API_KEY")
-    if not key:
+    if not key or _GEMINI["fails"] >= 3:  # 연속 3번 실패하면 이번 실행에서는 그만 시도
         return None
-    for m in models:
-        r = requests.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
-            headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-            json={"contents": [{"parts": [{"text": prompt}]}],
-                  "generationConfig": {"temperature": 0.3}},
-            timeout=120,
-        )
-        if r.status_code == 404:
-            continue  # 모델 이름이 없어졌으면 다음 모델로
-        r.raise_for_status()
-        parts = r.json()["candidates"][0]["content"]["parts"]
-        return "".join(p.get("text", "") for p in parts)
-    raise RuntimeError("사용 가능한 Gemini 모델을 찾지 못함 (config.yaml의 gemini_models 확인)")
+    why = "모델 목록이 비어 있음"
+    for attempt in range(2):
+        if attempt:
+            time.sleep(40)
+        for m in models:
+            time.sleep(max(0.0, 6 - (time.time() - _GEMINI["last"])))  # 무료 등급의 분당 횟수 제한
+            try:
+                r = requests.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
+                    headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+                    json={"contents": [{"parts": [{"text": prompt}]}],
+                          "generationConfig": {"temperature": 0.3}},
+                    timeout=120,
+                )
+            except requests.RequestException as e:
+                why = f"{m} {type(e).__name__}"
+                continue
+            finally:
+                _GEMINI["last"] = time.time()
+            if r.status_code in (400, 401, 403):  # 키 자체의 문제라 다시 해도 소용없음
+                _GEMINI["fails"] = 99
+                raise RuntimeError(f"{r.status_code} GEMINI_API_KEY 또는 요청이 거절됨: {_err(r)}")
+            if not r.ok:
+                why = f"{m} {r.status_code} {_err(r)}"
+                continue
+            try:
+                parts = r.json()["candidates"][0]["content"]["parts"]
+                out = "".join(p.get("text", "") for p in parts)
+            except (KeyError, IndexError, ValueError):
+                out = ""
+            if out:
+                _GEMINI["fails"] = 0
+                return out
+            why = f"{m} 빈 응답"
+    _GEMINI["fails"] += 1
+    raise RuntimeError(why)
+
+
+def _err(r) -> str:
+    try:
+        return str(r.json()["error"]["message"])[:90]
+    except Exception:  # noqa: BLE001
+        return ""
 
 
 def _claude(prompt: str, model: str):
@@ -65,30 +103,43 @@ def ask_json(prompt: str, cfg: dict):
         return None
 
 
+def _batches(texts, size=3000):
+    """(번호, 글)을 한 번에 보낼 만큼씩 묶습니다."""
+    buf, n = [], 0
+    for i, t in enumerate(texts):
+        t = " ".join(str(t or "").split())  # 글 안의 줄바꿈은 없앰 (줄 단위로 나눠 받기 때문)
+        if not t:
+            continue
+        if buf and n + len(t) > size:
+            yield buf
+            buf, n = [], 0
+        buf.append((i, t))
+        n += len(t) + 1
+    if buf:
+        yield buf
+
+
 def translate(texts: list[str]) -> list[str]:
-    """AI 키가 없을 때 쓰는 단순 번역 (deep-translator, 무료)."""
-    if not texts:
-        return []
-    try:
-        from deep_translator import GoogleTranslator
-        import time
-        tr = GoogleTranslator(source="auto", target="ko")
-    except Exception as e:  # noqa: BLE001
-        PROBLEMS.append(f"번역: {str(e)[:120]}")
-        return texts
-    out, fails = [], 0
-    for t in texts:
-        res = t
-        for wait in (0.35, 2, 5):  # 초당 5회 제한을 넘지 않게 천천히
+    """AI 키가 없을 때 쓰는 단순 번역 (구글 번역, 무료). 여러 줄을 한 번에 보내 요청 수를 줄입니다."""
+    out, fails = list(texts), 0
+    for part in _batches(texts):
+        for wait in (1, 5, 20):
             time.sleep(wait)
             try:
-                res = tr.translate(t) or t
+                r = requests.post("https://translate.googleapis.com/translate_a/single",
+                                  params={"client": "gtx", "sl": "auto", "tl": "ko", "dt": "t"},
+                                  data={"q": "\n".join(t for _, t in part)}, timeout=30)
+                r.raise_for_status()
+                lines = "".join(x[0] or "" for x in r.json()[0]).split("\n")
+                if len(lines) != len(part):
+                    raise ValueError("줄 수가 다름")
+                for (i, _), ko in zip(part, lines):
+                    out[i] = ko.strip() or out[i]
                 break
             except Exception:  # noqa: BLE001
                 continue
         else:
-            fails += 1
-        out.append(res)
+            fails += len(part)
     if fails:
         PROBLEMS.append(f"번역: {fails}개는 번역하지 못해 영어로 둠")
     return out
@@ -184,9 +235,5 @@ JSON 배열: [{{"t": "티커", "one": "...", "how": "...", "know": ["...", "..."
     if isinstance(res, list):
         return res
     # AI가 없으면 소개 앞부분만 번역
-    out = []
-    for x in items[:4]:
-        first = ". ".join(x["summary"].split(". ")[:2])
-        ko = translate([first])
-        out.append({"t": x["t"], "one": "", "how": ko[0] if ko else "", "know": []})
-    return out
+    kos = translate([". ".join(x["summary"].split(". ")[:2]) for x in items])
+    return [{"t": x["t"], "one": "", "how": ko, "know": []} for x, ko in zip(items, kos)]
