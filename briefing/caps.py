@@ -54,3 +54,34 @@ def market_caps(uni: dict, last_price: dict, state: dict) -> dict:
         if sh and t in last_price:
             caps[t] = sh * last_price[t]
     return caps
+
+
+def with_yahoo(uni: dict, caps: dict, last_price: dict, fund: dict) -> dict:
+    """야후 재무 자료가 있으면 그 시가총액을 우선 씁니다 (받은 날 이후의 주가 변화는 반영).
+    SEC 주식 수는 주식 종류가 여러 개인 회사(버크셔·비자)나 ADR(TSMC)에서 빠지거나 몇 배씩 틀립니다."""
+    out = dict(caps)
+    for t, u in uni.items():
+        fin = (fund.get(t) or {}).get("fin") or {}
+        mc, p0, p = fin.get("marketCap"), fin.get("currentPrice"), last_price.get(t)
+        if u.get("etf") or not mc or not p:
+            continue
+        ratio = p / p0 if p0 else 1
+        out[t] = mc * (ratio if 0.4 < ratio < 2.5 else 1)  # 액면분할로 주가 단위가 바뀌면 보정하지 않음
+    return out
+
+
+def share_classes(uni: dict, rows: list[dict]) -> None:
+    """같은 회사의 두 종목(GOOGL·GOOG)은 회사 전체 시가총액을 똑같이 적고,
+    히트맵 칸은 나눠 갖고(hw), 순위에는 거래가 많은 쪽만 나오게 표시합니다(dup)."""
+    by_cik: dict[int, list[dict]] = {}
+    for r in rows:
+        cik = None if r.get("etf") else sec.ticker_to_cik(r["t"])
+        if cik and r.get("c"):
+            by_cik.setdefault(cik, []).append(r)
+    for group in by_cik.values():
+        if len(group) < 2:
+            continue
+        total = max(r["c"] for r in group)
+        group.sort(key=lambda r: -(r.get("dv20") or 0))
+        for i, r in enumerate(group):
+            r["c"], r["hw"], r["dup"] = total, total / len(group), i > 0

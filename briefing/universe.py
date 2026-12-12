@@ -21,12 +21,16 @@ SECTOR_KO = {
     "Information Technology": "기술", "Communication Services": "커뮤니케이션", "Consumer Discretionary": "경기소비재",
     "Financials": "금융", "Health Care": "헬스케어", "Industrials": "산업재", "Energy": "에너지", "Materials": "소재",
     "Utilities": "유틸리티", "Real Estate": "부동산", "Consumer Staples": "필수소비재",
+    # 나스닥100 표는 ICB 분류 이름을 씀
+    "Technology": "기술", "Telecommunications": "커뮤니케이션", "Basic Materials": "소재",
 }
 
 WIKI = {
-    "SPY": ("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies", 400),
-    "QQQ": ("https://en.wikipedia.org/wiki/Nasdaq-100", 90),
-    "DIA": ("https://en.wikipedia.org/wiki/Dow_Jones_Industrial_Average", 28),
+    # 묶음: (차례로 시도할 주소들, 최소 종목 수) — 위키백과가 명단을 다른 문서로 옮기는 일이 있어 여러 개를 둠
+    "SPY": (["https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"], 400),
+    "QQQ": (["https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies", "https://en.wikipedia.org/wiki/Nasdaq-100"], 90),
+    "DIA": (["https://en.wikipedia.org/wiki/List_of_Dow_Jones_Industrial_Average_companies",
+             "https://en.wikipedia.org/wiki/Dow_Jones_Industrial_Average"], 28),
 }
 
 
@@ -57,6 +61,28 @@ def _wiki_members(url: str, min_rows: int) -> list[dict]:
     raise RuntimeError(f"구성종목 표를 찾지 못함 (표 머리글: {seen[:4]})")
 
 
+def _nasdaq_members() -> list[dict]:
+    """위키백과가 안 될 때 쓰는 나스닥 공식 사이트의 나스닥100 명단."""
+    j = http_get("https://api.nasdaq.com/api/quote/list-type/nasdaq100", headers={"Accept": "application/json"}, retries=1).json()
+    rows = j["data"]["data"]["rows"]
+    if len(rows) < 90:
+        raise RuntimeError(f"나스닥 명단이 {len(rows)}개뿐임")
+    return [{"t": _norm(r["symbol"]), "n": re.sub(r"\s+(Class [A-Z] )?(Common|Ordinary) S.*$", "", r["companyName"]), "s": ""} for r in rows]
+
+
+def _members(g: str) -> list[dict]:
+    urls, min_rows = WIKI[g]
+    err = None
+    for url in urls:
+        try:
+            return _wiki_members(url, min_rows)
+        except Exception as e:  # noqa: BLE001
+            err = e
+    if g == "QQQ":
+        return _nasdaq_members()
+    raise err
+
+
 def _load_cache() -> dict:
     if CACHE.exists():
         try:
@@ -74,11 +100,13 @@ def build(cfg: dict) -> dict:
         age = datetime.now(timezone.utc) - datetime.fromisoformat(cache["updated"])
         fresh = age < timedelta(days=7)
     members = cache.get("members", {})
-    if not fresh:
+    # 일주일이 안 됐어도 비어 있는 명단은 바로 다시 받음 (안 그러면 히트맵이 일주일 동안 빔)
+    todo = [g for g in WIKI if not fresh or len(members.get(g) or []) < WIKI[g][1]]
+    if todo:
         new = {}
-        for g, (url, min_rows) in WIKI.items():
+        for g in todo:
             try:
-                new[g] = _wiki_members(url, min_rows)
+                new[g] = _members(g)
             except Exception as e:  # noqa: BLE001
                 PROBLEMS.append(f"구성종목 {g}: {str(e)[:100]} (지난 목록 사용)")
                 if g in members:
@@ -86,7 +114,8 @@ def build(cfg: dict) -> dict:
         if new:
             members = {**members, **new}
             CACHE.parent.mkdir(parents=True, exist_ok=True)
-            CACHE.write_text(json.dumps({"updated": datetime.now(timezone.utc).isoformat(), "members": members},
+            stamp = cache["updated"] if fresh else datetime.now(timezone.utc).isoformat()
+            CACHE.write_text(json.dumps({"updated": stamp, "members": members},
                                         ensure_ascii=False), encoding="utf-8")
 
     uni: dict[str, dict] = {}

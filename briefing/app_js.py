@@ -23,10 +23,9 @@ function openTab(name,push){
   $$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
   $$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+name));
   if(push)history.replaceState(null,'','#'+name);
-  const t=$('.tabs');if(t){if(scrollY>t.offsetTop)scrollTo({top:t.offsetTop});}
-  else if(push){const m=$('main');scrollTo({top:Math.max(0,m.offsetTop-64)});}
+  document.body.dataset.tab=name;if(push)scrollTo({top:0});
   const mm=$('#more-menu');if(mm)mm.hidden=true;
-  if($('#more-btn'))$('#more-btn').setAttribute('aria-selected',!['market','heatmap','stock','calendar'].includes(name));
+  if($('#more-btn'))$('#more-btn').setAttribute('aria-selected',!$('.bnav [data-tab="'+name+'"]'));
   if(name==='heatmap')drawHeat();
 }
 // B안: 더보기 메뉴, 통합 검색
@@ -97,25 +96,25 @@ let rkMode='cap',rkG='all',rkN=30;
 const RK={cap:'시가총액이 큰 순서',dv:'오늘 거래대금(종가×거래량)이 큰 순서',x:'평소(20일 평균)보다 거래대금이 많이 늘어난 순서',up:'오늘 많이 오른 순서 (하루 평균 거래대금 2천만 달러 이상)',down:'오늘 많이 내린 순서 (하루 평균 거래대금 2천만 달러 이상)'};
 function renderRank(){const sec=$('#rk-sec').value;
   let rows=UNI.filter(r=>(rkG==='all'||(rkG==='ETF'?r.etf:(r.g||[]).includes(rkG)))&&(!sec||r.s===sec));
-  if(rkMode==='cap')rows=rows.filter(r=>r.c&&!r.etf).sort((a,b)=>b.c-a.c);
+  if(rkMode==='cap')rows=rows.filter(r=>r.c&&!r.etf&&!r.dup).sort((a,b)=>b.c-a.c);
   if(rkMode==='dv')rows=rows.filter(r=>r.dv).sort((a,b)=>b.dv-a.dv);
   if(rkMode==='x')rows=rows.filter(r=>r.dv20&&r.dv20>=5e7).sort((a,b)=>b.dv/b.dv20-a.dv/a.dv20);
   if(rkMode==='up'||rkMode==='down')rows=rows.filter(r=>r.ch!=null&&(r.dv20||0)>=2e7).sort((a,b)=>rkMode==='up'?b.ch-a.ch:a.ch-b.ch);
-  const capTot=UNI.filter(r=>(r.g||[]).includes('SPY')&&r.c).reduce((a,b)=>a+b.c,0)||1;
+  const capTot=UNI.filter(r=>(r.g||[]).includes('SPY')&&r.c).reduce((a,b)=>a+(b.hw||b.c),0)||1;
   const val=r=>rkMode==='cap'?r.c:rkMode==='x'?r.dv/r.dv20:rkMode==='dv'?r.dv:Math.abs(r.ch);
   const shown=rows.slice(0,rkN),mx=Math.max(...shown.map(val),1e-9);
-  $('#rk-desc').textContent=RK[rkMode]+` · ${rows.length}개 종목`;
+  $('#rk-desc').textContent=`${RK[rkMode]} · ${rows.length}개`;
   $('#rk-list').innerHTML=shown.map((r,i)=>{const v=rkMode==='cap'?money(r.c):rkMode==='x'?(r.dv/r.dv20).toFixed(1)+'배':money(r.dv);
     const sub=rkMode==='cap'&&(r.g||[]).includes('SPY')?`S&P500 비중 ${(r.c/capTot*100).toFixed(2)}%`:rkMode==='x'?`평소 ${money(r.dv20)} → 오늘 ${money(r.dv)}`:esc(r.s||'');
-    return `<div class="row clickable" data-stock="${r.t}"><span class="rank">${i+1}</span><div class="nm stack"><span class="tick">${esc(r.t)} <span class="mini" style="font-weight:400">${esc(r.n)}</span></span>
-    <span class="mini">${sub}</span><div class="bar" style="width:${(val(r)/mx*100).toFixed(1)}%"></div></div><div class="vl">${rkMode==='up'||rkMode==='down'?num(r.p):v}</div>${pill(r.ch)}</div>`;}).join('')||'<p class="empty">조건에 맞는 종목이 없어요.</p>';
+    return `<div class="row rk clickable" data-stock="${r.t}"><span class="rank">${i+1}</span><div class="nm stack"><span class="tick">${esc(r.t)} <span class="mini">${esc(r.n)}</span></span>
+    <span class="nmline">${sub}</span><div class="bar" style="width:${(val(r)/mx*100).toFixed(1)}%"></div></div><div class="vl">${rkMode==='up'||rkMode==='down'?num(r.p):v}</div>${pill(r.ch)}</div>`;}).join('')||'<p class="empty">조건에 맞는 종목이 없어요.</p>';
   $('#rk-more').hidden=rows.length<=rkN||rkN>=100;}
 $$('[data-rk]').forEach(b=>b.onclick=()=>{rkMode=b.dataset.rk;rkN=30;$$('[data-rk]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderRank();});
 $$('[data-rg]').forEach(b=>b.onclick=()=>{rkG=b.dataset.rg;rkN=30;$$('[data-rg]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderRank();});
 $('#rk-sec').onchange=()=>{rkN=30;renderRank();};$('#rk-more').onclick=()=>{rkN=100;renderRank();};
 
 // ── 히트맵 ──
-let hmIdx='SPY',hmPer='ch';
+let hmIdx='SPY',hmPer='ch',hmSec='';
 const PER={ch:[3,'1일'],w:[6,'1주'],m1:[10,'1달'],ytd:[30,'올해']};
 function mix(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=p(a),B=p(b);
   return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
@@ -130,29 +129,43 @@ function squarify(items,x,y,w,h){const out=[];const tot=items.reduce((a,b)=>a+b.
   while(rest.length){const len=Math.min(w,h),it=rest[0];
     if(!row.length||worst(row.concat([it]),len)<=worst(row,len)){row.push(it);rest.shift();}else{lay(row);row=[];}}
   if(row.length)lay(row);return out;}
+const HMN={SPY:'S&P500',QQQ:'나스닥100',DIA:'다우30',SOXX:'반도체'};
+const sgn=(v,d)=>v==null?'-':(v>0?'+':'')+v.toFixed(d);
 function drawHeat(){const box=$('#hm');if(!box||!$('#p-heatmap').classList.contains('on'))return;
-  const W=box.clientWidth,H=Math.round(W*(W<600?1.35:0.62));
-  let rows=UNI.filter(r=>r.g&&r.g.includes(hmIdx));
-  const caps=rows.map(r=>r.hw||r.c).filter(Boolean).sort((a,b)=>a-b);const med=caps.length?caps[Math.floor(caps.length/2)]:1;
-  rows=rows.map(r=>({...r,v:r.hw||r.c||med}));
-  const secs={};for(const r of rows){(secs[r.s||'기타']=secs[r.s||'기타']||[]).push(r);}
-  const sitems=Object.entries(secs).map(([s,rs])=>({s,rs,v:rs.reduce((a,b)=>a+b.v,0)})).sort((a,b)=>b.v-a.v);
-  let svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${hmIdx} 히트맵">`;
-  const single=sitems.length===1;
+  const all=UNI.filter(r=>r.g&&r.g.includes(hmIdx));
+  if(!all.length){box.innerHTML=`<p class="empty hm-empty">${HMN[hmIdx]} 종목 명단을 아직 받지 못했어요. 다음 업데이트 때 다시 시도해요.</p>`;
+    $('#hm-secs').innerHTML=$('#hm-scale').innerHTML=$('#hm-top').innerHTML='';$('#hm-sum').textContent='';return;}
+  const caps=all.map(r=>r.hw||r.c).filter(Boolean).sort((a,b)=>a-b),med=caps.length?caps[Math.floor(caps.length/2)]:1;
+  const size=r=>r.hw||r.c||med,bySec={};for(const r of all)(bySec[r.s||'기타']=bySec[r.s||'기타']||[]).push(r);
+  const secs=Object.entries(bySec).map(([s,rs])=>({s,v:rs.reduce((a,b)=>a+size(b),0)})).sort((a,b)=>b.v-a.v);
+  if(!bySec[hmSec])hmSec='';
+  $('#hm-secs').innerHTML=secs.length<2?'':['',...secs.map(x=>x.s)].map(x=>`<button class="chip" data-hs="${esc(x)}" aria-pressed="${x===hmSec}">${esc(x||'전체')}</button>`).join('')+`<select class="sel" aria-label="섹터">${['',...secs.map(x=>x.s)].map(x=>`<option value="${esc(x)}"${x===hmSec?' selected':''}>${esc(x||'모든 섹터')}</option>`).join('')}</select>`;
+  const pool=hmSec?bySec[hmSec]:all,W=box.clientWidth,small=W<600;
+  let rows=pool.map(r=>({...r,v:size(r)})).sort((a,b)=>b.v-a.v);const cut=small&&rows.length>120;if(cut)rows=rows.slice(0,120);
+  const H=Math.round(small?W*(rows.length>40?1.5:1.15):Math.min(W*0.58,innerHeight*0.78));
+  const groups={};for(const r of rows)(groups[r.s||'기타']=groups[r.s||'기타']||[]).push(r);
+  const sitems=Object.entries(groups).map(([s,rs])=>({s,rs,v:rs.reduce((a,b)=>a+b.v,0)})).sort((a,b)=>b.v-a.v),single=sitems.length===1;
+  let svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${HMN[hmIdx]} 히트맵">`;
   for(const S of squarify(sitems,0,0,W,H)){
-    const head=!single&&S.h>40&&S.w>50?15:0;
+    const head=!single&&S.h>44&&S.w>44?18:0;
     svg+=`<rect x="${S.x}" y="${S.y}" width="${S.w}" height="${S.h}" fill="var(--surface)"/>`;
-    if(head)svg+=`<text x="${S.x+4}" y="${S.y+11.5}" font-size="10.5" font-weight="700" fill="var(--ink2)">${esc(S.s)}</text>`;
-    const tiles=squarify(S.rs.sort((a,b)=>b.v-a.v),S.x+1,S.y+head+1,S.w-2,S.h-head-2);
-    for(const t of tiles){const v=t[hmPer];const fs=Math.max(8,Math.min(18,t.w/4.2,t.h/2.6));
-      svg+=`<rect class="tile" data-stock="${t.t}" data-tip="${esc(t.t+' '+t.n)}\n${v==null?'-':(v>0?'+':'')+v.toFixed(2)+'%'} (${PER[hmPer][1]})" x="${t.x+0.5}" y="${t.y+0.5}" width="${Math.max(t.w-1,0)}" height="${Math.max(t.h-1,0)}" rx="2" fill="${heatColor(v)}"/>`;
-      if(t.w>26&&t.h>18){svg+=`<text x="${t.x+t.w/2}" y="${t.y+t.h/2+(t.h>34?-1:fs*0.35)}" font-size="${fs}" font-weight="700" fill="#fff" text-anchor="middle">${esc(t.t)}</text>`;
-        if(t.h>34&&v!=null)svg+=`<text x="${t.x+t.w/2}" y="${t.y+t.h/2+fs*0.95}" font-size="${Math.max(8,fs*0.72)}" fill="#fff" fill-opacity=".9" text-anchor="middle">${(v>0?'+':'')+v.toFixed(1)}%</text>`;}}
+    if(head){const max=Math.floor((S.w-6)/11.5),nm=S.s.length>max?S.s.slice(0,Math.max(1,max-1))+'…':S.s;
+      svg+=`<text x="${S.x+3}" y="${S.y+13}" font-size="11.5" font-weight="700" fill="var(--ink)">${esc(nm)}</text>`;}
+    for(const t of squarify(S.rs,S.x+1,S.y+head,Math.max(S.w-2,0),Math.max(S.h-head-1,0))){const v=t[hmPer];
+      const fs=Math.min(26,t.w/(t.t.length*0.72+0.5),t.h/1.5),pct=sgn(v,1)+(v==null?'':'%'),two=t.h>fs*2.5&&fs>=10;
+      svg+=`<rect class="tile" data-stock="${t.t}" data-tip="${esc(t.t+' '+t.n)}\n${sgn(v,2)}% (${PER[hmPer][1]})" x="${t.x+0.5}" y="${t.y+0.5}" width="${Math.max(t.w-1,0)}" height="${Math.max(t.h-1,0)}" rx="2" fill="${heatColor(v)}"/>`;
+      if(fs>=8.5){const cx=t.x+t.w/2,cy=t.y+t.h/2;
+        svg+=`<text x="${cx}" y="${cy+(two?-fs*0.08:fs*0.35)}" font-size="${fs.toFixed(1)}" font-weight="700" fill="#fff" text-anchor="middle">${esc(t.t)}</text>`;
+        if(two)svg+=`<text x="${cx}" y="${cy+fs*0.92}" font-size="${Math.min(Math.max(9,fs*0.68),t.w/(pct.length*0.6)).toFixed(1)}" fill="#fff" text-anchor="middle">${pct}</text>`;}}
   }
   box.innerHTML=svg+'</svg>';
-  const L=PER[hmPer][0];$('#hm-scale').innerHTML=`<span>-${L}%</span><div class="g" style="background:linear-gradient(90deg,${cssv('--hm-down')},${cssv('--hm-mid')},${cssv('--hm-up')})"></div><span>+${L}%</span>`;
-  const n=rows.length,up=rows.filter(r=>(r[hmPer]||0)>0).length;
-  $('#hm-sum').textContent=`${n}개 종목 중 ${up}개 상승, ${n-up}개 하락 (${PER[hmPer][1]} 기준)`;}
+  const L=PER[hmPer][0];$('#hm-scale').innerHTML=`<span>-${L}% 이하</span><div class="g" style="background:linear-gradient(90deg,${cssv('--hm-down')},${cssv('--hm-mid')},${cssv('--hm-up')})"></div><span>+${L}% 이상</span>`;
+  const known=pool.filter(r=>r[hmPer]!=null),up=known.filter(r=>r[hmPer]>0).length,dn=known.filter(r=>r[hmPer]<0).length;
+  $('#hm-sum').textContent=`${HMN[hmIdx]}${hmSec?' '+hmSec:''} ${pool.length}개 종목 중 ${up}개 상승, ${dn}개 하락 (${PER[hmPer][1]} 기준)${cut?' · 화면에는 큰 종목 120개':''}`;
+  const srt=known.filter(r=>!r.dup).sort((a,b)=>b[hmPer]-a[hmPer]),li=rs=>rs.map(r=>`<button class="mv" data-stock="${r.t}"><span class="mv-n"><b>${esc(r.t)}</b><span>${esc(r.n)}</span></span>${pill(r[hmPer])}</button>`).join('')||'<p class="empty">없어요.</p>';
+  $('#hm-top').innerHTML=`<div><h3>많이 오른 종목 (${PER[hmPer][1]})</h3>${li(srt.filter(r=>r[hmPer]>0).slice(0,5))}</div><div><h3>많이 내린 종목 (${PER[hmPer][1]})</h3>${li(srt.filter(r=>r[hmPer]<0).slice(-5).reverse())}</div>`;}
+$('#hm-secs').addEventListener('click',e=>{const b=e.target.closest('[data-hs]');if(b){hmSec=b.dataset.hs;drawHeat();}});
+$('#hm-secs').addEventListener('change',e=>{hmSec=e.target.value;drawHeat();});
 $$('[data-hm]').forEach(b=>b.onclick=()=>{hmIdx=b.dataset.hm;$$('[data-hm]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHeat();});
 $$('[data-per]').forEach(b=>b.onclick=()=>{hmPer=b.dataset.per;$$('[data-per]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHeat();});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawHeat,200);});
@@ -212,7 +225,7 @@ function renderNews(){const q=$('#nq').value.trim().toLowerCase();
   const rows=NEWS.filter(n=>(ncat==='전체'||n.cat===ncat)&&(!nImp||n.imp>=3||n.top)&&(!q||(n.ko+n.title).toLowerCase().includes(q)));
   $('#n-count').textContent=`${rows.length}건 / 전체 ${NEWS.length}건`;
   $('#n-list').innerHTML=rows.map(n=>`<li><div class="t">${n.imp>=3||n.top?'<span class="tag hot">중요</span>':''}<span class="tag">${esc(n.cat)}</span>${n.link?`<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.ko||n.title)}</a>`:esc(n.ko||n.title)}</div>
-   ${n.why?`<div class="w">${esc(n.why)}</div>`:''}<div class="o">[${n.i}] ${esc(n.source)} ${esc((n.time||'').slice(11,16))} · ${esc(n.title)}</div></li>`).join('')||'<li class="empty">조건에 맞는 뉴스가 없어요.</li>';}
+   ${n.why?`<div class="w">${esc(n.why)}</div>`:''}<div class="o">${esc(n.source)} ${esc((n.time||'').slice(11,16))} · ${esc(n.title)}</div></li>`).join('')||'<li class="empty">조건에 맞는 뉴스가 없어요.</li>';}
 const ncats=['전체',...new Set(NEWS.map(n=>n.cat))];
 $('#n-chips').innerHTML=ncats.map(c=>`<button class="chip" data-ncat="${esc(c)}" aria-pressed="${c==='전체'}">${esc(c)}</button>`).join('');
 $$('[data-ncat]').forEach(b=>b.onclick=()=>{ncat=b.dataset.ncat;$$('[data-ncat]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderNews();});
@@ -491,5 +504,6 @@ $$('[data-cv]').forEach(b=>b.onclick=()=>{calView=b.dataset.cv;$$('[data-cv]').f
 
 renderRank();renderScr();renderCal();renderCG();renderPF();$('[data-scr]')?.setAttribute('aria-pressed','true');renderNews();renderFil();paintChips();renderGL();
 {const ks=Object.keys(STK);const big=ks.length?{t:ks[0]}:UNI.filter(r=>!r.etf&&r.c).sort((a,b)=>b.c-a.c)[0];if(big)renderStock(big.t);}
+addEventListener('hashchange',()=>openTab(location.hash.slice(1),false));
 openTab((location.hash||'#market').slice(1),false);
 """

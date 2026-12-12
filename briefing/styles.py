@@ -14,12 +14,12 @@ CSS = """
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--page);color:var(--ink);
-font:15px/1.6 "Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;
+font:16px/1.6 "Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;
 font-feature-settings:"tnum";letter-spacing:-.01em}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px}
 
 /* 맨 위: 날짜 + 오늘의 한 줄 + 지수 테이프 */
 .top{padding-top:22px;padding-bottom:14px}
@@ -238,6 +238,116 @@ details.fund:last-of-type{border-bottom:0}
 .monthbar{display:flex;align-items:center;gap:10px;margin-top:6px}
 .monthbar b{font-size:16px}
 .monthbar button{border:0;background:var(--sunk);border-radius:8px;padding:5px 10px;cursor:pointer}
+"""
+
+CSS += """
+/* ── 3차 배치: 위쪽 막대 + (휴대폰) 아래쪽 메뉴, 넓은 화면은 두 칸 ── */
+[hidden]{display:none!important}
+.appbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.appbar .wrap{display:flex;align-items:center;gap:12px;height:56px}
+.brand{border:0;background:none;padding:0;font-size:17px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;cursor:pointer}
+.cmd-btn{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;border:0;background:var(--sunk);color:var(--ink2);border-radius:10px;padding:0 12px;height:40px;font-size:14px;cursor:pointer}
+.cmd-btn svg{width:17px;height:17px;flex:none}
+.vA .tabs{position:static;display:none;flex:1;min-width:0;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;overflow-x:auto;scrollbar-width:none;height:100%}
+.vA .tabs .tab{padding:0 9px;height:100%;font-size:14.5px;white-space:nowrap}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;padding:4px 6px calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+.bnav .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;border:0;font-size:12px;font-weight:600}
+.bnav .tab svg{width:23px;height:23px}
+.bnav .tab[aria-selected=true]{color:var(--accent)}
+.more-menu{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:31;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px;
+display:grid;grid-template-columns:repeat(3,1fr);gap:4px;box-shadow:0 12px 36px rgba(10,20,40,.22);max-width:520px;margin:0 auto}
+.more-item{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:13px 4px;border-radius:12px;cursor:pointer;font-size:13.5px}
+.more-item:hover{background:var(--sunk)}.more-item svg{width:23px;height:23px;color:var(--accent)}
+.cmd{position:fixed;inset:0;z-index:50;background:rgba(5,10,20,.5);display:flex;justify-content:center;padding:64px 12px}
+.cmd-box{width:100%;max-width:560px;background:var(--surface);border-radius:16px;overflow:hidden;align-self:flex-start;max-height:75vh;display:flex;flex-direction:column}
+.cmd-box input{font:inherit;font-size:17px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:16px}
+.cmd-box input:focus{outline:none}#cmd-res{overflow:auto}
+.cmd-g{font-size:12.5px;color:var(--ink2);padding:10px 16px 4px;font-weight:700}
+.cmd-i{display:flex;gap:10px;align-items:baseline;width:100%;border:0;background:none;text-align:left;padding:11px 16px;cursor:pointer}
+.cmd-i .nmline{flex:1;min-width:0}.cmd-i:hover,.cmd-i:focus{background:var(--sunk);outline:none}
+
+/* 맨 위 요약은 시장 탭에서만 */
+body:not([data-tab=market]) .hero{display:none}
+.hero{padding-top:20px;padding-bottom:4px}
+.headline{font-size:clamp(26px,4.2vw,38px);line-height:1.28;margin:6px 0 16px;text-wrap:balance}
+.tape{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;overflow:visible}
+.tk{min-width:0;padding:11px 10px}
+.tk .n{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk .v{font-size:clamp(16px,4.5vw,22px);letter-spacing:-.03em;margin:2px 0 5px}
+.breadth{display:flex;align-items:center;gap:10px;font-size:14px;margin:12px 2px 0}
+.breadth .split{flex:1;max-width:none;height:8px;border-radius:4px;margin:0}
+.breadth .bl{display:none;color:var(--ink2)}
+
+/* 카드 */
+.panel{padding:14px 0 24px}
+.card{border-radius:16px;padding:18px 16px;min-width:0}
+.card h2{font-size:19px;margin:0 0 12px}
+.card h3{font-size:15px;margin:18px 0 6px}
+.split2,.cards2,.pair{display:grid;grid-template-columns:minmax(0,1fr);column-gap:14px}
+.split2>div{min-width:0}
+.pair{column-gap:28px}.pair>div>h3{margin-top:4px}
+.pair>div+div>h3{margin-top:18px}
+.card .chips,#p-glossary .chips{flex-wrap:wrap;overflow:visible;margin:0 0 12px;padding:0}
+.pf-l #pf-extra{display:block;width:100%;margin-top:4px;padding:10px 12px;font:inherit;font-size:16px;color:inherit;background:transparent;border:1px solid var(--line);border-radius:10px}
+.chip{padding:7px 13px;font-size:14px}
+.seg.wide{display:flex;margin:0 0 12px}
+.seg.wide button{flex:1;padding:9px 2px;font-size:14.5px;white-space:nowrap}
+.more-btn{padding:12px}
+.hint{margin-top:12px;font-size:13px}
+.hint summary{cursor:pointer;color:var(--ink2);width:fit-content}
+.hint .note{margin:6px 0 0;font-size:13.5px}
+.row .nm{overflow-wrap:anywhere}
+
+/* 오늘 증시 요약 */
+.digest-card h2{font-size:22px}
+.sm-row{padding:14px 0;border-top:1px solid var(--line)}
+.digest-card h2+.sm-row{border-top:0;padding-top:0}
+.sm-row h3{margin:0 0 4px;color:var(--accent);font-size:15px}
+.sm-row p{margin:0;font-size:17.5px;line-height:1.7;word-break:keep-all;max-width:44em}
+.digest-card .pair{gap:10px}
+.box{background:var(--sunk);border-radius:12px;padding:14px 16px 8px}
+.digest-card .box h3{margin:0 0 2px;font-size:16px}
+.box .reasons li{word-break:keep-all;line-height:1.55}
+.ref{display:inline-block;margin-left:5px;font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+
+/* 종목 줄 */
+.mv{display:flex;width:100%;align-items:center;gap:10px;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 0;text-align:left;cursor:pointer}
+.mv:last-child{border-bottom:0}
+.mv-n{flex:1;min-width:0;display:flex;gap:8px;align-items:baseline}
+.mv-n span{font-size:13.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mv .pill{min-width:70px;text-align:center;font-size:13.5px}
+.row.rk{gap:8px;padding:11px 0}
+.rk .tick{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.rk .tick .mini{font-weight:400;font-size:13px}
+.rk .vl{white-space:nowrap}.rk .bar{height:4px;margin-top:6px}
+.rk .rank{width:24px;font-size:14px;font-weight:650}
+#hm-secs .sel{display:none}
+.hm-empty{padding:48px 20px;text-align:center}
+#hm-sum{margin:8px 0 0}
+#stock-body>.card{break-inside:avoid}
+
+/* 휴대폰: 아래 메뉴만큼 자리 비우기 */
+footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+@media (max-width:639px){#hm-secs .chip{display:none}#hm-secs .sel{display:block;width:100%;padding:10px 12px;font-size:16px}
+#p-heatmap .card:first-child{padding:12px 8px}#p-heatmap .hint{padding:0 8px}}
+@media (min-width:640px){
+.tape{grid-template-columns:repeat(6,1fr)}.breadth .bl{display:inline}
+.pair,.cards2{grid-template-columns:repeat(2,minmax(0,1fr))}.pair>div+div>h3{margin-top:4px}
+.card{padding:20px}
+.hm-bar{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#scr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+}
+@media (min-width:1000px){
+.vA .tabs{display:flex}.vA .bnav,.vA .more-menu{display:none}.vA footer{padding-bottom:40px}
+.split2{grid-template-columns:minmax(0,1fr) 340px}
+#p-flows.on,#stock-body{columns:2;column-gap:14px}
+#p-flows>.card{break-inside:avoid-column}#p-flows>.card:first-child{break-inside:auto}
+#stock-body>.card:first-child{column-span:all}
+#opt-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+#opt-body>.card:nth-child(-n+2),#opt-body>.card:only-child{grid-column:1/-1}
+#p-calendar,#p-glossary{max-width:860px;margin:0 auto}
+}
+@media (min-width:1000px) and (max-width:1120px){.vA .tabs .tab{padding:0 6px;font-size:13.5px}}
 """
 
 CSS_B = """

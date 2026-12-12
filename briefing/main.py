@@ -77,7 +77,12 @@ def collect(cfg: dict, state: dict) -> dict:
     # 2) 종목별 지표 + 시가총액 → 히트맵·거래대금·검색에 쓰는 표
     met = {t: safe(f"{t} 지표", prices.metrics, frames[t]) for t in uni if t in frames}
     met = {t: m for t, m in met.items() if m}
-    cap = safe("시가총액", caps.market_caps, uni, {t: m["p"] for t, m in met.items()}, state, default={}) or {}
+    last = {t: m["p"] for t, m in met.items()}
+    cap = safe("시가총액", caps.market_caps, uni, last, state, default={}) or {}
+    # 재무지표·회사 소개 (하루 최대 160종목씩 새로 받음)
+    fundamentals.set_cfg(cfg)
+    d["_fund"] = safe("재무 정보", fundamentals.refresh, uni, cap, default={}) or {}
+    cap = safe("시가총액 보정", caps.with_yahoo, uni, cap, last, d["_fund"], default=cap) or cap
     rows = []
     for t, u in uni.items():
         m = met.get(t)
@@ -91,6 +96,7 @@ def collect(cfg: dict, state: dict) -> dict:
     k = ratios[len(ratios) // 2] if ratios else 150.0
     for r in rows:
         r["hw"] = r["c"] or ((r.get("dv20") or 0) * k) or None
+    safe("주식 종류 정리", caps.share_classes, uni, rows)
     if rows and sum(1 for r in rows if r["c"]) < len(rows) * 0.5:
         PROBLEMS.append("히트맵: 시가총액을 대부분 못 받아 20일 거래대금으로 칸 크기를 대신 정했어요")
     d["uni_rows"] = rows
@@ -98,9 +104,6 @@ def collect(cfg: dict, state: dict) -> dict:
                         "c": [round(float(v), 2) for v in frames[t]["Close"].iloc[-252:]]}
                     for t in uni if t in frames}
 
-    # 2-1) 재무지표·회사 소개 (하루 최대 160종목씩 새로 받음)
-    fundamentals.set_cfg(cfg)
-    d["_fund"] = safe("재무 정보", fundamentals.refresh, uni, cap, default={}) or {}
     for r in rows:
         f = d["_fund"].get(r["t"], {})
         if f.get("earn"):
