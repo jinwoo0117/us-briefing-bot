@@ -6,6 +6,7 @@
 위키백과를 못 읽으면 지난번에 저장한 목록(state/universe.json)을 씁니다.
 """
 import io
+import re
 import json
 from datetime import datetime, timedelta, timezone
 
@@ -35,19 +36,25 @@ def _norm(t: str) -> str:
 
 def _wiki_members(url: str, min_rows: int) -> list[dict]:
     tables = pd.read_html(io.StringIO(http_get(url).text))
+    seen = []
     for t in tables:
-        cols = {str(c).strip(): c for c in t.columns}
-        sym = next((cols[c] for c in ("Symbol", "Ticker") if c in cols), None)
+        if isinstance(t.columns, pd.MultiIndex):
+            t.columns = [" ".join(str(x) for x in c if "Unnamed" not in str(x)).strip() for c in t.columns]
+        cols = {re.sub(r"\[.*?\]", "", str(c)).strip(): c for c in t.columns}
+        seen.append(list(cols)[:6])
+        low = {k.lower(): v for k, v in cols.items()}
+        sym = next((v for k, v in low.items() if k in ("symbol", "ticker", "ticker symbol")
+                    or k.startswith("ticker") or k.startswith("symbol")), None)
         if sym is None or len(t) < min_rows:
             continue
-        name = next((cols[c] for c in ("Security", "Company") if c in cols), sym)
-        sector = next((cols[c] for c in cols if "GICS Sector" in c or c == "Sector"), None)
+        name = next((v for k, v in low.items() if k in ("security", "company", "company name", "name")), sym)
+        sector = next((v for k, v in low.items() if "gics sector" in k or k in ("sector", "icb industry", "industry")), None)
         out = []
         for _, r in t.iterrows():
             out.append({"t": _norm(r[sym]), "n": str(r[name]),
                         "s": SECTOR_KO.get(str(r[sector]).strip(), "") if sector is not None else ""})
         return out
-    raise RuntimeError(f"구성종목 표를 찾지 못함: {url}")
+    raise RuntimeError(f"구성종목 표를 찾지 못함 (표 머리글: {seen[:4]})")
 
 
 def _load_cache() -> dict:

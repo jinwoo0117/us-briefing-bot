@@ -71,11 +71,27 @@ def translate(texts: list[str]) -> list[str]:
         return []
     try:
         from deep_translator import GoogleTranslator
+        import time
         tr = GoogleTranslator(source="auto", target="ko")
-        return [tr.translate(t) or t for t in texts]
     except Exception as e:  # noqa: BLE001
         PROBLEMS.append(f"번역: {str(e)[:120]}")
         return texts
+    out, fails = [], 0
+    for t in texts:
+        res = t
+        for wait in (0.35, 2, 5):  # 초당 5회 제한을 넘지 않게 천천히
+            time.sleep(wait)
+            try:
+                res = tr.translate(t) or t
+                break
+            except Exception:  # noqa: BLE001
+                continue
+        else:
+            fails += 1
+        out.append(res)
+    if fails:
+        PROBLEMS.append(f"번역: {fails}개는 번역하지 못해 영어로 둠")
+    return out
 
 
 # ── 브리핑용 프롬프트 ─────────────────────────

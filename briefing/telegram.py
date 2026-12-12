@@ -1,5 +1,6 @@
 """텔레그램 요약 메시지 만들기·보내기."""
 import html
+import re
 import os
 
 import requests
@@ -131,14 +132,23 @@ def _chunks(text: str, size=3900):
 
 
 def send_telegram(text: str):
+    """보내고, 실패하면 이유를 글자로 돌려줍니다 (성공하면 None)."""
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
     chat = os.environ.get("TELEGRAM_CHAT_ID")
     if not token or not chat:
-        print("텔레그램 설정이 없어 보내지 않음")
-        return
+        return "TELEGRAM_BOT_TOKEN 또는 TELEGRAM_CHAT_ID가 없거나 잘못돼 보내지 않았어요"
     for part in _chunks(text):
-        r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json={
-            "chat_id": chat, "text": part, "parse_mode": "HTML", "disable_web_page_preview": True,
-        }, timeout=30)
+        try:
+            r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json={
+                "chat_id": chat, "text": part, "parse_mode": "HTML", "disable_web_page_preview": True,
+            }, timeout=30)
+        except Exception as e:  # noqa: BLE001
+            return f"{type(e).__name__}"
         if not r.ok:
-            print("텔레그램 전송 실패:", r.text[:300])
+            # HTML 꾸밈 때문에 거절되면 꾸밈 없이 한 번 더 보냄
+            r2 = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json={
+                "chat_id": chat, "text": re.sub(r"<[^>]+>", "", part), "disable_web_page_preview": True,
+            }, timeout=30)
+            if not r2.ok:
+                return f"{r2.status_code} {r2.text[:150]}"
+    return None

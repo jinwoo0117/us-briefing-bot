@@ -133,8 +133,8 @@ function squarify(items,x,y,w,h){const out=[];const tot=items.reduce((a,b)=>a+b.
 function drawHeat(){const box=$('#hm');if(!box||!$('#p-heatmap').classList.contains('on'))return;
   const W=box.clientWidth,H=Math.round(W*(W<600?1.35:0.62));
   let rows=UNI.filter(r=>r.g&&r.g.includes(hmIdx));
-  const caps=rows.map(r=>r.c).filter(Boolean).sort((a,b)=>a-b);const med=caps.length?caps[Math.floor(caps.length/2)]:1;
-  rows=rows.map(r=>({...r,v:r.c||med}));
+  const caps=rows.map(r=>r.hw||r.c).filter(Boolean).sort((a,b)=>a-b);const med=caps.length?caps[Math.floor(caps.length/2)]:1;
+  rows=rows.map(r=>({...r,v:r.hw||r.c||med}));
   const secs={};for(const r of rows){(secs[r.s||'기타']=secs[r.s||'기타']||[]).push(r);}
   const sitems=Object.entries(secs).map(([s,rs])=>({s,rs,v:rs.reduce((a,b)=>a+b.v,0)})).sort((a,b)=>b.v-a.v);
   let svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${hmIdx} 히트맵">`;

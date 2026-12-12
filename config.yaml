@@ -173,7 +173,6 @@ experts:
   - {name: "The Irrelevant Investor", type: feed, url: "https://theirrelevantinvestor.com/feed/"}
   - {name: "Visual Capitalist", type: feed, url: "https://www.visualcapitalist.com/feed/"}
   - {name: "AQR 리서치", type: page, url: "https://www.aqr.com/Insights/Research", pattern: "/Insights/Research/[A-Za-z-]+/[A-Za-z0-9-]+"}
-  - {name: "ARK 리서치", type: page, url: "https://www.ark-invest.com/articles", pattern: "/articles/analyst-research/[a-z0-9-]+"}
 
 # 뉴스 헤드라인 RSS
 news_feeds:
@@ -183,7 +182,7 @@ news_feeds:
   - {name: "CNBC 금융", url: "https://www.cnbc.com/id/10000664/device/rss/rss.html"}
   - {name: "CNBC 기업실적", url: "https://www.cnbc.com/id/15839135/device/rss/rss.html"}
   - {name: "CNBC 테크", url: "https://www.cnbc.com/id/19854910/device/rss/rss.html"}
-  - {name: "야후파이낸스", url: "https://finance.yahoo.com/news/rssindex"}
+  - {name: "야후파이낸스", url: "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5EIXIC,%5EDJI&region=US&lang=en-US"}
   - {name: "마켓워치", url: "https://feeds.content.dowjones.io/public/rss/mw_topstories"}
   - {name: "마켓워치 증시", url: "https://feeds.content.dowjones.io/public/rss/mw_marketpulse"}
   - {name: "WSJ 마켓", url: "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain"}

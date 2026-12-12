@@ -479,6 +479,7 @@ def compact_uni(rows):
         x["dv"] = round(r["dv"]) if r.get("dv") else None
         x["dv20"] = round(r["dv20"]) if r.get("dv20") else None
         x["c"] = round(r["c"]) if r.get("c") else None
+        x["hw"] = round(r["hw"]) if r.get("hw") and not r.get("c") else None
         x["g"] = [g for g in r.get("g", []) if g != "EXTRA"]
         if r.get("etf"):
             x["etf"] = 1

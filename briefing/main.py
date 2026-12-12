@@ -86,6 +86,13 @@ def collect(cfg: dict, state: dict) -> dict:
         rows.append({"t": t, "n": u["n"], "s": u["s"], "g": u["g"], "etf": u.get("etf", False), "c": cap.get(t),
                      **{k: (round(v, 4) if isinstance(v, float) else v) for k, v in m.items()
                         if k in ("p", "ch", "w", "m1", "m3", "ytd", "dv", "dv20", "vr", "rsi", "ma20", "ma50", "ma200", "hi52", "lo52", "f1", "f5")}})
+    # 히트맵 칸 크기: 시가총액이 있으면 그것, 없으면 20일 평균 거래대금으로 대신 추정
+    ratios = sorted(r["c"] / r["dv20"] for r in rows if r.get("c") and r.get("dv20"))
+    k = ratios[len(ratios) // 2] if ratios else 150.0
+    for r in rows:
+        r["hw"] = r["c"] or ((r.get("dv20") or 0) * k) or None
+    if rows and sum(1 for r in rows if r["c"]) < len(rows) * 0.5:
+        PROBLEMS.append("히트맵: 시가총액을 대부분 못 받아 20일 거래대금으로 칸 크기를 대신 정했어요")
     d["uni_rows"] = rows
     d["_series"] = {t: {"d": [x.strftime("%Y-%m-%d") for x in frames[t].index[-252:]],
                         "c": [round(float(v), 2) for v in frames[t]["Close"].iloc[-252:]]}
@@ -182,6 +189,9 @@ def collect(cfg: dict, state: dict) -> dict:
 def main():
     demo = "--demo" in sys.argv
     cfg = load_config()
+    if not demo:
+        from .secrets_check import check
+        check()
     if demo:
         from .demo import demo_data
         d = demo_data(cfg)
@@ -206,12 +216,15 @@ def main():
     msg = build_message(d)
     (out_dir / "telegram_preview.txt").write_text(msg, encoding="utf-8")
     if not demo:
+        if "--no-send" not in sys.argv:
+            err = send_telegram(msg)
+            if err:
+                PROBLEMS.append(f"텔레그램 전송 실패: {err}")
+        d["problems"] = list(PROBLEMS)
         (ROOT / "state" / "last_run.json").write_text(
             json.dumps({k: d.get(k) for k in ("generated_kst", "market_date", "problems")}, ensure_ascii=False, indent=1),
             encoding="utf-8")
         save_state(state)
-        if "--no-send" not in sys.argv:
-            send_telegram(msg)
     print("완료. 문제", len(PROBLEMS), "건")
 
 
