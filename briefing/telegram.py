@@ -132,23 +132,33 @@ def _chunks(text: str, size=3900):
 
 
 def send_telegram(text: str):
-    """보내고, 실패하면 이유를 글자로 돌려줍니다 (성공하면 None)."""
+    """보내고, 실패하면 이유를 글자로 돌려줍니다 (성공하면 None).
+    TELEGRAM_CHAT_ID에 쉼표로 여러 곳을 적으면 모두에게 보냅니다 (예: 8123456789,@my_channel)."""
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
-    chat = os.environ.get("TELEGRAM_CHAT_ID")
-    if not token or not chat:
+    chats = [c.strip() for c in (os.environ.get("TELEGRAM_CHAT_ID") or "").split(",") if c.strip()]
+    if not token or not chats:
         return "TELEGRAM_BOT_TOKEN 또는 TELEGRAM_CHAT_ID가 없거나 잘못돼 보내지 않았어요"
+    errors = []
+    for chat in chats:
+        err = _send_one(token, chat, text)
+        if err:
+            errors.append(f"{chat}: {err}")
+    return " / ".join(errors) or None
+
+
+def _send_one(token, chat, text):
     for part in _chunks(text):
         try:
             r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json={
                 "chat_id": chat, "text": part, "parse_mode": "HTML", "disable_web_page_preview": True,
             }, timeout=30)
+            if not r.ok:
+                # HTML 꾸밈 때문에 거절되면 꾸밈 없이 한 번 더 보냄
+                r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json={
+                    "chat_id": chat, "text": re.sub(r"<[^>]+>", "", part), "disable_web_page_preview": True,
+                }, timeout=30)
         except Exception as e:  # noqa: BLE001
-            return f"{type(e).__name__}"
+            return type(e).__name__
         if not r.ok:
-            # HTML 꾸밈 때문에 거절되면 꾸밈 없이 한 번 더 보냄
-            r2 = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", json={
-                "chat_id": chat, "text": re.sub(r"<[^>]+>", "", part), "disable_web_page_preview": True,
-            }, timeout=30)
-            if not r2.ok:
-                return f"{r2.status_code} {r2.text[:150]}"
+            return f"{r.status_code} {r.text[:150]}"
     return None

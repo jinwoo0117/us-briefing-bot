@@ -88,3 +88,20 @@ def save_state(state: dict) -> None:
         if isinstance(v, list):
             state[k] = v[-500:]
     STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+SECRET_NAMES = ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", "FRED_API_KEY", "GEMINI_API_KEY",
+                "ANTHROPIC_API_KEY", "SEC_USER_AGENT", "BARGO_API_KEY")
+
+
+def redact(text: str) -> str:
+    """오류 문장에 키가 섞여 공개 웹페이지에 실리지 않도록 가립니다."""
+    import re as _re
+    s = str(text)
+    for n in SECRET_NAMES:
+        v = os.environ.get(n)
+        if v and len(v) >= 6:
+            s = s.replace(v, "***")
+    s = _re.sub(r"(api_key|apikey|key|token)=([^&\s'\"]+)", r"\1=***", s, flags=_re.I)
+    s = _re.sub(r"/bot\d+:[A-Za-z0-9_-]+", "/bot***", s)
+    return s
