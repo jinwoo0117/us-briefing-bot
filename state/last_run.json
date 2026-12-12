@@ -1,5 +1,7 @@
 {
- "generated_kst": "2026-12-12 23:34",
+ "generated_kst": "2026-12-12 23:58",
  "market_date": "2026-12-11",
- "problems": []
+ "problems": [
+  "임원 매매: ReadTimeout: HTTPConnectionPool(host='openinsider.com', port=80): Read timed out. (read timeout=20)"
+ ]
 }

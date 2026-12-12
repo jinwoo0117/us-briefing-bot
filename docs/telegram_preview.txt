@@ -1,11 +1,10 @@
 <b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-11 장)
 ⚠️ 오늘은 미국 휴장일이라 마지막 거래일 기준입니다.
 
-<b>📌 나스닥·반도체주 강세로 S&amp;P500 상승, 유가 급락 속 혼조 마감</b>
-• 미 상원이 예산안을 통과시키며 정부 셧다운 위기를 피했어요 [70]
-• Anthropic이 나스닥 100 지수에 신규 편입되고 CoreWeave가 제외되었어요 [35]
-• 일라이 릴리의 비만약 &#x27;Foundayo&#x27;가 당뇨병 치료제로 미국 승인을 받았어요 [21]
-• 넷플릭스가 2030년 및 2034년 월드컵 미국 중계권을 확보했어요 [72]
+<b>📌 기술주 강세에 나스닥 1.09% 상승, 유가 급락에 에너지 약세</b>
+• 미 상원이 예산안을 통과시키면서 연방정부 셧다운 우려가 해소되었습니다 [6][72]
+• Anthropic의 나스닥 100 지수 편입 소식과 대형 기술주 반등이 시장 지지 요인으로 작용했습니다 [21][39]
+• 넷플릭스가 2030년 및 2034년 월드컵 중계권을 확보했다는 소식이 전해졌습니다 [8][74]
 
 <b>지수</b>
 🔺 S&amp;P 500 7,066.17 (+0.28%)
@@ -31,30 +30,25 @@
 🎲 QQQ 감마 마이너스·전환점 657 · 콜월 700 · 풋월 580 · 예상폭 ±1.6%
 
 <b>📰 주요 뉴스</b> (전체 112건은 대시보드)
-• <a href="https://seekingalpha.com/news/4681907-eli-lillys-foundayo-approved-us-diabetes?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">일라이 릴리(LLY)의 파운다요 비만 치료 알약, 미국서 당뇨병 치료제로 승인</a>
-• <a href="https://seekingalpha.com/news/4681599-crowdstrike-palo-alto-networks-among-jefferies-top-cybersecurity-stocks-for-2027?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">크라우드스트라이크(CRWD)·팔로알토 네트웍스(PANW), 제프리스 선정 2027년 최선호 사이버보안주</a>
-• <a href="https://seekingalpha.com/news/4681906-anthropic-join-nasdaq-100-coreweave-exit?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">앤스로픽, 12월 21일부로 나스닥 100 지수 편입… 코어위브는 편출</a>
-• <a href="https://www.tikr.com/blog/broadcom-is-up-11-in-a-week-is-its-100-growth-guide-really-that-good?ref=yahoofinance&amp;tlnk=yf-261212-w3r425hw&amp;.tsrc=rss">일주일 새 11% 급등한 브로드컴(AVGO), &#x27;100% 성장&#x27; 가이던스 정말 믿을 만한가?</a>
-• <a href="https://www.investing.com/news/stock-market-news/openai-unveils-gpt63-astra-as-it-seeks-to-keep-pace-with-anthropic-5082524">오픈AI, 앤스로픽 맹추격에 맞서 신형 AI 모델 &#x27;GPT-6.3 아스트라&#x27; 전격 공개</a>
-• <a href="https://www.cnbc.com/2026/12/11/government-shutdown-senate.html">미 상원, 임시 예산안 통과시키며 마감 몇 시간 앞두고 연방정부 셧다운 모면</a>
-• <a href="https://www.cnbc.com/2026/12/11/netflix-outbids-amazon-fox-univision-for-us-rights-to-2030-2034-world-cups.html">넷플릭스(NFLX), 아마존·폭스 제치고 2030·2034 월드컵 미국 내 독점 중계권 확보</a>
+• <a href="https://seekingalpha.com/news/4681907-eli-lillys-foundayo-approved-us-diabetes?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">일라이 릴리(LLY)의 먹는 비만치료제 파운다요, 미국서 당뇨병 치료제로 승인</a>
+• <a href="https://seekingalpha.com/news/4681906-anthropic-join-nasdaq-100-coreweave-exit?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">앤스로픽, 12월 21일부터 나스닥 100 지수 편입… 코어위브는 편출</a>
+• <a href="https://www.tikr.com/blog/broadcom-is-up-11-in-a-week-is-its-100-growth-guide-really-that-good?ref=yahoofinance&amp;tlnk=yf-261212-w3r425hw&amp;.tsrc=rss">일주일 만에 11% 오른 브로드컴(AVGO). 100% 성장 전망은 정말 그토록 대단할까?</a>
+• <a href="https://www.investing.com/news/stock-market-news/openai-unveils-gpt63-astra-as-it-seeks-to-keep-pace-with-anthropic-5082524">오픈에이아이(OpenAI), 앤스로픽과의 격차 좁히기 위해 GPT-6.3 아스트라 공개</a>
+• <a href="https://www.cnbc.com/2026/12/11/government-shutdown-senate.html">미 상원, 예산안 통과시키며 시한 앞두고 연방정부 셔터다운 모면</a>
+• <a href="https://www.cnbc.com/2026/12/11/netflix-outbids-amazon-fox-univision-for-us-rights-to-2030-2034-world-cups.html">넷플릭스(NFLX), 아마존과 폭스-유비디시온 제치고 2030·2034 월드컵 미국 중계권 확보</a>
+• <a href="https://www.cnbc.com/2026/12/11/nvidia-10-q-jensen-huang-reinstatement-trump-sec.html">엔비디아(NVDA) 위기 심화되는 가운데 황 CEO 복귀에 트럼프 역할론 집중 조명</a>
 
 <b>🏦 연준</b>
-• 연준, 전직 은행 직원들에 대한 집행 조치 발표
+• 연준, 전직 은행 직원 대상 집행 조치 발표
 • 쿡 이사, 금융 안정성 분석의 지속적 개선 연설
 
-<b>📑 중요 공시</b> (전체 8-K 194건)
+<b>📑 중요 공시</b> (전체 8-K 192건)
 • WELL: 기타 중요 사항
 • WM: 임원·이사 변동
 • CEG: 임원·이사 변동
 • JCI: 임원·이사 변동
 • EPD: 기타 중요 사항
 • NXPI: 중요 계약 체결, 대규모 차입
-
-<b>🕵️ 임원 큰 매수</b>
-• SKYD +$11,000,056 (Dir)
-• SUPA +$2,500,000 (10%)
-• TEAM +$1,756,069 (CEO, Co-Founder, 10%)
 
 <b>🗓 다가오는 일정</b>
 • 12/14 ORCL 실적
@@ -65,7 +59,9 @@
 • 12/17 CTAS 실적
 • 12/17 NKE 실적
 👀 12월 14일 오라클(ORCL) 실적 발표
-👀 12월 15일 생산자물가지수(PPI) 발표
-👀 12월 16일 미국 소매판매 지표 발표
+👀 12월 15일 미국 PPI 생산자물가지수 발표 (22:30)
+👀 12월 16일 미국 소매판매 지표 발표 (22:30)
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/b.html">B안</a>
+
+<i>일부 자료 수집 실패 1건 (대시보드 맨 아래 참고)</i>
