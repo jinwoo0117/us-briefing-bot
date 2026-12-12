@@ -24,16 +24,14 @@
 <b>🔎 종목발굴</b>
 • 거래량 급증: SHOP, CIEN, FDXF, UAL
 • 골든크로스: IBM, HD, RBLX, RTX, CMG
-• 임원 매수: SKYD, TEAM, CLF
 🎲 SPY 감마 마이너스·전환점 720 · 콜월 750 · 풋월 680 · 예상폭 ±1.2%
 🎲 QQQ 감마 마이너스·전환점 656 · 콜월 700 · 풋월 580 · 예상폭 ±1.6%
 
 <b>🏦 연준</b>
 • Federal Reserve Board issues enforcement actions with former employee of BancFirst, former employee of Bank of Hawaii, and former employee of Frost Bank
-• Agencies issue final rules to modernize the regulatory capital framework and maintain the strength of the banking system
 • Cook, Continuous Improvement in Financial Stability Analysis
 
-<b>📑 중요 공시</b> (전체 8-K 328건)
+<b>📑 중요 공시</b> (전체 8-K 323건)
 • COST: 실적 발표
 • C: 임원·이사 변동
 • WELL: 기타 중요 사항
@@ -42,9 +40,9 @@
 • WM: 임원·이사 변동
 
 <b>🕵️ 임원 큰 매수</b>
-• UTI +$32,518,082 (Dir)
-• SKYD +$11,000,056 (Dir) 👥
-• SKYD +$9,838,374 (Dir) 👥
+• SKYD +$11,000,056 (Dir)
+• SUPA +$2,500,000 (10%)
+• TEAM +$1,756,069 (CEO, Co-Founder, 10%)
 
 <b>🗓 다가오는 일정</b>
 • 12/14 ORCL 실적
@@ -57,4 +55,4 @@
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/b.html">B안</a>
 
-<i>일부 자료 수집 실패 46건 (대시보드 맨 아래 참고)</i>
+<i>일부 자료 수집 실패 45건 (대시보드 맨 아래 참고)</i>
