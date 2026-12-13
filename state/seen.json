@@ -2191,6 +2191,150 @@
   "TRI": [
    486092864.0,
    "2026-12-12"
+  ],
+  "CRDO": [
+   189091968.0,
+   "2026-12-13"
+  ],
+  "CLS": [
+   126111808.0,
+   "2026-12-13"
+  ],
+  "APLD": [
+   302387140.0,
+   "2026-12-13"
+  ],
+  "TLN": [
+   43505312.0,
+   "2026-12-13"
+  ],
+  "CCJ": [
+   435457978.0,
+   "2026-12-13"
+  ],
+  "BWXT": [
+   91625197.0,
+   "2026-12-13"
+  ],
+  "LEU": [
+   13673933.0,
+   "2026-12-13"
+  ],
+  "QBTS": [
+   376886897.0,
+   "2026-12-13"
+  ],
+  "QUBT": [
+   226931758.0,
+   "2026-12-13"
+  ],
+  "INFQ": [
+   226246945.0,
+   "2026-12-13"
+  ],
+  "ASTS": [
+   null,
+   "2026-12-13"
+  ],
+  "LUNR": [
+   84172557.0,
+   "2026-12-13"
+  ],
+  "RDW": [
+   250219316.0,
+   "2026-12-13"
+  ],
+  "PL": [
+   null,
+   "2026-12-13"
+  ],
+  "FLY": [
+   171755841.0,
+   "2026-12-13"
+  ],
+  "SYM": [
+   null,
+   "2026-12-13"
+  ],
+  "PATH": [
+   null,
+   "2026-12-13"
+  ],
+  "SERV": [
+   87884752.0,
+   "2026-12-13"
+  ],
+  "OUST": [
+   72997169.0,
+   "2026-12-13"
+  ],
+  "VKTX": [
+   127522189.0,
+   "2026-12-13"
+  ],
+  "GPCR": [
+   214771065.0,
+   "2026-12-13"
+  ],
+  "CLSK": [
+   260509745.0,
+   "2026-12-13"
+  ],
+  "IREN": [
+   357378674.0,
+   "2026-12-13"
+  ],
+  "CORZ": [
+   322236200.0,
+   "2026-12-13"
+  ],
+  "HUT": [
+   120037556.0,
+   "2026-12-13"
+  ],
+  "CIFR": [
+   456365113.0,
+   "2026-12-13"
+  ],
+  "ZS": [
+   164128710.0,
+   "2026-12-13"
+  ],
+  "S": [
+   null,
+   "2026-12-13"
+  ],
+  "RBRK": [
+   null,
+   "2026-12-13"
+  ],
+  "KTOS": [
+   188273508.0,
+   "2026-12-13"
+  ],
+  "AVAV": [
+   50817689.0,
+   "2026-12-13"
+  ],
+  "MBLY": [
+   252403844.0,
+   "2026-12-13"
+  ],
+  "AUR": [
+   642869548.0,
+   "2026-12-13"
+  ],
+  "NXT": [
+   150575535.0,
+   "2026-12-13"
+  ],
+  "ENPH": [
+   132314277.0,
+   "2026-12-13"
+  ],
+  "RUN": [
+   241960661.0,
+   "2026-12-13"
   ]
  },
  "13f_seen": [
@@ -2212,133 +2356,135 @@
   "0000919574-26-008115"
  ],
  "experts_seen": [
-  "https://awealthofcommonsense.com/2026/12/do-retirees-have-too-much-money-in-the-stock-market/",
-  "https://www.aqr.com/Insights/Research/Tax-Aware-Investing/Not-Locked-Up-Accessing-Liquidity-in-Tax-Aware-Portfolios",
-  "https://aswathdamodaran.blogspot.com/2026/08/the-situational-awareness-blow-up.html",
-  "https://www.oaktreecapital.com/insights/memo/bull-market-rhymes",
-  "https://awealthofcommonsense.com/2026/12/markets-are-having-a-pop-culture-moment/",
-  "https://ofdollarsanddata.com/who-got-richer-since-2022/",
-  "https://aswathdamodaran.blogspot.com/2026/12/teaching-in-ai-age-my-spring-2027.html",
-  "https://collabfund.com/blog/why-were-investing-in-dr-maxs/",
-  "https://www.oaktreecapital.com/insights/memo/the-calculus-of-value",
-  "https://aswathdamodaran.blogspot.com/2026/06/indexology-index-mechanics-and.html",
-  "https://www.oaktreecapital.com/insights/memo/thinking-about-macro",
-  "https://awealthofcommonsense.com/2026/12/what-i-learned-from-warren-buffett/",
-  "https://aswathdamodaran.blogspot.com/2026/10/stock-prices-earnings-and-cashflows-ai.html",
-  "https://collabfund.com/blog/our-achilles-heel/",
-  "https://www.oaktreecapital.com/insights/memo/lessons-from-silicon-valley-bank",
-  "https://www.oaktreecapital.com/insights/memo/on-bubble-watch",
-  "https://www.oaktreecapital.com/insights/memo/the-illusion-of-knowledge",
-  "https://www.gmo.com/americas/research-library/targeting-outcomes_insights/",
-  "https://www.oaktreecapital.com/insights/memo/easy-money",
-  "https://collabfund.com/blog/long-term-money/",
-  "https://www.aqr.com/Insights/Research/Tax-Aware-Investing/Misconceptions-about-Tax-Aware-Long-Short-Misleading-Parallels-with-Direct-Indexing-Part-II",
-  "https://awealthofcommonsense.com/2026/12/animal-spirits-is-bitcoin-really-dead-this-time/",
-  "https://aswathdamodaran.blogspot.com/2026/11/the-cost-of-human-frailty-nvidias.html",
-  "https://collabfund.com/blog/collab-holdings/",
-  "https://collabfund.com/blog/whoop/",
   "https://www.visualcapitalist.com/ranked-worlds-25-most-valuable-brands-2016-2026/",
-  "https://www.visualcapitalist.com/countdown-the-15-spiciest-predictions-for-2027/",
-  "https://www.oaktreecapital.com/insights/memo/cockroaches-in-the-coal-mine",
-  "https://collabfund.com/blog/jason-spinell",
-  "https://www.oaktreecapital.com/insights/memo/conversation-at-panmure-house",
-  "https://collabfund.com/blog/collaborative-fund-conversations-matt-sonsini/",
-  "https://www.gmo.com/americas/research-library/the-electricity-tipping-point--the-next-energy-boom_insights/",
-  "https://www.oaktreecapital.com/insights/memo/mr-market-miscalculates",
-  "https://awealthofcommonsense.com/2026/12/5-questions-about-the-economy-the-fed/",
-  "https://aswathdamodaran.blogspot.com/2026/07/country-risk-drivers-measures-and.html",
-  "https://awealthofcommonsense.com/2026/12/pretax-or-roth-401k/",
-  "https://collabfund.com/blog/welcoming-parker-hayden-to-collaborative-fund/",
-  "https://www.visualcapitalist.com/153-years-of-s-and-p-500-returns/",
-  "https://www.oaktreecapital.com/insights/memo/something-of-value",
-  "https://aswathdamodaran.blogspot.com/2026/07/information-timing-and-release-gaming.html",
-  "https://www.oaktreecapital.com/insights/memo/what-really-matters",
-  "https://www.oaktreecapital.com/insights/memo/2020-in-review",
-  "https://www.aqr.com/Insights/Research/White-Papers/Investing-in-a-Warming-World",
-  "https://collabfund.com/blog/significance-success/",
-  "https://aswathdamodaran.blogspot.com/2026/11/the-anthropic-feedback-loop-cost-of.html",
-  "https://www.aqr.com/Insights/Research/Working-Paper/The-Tax-Benefits-of-Pre-Tax-Alpha",
-  "https://awealthofcommonsense.com/2026/12/animal-spirits-the-economy-is-booming/",
-  "https://www.aqr.com/Insights/Research/Tax-Aware-Investing/Misconceptions-about-Tax-Aware-Long-Short-Misleading-Parallels-with-Direct-Indexing-Part-I",
-  "https://www.visualcapitalist.com/mapped-age-young-adults-leave-home-europe/",
-  "https://www.oaktreecapital.com/insights/memo/the-best-of",
-  "https://www.visualcapitalist.com/sp/mrc01-top-countries-climate-performance/",
-  "https://aswathdamodaran.blogspot.com/2026/10/from-eyeballs-to-annual-run-rates-arr.html",
-  "https://www.visualcapitalist.com/mapped-how-many-public-holidays-each-country-has-in-2027/",
-  "https://www.oaktreecapital.com/insights/memo/a-look-under-the-hood",
-  "https://aswathdamodaran.blogspot.com/2026/11/the-ai-trade-deconstructed-ai-builders.html",
-  "https://www.visualcapitalist.com/mapped-the-share-of-million-dollar-homes-in-every-u-s-state/",
-  "https://www.oaktreecapital.com/insights/memo/the-pendulum-in-international-affairs",
-  "https://ofdollarsanddata.com/the-gamble-of-your-life/",
-  "https://collabfund.com/blog/welcoming-tristan-walker-to-collaborative-fund/",
-  "https://www.oaktreecapital.com/insights/memo/the-winds-of-change",
-  "https://collabfund.com/blog/join-collaborative-fund-as-an-investment-associate/",
-  "https://www.oaktreecapital.com/insights/memo/is-it-a-bubble",
-  "https://www.oaktreecapital.com/insights/memo/sea-change",
-  "https://www.oaktreecapital.com/insights/memo/gimme-credit",
-  "https://www.oaktreecapital.com/insights/memo/the-impact-of-debt",
-  "https://www.oaktreecapital.com/insights/memo/taking-the-temperature",
-  "https://aswathdamodaran.blogspot.com/2026/09/the-scaling-and-profitability-trade-off.html",
-  "https://www.aqr.com/Insights/Research/Journal-Article/Liquidity-without-Liquidation",
-  "https://ofdollarsanddata.com/how-much-should-you-have-saved-for-retirement-by-age/",
-  "https://collabfund.com/blog/fries-with-dinner-but-no-dessert-counts-as-a-win-dot-collab-x-tomo-in-300-words/",
-  "https://www.aqr.com/Insights/Research/Tax-Aware-Investing/Misconceptions-about-Tax-Aware-Long-Short-Misleading-Parallels-with-Direct-Indexing-Part-III",
-  "https://ofdollarsanddata.com/what-is-considered-rich/",
-  "https://collabfund.com/blog/the-best-charity-of-the-next-50-years-might-be-a-company/",
-  "https://www.aqr.com/Insights/Research/Alternative-Thinking/Inflation-Redux",
-  "https://www.oaktreecapital.com/insights/memo/selling-out",
-  "https://www.oaktreecapital.com/insights/memo/further-thoughts-on-sea-change",
-  "https://www.visualcapitalist.com/sp/bt01-how-long-does-it-take-to-build-a-mine/",
-  "https://awealthofcommonsense.com/2026/12/are-baby-boomers-recession-resistant/",
-  "https://www.aqr.com/Insights/Research/Trade-Publication/The-Case-for-Taking-a-Total-Portfolio-Approach",
-  "https://www.visualcapitalist.com/best-tv-shows-of-all-time/",
-  "https://www.gmo.com/americas/research-library/a-catalyst-for-the-ai-bubble-break_gmoquarterlyletter/",
-  "https://ofdollarsanddata.com/what-it-took-to-be-warren-buffett/",
-  "https://www.oaktreecapital.com/insights/memo/nobody-knows-yet-again",
-  "https://www.visualcapitalist.com/ranked-where-tech-workers-earn-the-most-and-least-in-america/",
-  "https://www.oaktreecapital.com/insights/memo/i-beg-to-differ",
-  "https://www.visualcapitalist.com/sp/pla02-international-travel-countries-traveling-more-less-u-s-2026/",
-  "https://www.oaktreecapital.com/insights/memo/ruminating-on-asset-allocation",
-  "https://awealthofcommonsense.com/2026/12/how-to-build-wealth-slowly/",
-  "https://www.oaktreecapital.com/insights/memo/coming-into-focus",
-  "https://ofdollarsanddata.com/playing-the-wrong-game/",
-  "https://aswathdamodaran.blogspot.com/2026/08/ais-bar-mitzvah-moment-from-hype-hope.html",
-  "https://www.visualcapitalist.com/sp/adb02-visualized-countries-where-patent-filings-are-rising-and-falling/",
-  "https://ofdollarsanddata.com/is-it-better-to-rent-forever/",
-  "https://www.aqr.com/Insights/Research/Trade-Publication/In-the-Age-of-AI-A-Quants-Edge-is-Human",
-  "https://www.oaktreecapital.com/insights/memo/fewer-losers-or-more-winners",
-  "https://www.oaktreecapital.com/insights/memo/the-folly-of-certainty",
-  "https://ofdollarsanddata.com/can-you-count-on-social-security-in-retirement/",
-  "https://www.visualcapitalist.com/ranked-the-worlds-most-and-least-expensive-cities-for-rent/",
-  "https://aswathdamodaran.blogspot.com/2026/09/interest-rates-and-stock-prices-old.html",
-  "https://www.oaktreecapital.com/insights/memo/the-indispensability-of-risk",
-  "https://www.visualcapitalist.com/sp/pm01-charted-copper-price-vs-sp-500-since-2000/",
-  "https://www.oaktreecapital.com/insights/memo/shall-we-repeal-the-laws-of-economics---part-iii",
-  "https://awealthofcommonsense.com/2026/12/animal-spirits-remembering-warren-buffett/",
-  "https://www.oaktreecapital.com/insights/memo/a-layman-thinks-about-ai",
-  "https://collabfund.com/blog/confidence/",
-  "https://www.visualcapitalist.com/mapped-each-states-top-immigrant-birthplace-excluding-mexico/",
-  "https://www.oaktreecapital.com/insights/memo/ai-hurtles-ahead",
-  "https://www.oaktreecapital.com/insights/memo/whats-going-on-in-private-credit",
-  "https://www.oaktreecapital.com/insights/memo/shall-we-repeal-the-laws-of-economics",
-  "https://ofdollarsanddata.com/how-many-americans-are-millionaires/",
-  "https://www.oaktreecapital.com/insights/memo/more-on-repealing-the-laws-of-economics",
-  "https://www.visualcapitalist.com/ranked-the-worlds-safest-countries-to-visit-in-2027/",
   "https://collabfund.com/blog/collaborative-fund-conversations-jacob-hodes/",
-  "https://www.aqr.com/Insights/Research/Journal-Article/Deep-Learning-from-Implied-Volatility-Surfaces",
-  "https://awealthofcommonsense.com/2026/11/talk-your-book-from-bonds-to-buffers/",
-  "https://aswathdamodaran.blogspot.com/2026/10/the-anthropic-prospectus-arrives-ipo.html",
+  "https://collabfund.com/blog/join-collaborative-fund-as-an-investment-associate/",
+  "https://awealthofcommonsense.com/2026/12/pretax-or-roth-401k/",
+  "https://www.visualcapitalist.com/mapped-age-young-adults-leave-home-europe/",
+  "https://www.oaktreecapital.com/insights/memo/coming-into-focus",
+  "https://www.visualcapitalist.com/sp/bp03-where-the-worlds-food-comes-from/",
+  "https://www.oaktreecapital.com/insights/memo/on-bubble-watch",
+  "https://collabfund.com/blog/welcoming-tristan-walker-to-collaborative-fund/",
+  "https://collabfund.com/blog/fries-with-dinner-but-no-dessert-counts-as-a-win-dot-collab-x-tomo-in-300-words/",
+  "https://www.aqr.com/Insights/Research/Trade-Publication/The-Case-for-Taking-a-Total-Portfolio-Approach",
+  "https://www.aqr.com/Insights/Research/Tax-Aware-Investing/Not-Locked-Up-Accessing-Liquidity-in-Tax-Aware-Portfolios",
+  "https://www.oaktreecapital.com/insights/memo/i-beg-to-differ",
+  "https://www.visualcapitalist.com/best-tv-shows-of-all-time/",
+  "https://www.visualcapitalist.com/mapped-how-many-public-holidays-each-country-has-in-2027/",
+  "https://aswathdamodaran.blogspot.com/2026/06/indexology-index-mechanics-and.html",
+  "https://www.visualcapitalist.com/ranked-top-10-female-dog-names-america-2022-2026/",
+  "https://www.visualcapitalist.com/sp/adb02-visualized-countries-where-patent-filings-are-rising-and-falling/",
+  "https://awealthofcommonsense.com/2026/12/markets-are-having-a-pop-culture-moment/",
+  "https://awealthofcommonsense.com/2026/12/what-i-learned-from-warren-buffett/",
+  "https://www.visualcapitalist.com/sp/pla02-international-travel-countries-traveling-more-less-u-s-2026/",
+  "https://www.oaktreecapital.com/insights/memo/the-winds-of-change",
+  "https://www.oaktreecapital.com/insights/memo/shall-we-repeal-the-laws-of-economics---part-iii",
+  "https://www.visualcapitalist.com/sp/mrc01-top-countries-climate-performance/",
+  "https://www.oaktreecapital.com/insights/memo/bull-market-rhymes",
+  "https://www.oaktreecapital.com/insights/memo/easy-money",
+  "https://collabfund.com/blog/why-were-investing-in-dr-maxs/",
+  "https://www.aqr.com/Insights/Research/White-Papers/Investing-in-a-Warming-World",
+  "https://aswathdamodaran.blogspot.com/2026/11/the-anthropic-feedback-loop-cost-of.html",
+  "https://www.gmo.com/americas/research-library/a-catalyst-for-the-ai-bubble-break_gmoquarterlyletter/",
+  "https://www.oaktreecapital.com/insights/memo/2020-in-review",
+  "https://www.oaktreecapital.com/insights/memo/more-on-repealing-the-laws-of-economics",
+  "https://www.oaktreecapital.com/insights/memo/sea-change",
+  "https://www.oaktreecapital.com/insights/memo/cockroaches-in-the-coal-mine",
+  "https://aswathdamodaran.blogspot.com/2026/11/the-ai-trade-deconstructed-ai-builders.html",
+  "https://www.oaktreecapital.com/insights/memo/further-thoughts-on-sea-change",
+  "https://www.visualcapitalist.com/mapped-each-states-top-immigrant-birthplace-excluding-mexico/",
   "https://ofdollarsanddata.com/average-net-worth-by-age/",
-  "https://aswathdamodaran.blogspot.com/2026/11/the-rocky-road-from-aggregate-to-per.html"
+  "https://www.oaktreecapital.com/insights/memo/thinking-about-macro",
+  "https://www.gmo.com/americas/research-library/the-electricity-tipping-point--the-next-energy-boom_insights/",
+  "https://www.aqr.com/Insights/Research/Tax-Aware-Investing/Misconceptions-about-Tax-Aware-Long-Short-Misleading-Parallels-with-Direct-Indexing-Part-II",
+  "https://www.oaktreecapital.com/insights/memo/selling-out",
+  "https://www.oaktreecapital.com/insights/memo/a-look-under-the-hood",
+  "https://www.oaktreecapital.com/insights/memo/ai-hurtles-ahead",
+  "https://aswathdamodaran.blogspot.com/2026/10/the-anthropic-prospectus-arrives-ipo.html",
+  "https://aswathdamodaran.blogspot.com/2026/10/stock-prices-earnings-and-cashflows-ai.html",
+  "https://collabfund.com/blog/whoop/",
+  "https://awealthofcommonsense.com/2026/12/are-baby-boomers-recession-resistant/",
+  "https://www.visualcapitalist.com/sp/pm01-charted-copper-price-vs-sp-500-since-2000/",
+  "https://www.visualcapitalist.com/sp/bt01-how-long-does-it-take-to-build-a-mine/",
+  "https://awealthofcommonsense.com/2026/12/do-retirees-have-too-much-money-in-the-stock-market/",
+  "https://www.aqr.com/Insights/Research/Tax-Aware-Investing/Misconceptions-about-Tax-Aware-Long-Short-Misleading-Parallels-with-Direct-Indexing-Part-I",
+  "https://ofdollarsanddata.com/the-gamble-of-your-life/",
+  "https://www.oaktreecapital.com/insights/memo/taking-the-temperature",
+  "https://www.oaktreecapital.com/insights/memo/a-layman-thinks-about-ai",
+  "https://aswathdamodaran.blogspot.com/2026/11/the-rocky-road-from-aggregate-to-per.html",
+  "https://aswathdamodaran.blogspot.com/2026/08/ais-bar-mitzvah-moment-from-hype-hope.html",
+  "https://collabfund.com/blog/collab-holdings/",
+  "https://awealthofcommonsense.com/2026/12/animal-spirits-the-economy-is-booming/",
+  "https://www.oaktreecapital.com/insights/memo/the-best-of",
+  "https://www.visualcapitalist.com/ranked-where-tech-workers-earn-the-most-and-least-in-america/",
+  "https://aswathdamodaran.blogspot.com/2026/07/country-risk-drivers-measures-and.html",
+  "https://www.oaktreecapital.com/insights/memo/shall-we-repeal-the-laws-of-economics",
+  "https://www.visualcapitalist.com/153-years-of-s-and-p-500-returns/",
+  "https://aswathdamodaran.blogspot.com/2026/08/the-situational-awareness-blow-up.html",
+  "https://aswathdamodaran.blogspot.com/2026/11/the-cost-of-human-frailty-nvidias.html",
+  "https://aswathdamodaran.blogspot.com/2026/07/information-timing-and-release-gaming.html",
+  "https://www.oaktreecapital.com/insights/memo/lessons-from-silicon-valley-bank",
+  "https://www.oaktreecapital.com/insights/memo/something-of-value",
+  "https://www.oaktreecapital.com/insights/memo/the-folly-of-certainty",
+  "https://www.oaktreecapital.com/insights/memo/ruminating-on-asset-allocation",
+  "https://collabfund.com/blog/confidence/",
+  "https://www.aqr.com/Insights/Research/Journal-Article/Deep-Learning-from-Implied-Volatility-Surfaces",
+  "https://awealthofcommonsense.com/2026/12/animal-spirits-remembering-warren-buffett/",
+  "https://www.visualcapitalist.com/countdown-the-15-spiciest-predictions-for-2027/",
+  "https://collabfund.com/blog/long-term-money/",
+  "https://ofdollarsanddata.com/how-many-americans-are-millionaires/",
+  "https://www.oaktreecapital.com/insights/memo/mr-market-miscalculates",
+  "https://aswathdamodaran.blogspot.com/2026/10/from-eyeballs-to-annual-run-rates-arr.html",
+  "https://www.oaktreecapital.com/insights/memo/whats-going-on-in-private-credit",
+  "https://ofdollarsanddata.com/what-is-considered-rich/",
+  "https://awealthofcommonsense.com/2026/12/animal-spirits-is-bitcoin-really-dead-this-time/",
+  "https://www.gmo.com/americas/research-library/targeting-outcomes_insights/",
+  "https://www.oaktreecapital.com/insights/memo/conversation-at-panmure-house",
+  "https://www.oaktreecapital.com/insights/memo/the-calculus-of-value",
+  "https://www.oaktreecapital.com/insights/memo/the-impact-of-debt",
+  "https://awealthofcommonsense.com/2026/12/5-questions-about-the-economy-the-fed/",
+  "https://www.aqr.com/Insights/Research/Trade-Publication/In-the-Age-of-AI-A-Quants-Edge-is-Human",
+  "https://ofdollarsanddata.com/is-it-better-to-rent-forever/",
+  "https://www.visualcapitalist.com/ranked-the-worlds-safest-countries-to-visit-in-2027/",
+  "https://ofdollarsanddata.com/who-got-richer-since-2022/",
+  "https://www.oaktreecapital.com/insights/memo/gimme-credit",
+  "https://www.oaktreecapital.com/insights/memo/the-indispensability-of-risk",
+  "https://ofdollarsanddata.com/how-much-should-you-have-saved-for-retirement-by-age/",
+  "https://collabfund.com/blog/jason-spinell",
+  "https://collabfund.com/blog/our-achilles-heel/",
+  "https://aswathdamodaran.blogspot.com/2026/09/the-scaling-and-profitability-trade-off.html",
+  "https://collabfund.com/blog/significance-success/",
+  "https://collabfund.com/blog/welcoming-parker-hayden-to-collaborative-fund/",
+  "https://www.oaktreecapital.com/insights/memo/the-illusion-of-knowledge",
+  "https://www.aqr.com/Insights/Research/Working-Paper/The-Tax-Benefits-of-Pre-Tax-Alpha",
+  "https://www.oaktreecapital.com/insights/memo/fewer-losers-or-more-winners",
+  "https://www.visualcapitalist.com/ranked-the-worlds-most-and-least-expensive-cities-for-rent/",
+  "https://awealthofcommonsense.com/2026/11/talk-your-book-from-bonds-to-buffers/",
+  "https://ofdollarsanddata.com/playing-the-wrong-game/",
+  "https://ofdollarsanddata.com/can-you-count-on-social-security-in-retirement/",
+  "https://collabfund.com/blog/the-best-charity-of-the-next-50-years-might-be-a-company/",
+  "https://www.oaktreecapital.com/insights/memo/the-pendulum-in-international-affairs",
+  "https://collabfund.com/blog/collaborative-fund-conversations-matt-sonsini/",
+  "https://aswathdamodaran.blogspot.com/2026/09/interest-rates-and-stock-prices-old.html",
+  "https://www.oaktreecapital.com/insights/memo/nobody-knows-yet-again",
+  "https://www.aqr.com/Insights/Research/Alternative-Thinking/Inflation-Redux",
+  "https://www.visualcapitalist.com/mapped-the-share-of-million-dollar-homes-in-every-u-s-state/",
+  "https://www.oaktreecapital.com/insights/memo/is-it-a-bubble",
+  "https://www.aqr.com/Insights/Research/Journal-Article/Liquidity-without-Liquidation",
+  "https://www.oaktreecapital.com/insights/memo/what-really-matters",
+  "https://www.aqr.com/Insights/Research/Tax-Aware-Investing/Misconceptions-about-Tax-Aware-Long-Short-Misleading-Parallels-with-Direct-Indexing-Part-III",
+  "https://aswathdamodaran.blogspot.com/2026/12/teaching-in-ai-age-my-spring-2027.html",
+  "https://awealthofcommonsense.com/2026/12/how-to-build-wealth-slowly/",
+  "https://ofdollarsanddata.com/what-it-took-to-be-warren-buffett/"
  ],
  "experts_init": [
   "A Wealth of Common Sense",
-  "하워드 막스 메모 (오크트리)",
   "AQR 리서치",
-  "다모다란 블로그",
-  "GMO 리서치 (제러미 그랜섬)",
   "콜라보 펀드 (모건 하우절)",
+  "다모다란 블로그",
+  "하워드 막스 메모 (오크트리)",
   "Visual Capitalist",
+  "GMO 리서치 (제러미 그랜섬)",
   "Of Dollars and Data"
  ]
 }
