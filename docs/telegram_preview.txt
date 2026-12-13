@@ -1,10 +1,10 @@
 <b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-11 장)
 ⚠️ 오늘은 미국 휴장일이라 마지막 거래일 기준입니다.
 
-<b>📌 기술주 중심 나스닥 1.09% 상승, 에너지·유틸리티는 급락</b>
-• 기술주와 반도체 섹터로 매수세가 집중되며 나스닥이 1.09% 상승했습니다 [뉴스 헤드라인 53]
-• 유가가 5.75% 급락하면서 에너지 관련주가 4.81% 하락하며 시장의 하방 압력으로 작용했습니다 [뉴스 헤드라인 22]
-• 미국 정부의 예산안 통과로 셧다운 우려가 해소되며 시장의 불확실성이 일부 완화되었습니다 [뉴스 헤드라인 37]
+<b>📌 기술주 반등 속 나스닥 1.09% 상승, 유가 급락</b>
+• 트럼프 대통령이 단기 지출 법안에 서명하며 정부 셧다운 위기가 공식적으로 해소되었어요 [40][53]
+• 반도체 지수(SOXX +3.89%)와 대형 기술주가 강한 매수세 속에 반등을 주도했어요 [56]
+• 국제 유가가 5.75% 급락하며 에너지 섹터가 4.81% 밀려 다우 지수에 부담을 주었어요 [25]
 
 <b>지수</b>
 🔺 S&amp;P 500 7,066.17 (+0.28%)
@@ -35,19 +35,20 @@
 🎲 QQQ 감마 마이너스·전환점 657 · 콜월 700 · 풋월 580 · 예상폭 ±1.6%
 
 <b>📰 주요 뉴스</b> (전체 82건은 대시보드)
-• <a href="https://beincrypto.com/bofa-bear-market-warning-signs-flashing/?utm_source=yahoo&amp;utm_medium=syndication&amp;.tsrc=rss">S&amp;P 500, 약세장 진입할까? 뱅크오브아메리카(BAC)의 10가지 체크리스트 진단</a>
-• <a href="https://247wallst.com/investing/2026/12/12/oil-sinks-and-exxon-mobil-falls-5-a-68-year-old-who-bought-2000-shares-the-day-the-dow-replaced-it-with-salesforce-lost-17000-and-is-still-up-225000/?.tsrc=rss">유가 급락에 엑슨모빌(XOM) 5% 하락… 다우에서 세일즈포스로 교체되던 날 2,000주 산 68세 투자자의 수익 현황</a>
-• <a href="https://www.cnbc.com/2026/12/12/trump-signs-funding-bill-to-avoid-government-shutdown.html">트럼프, 연방정부 셧다운 막기 위한 예산안 서명</a> (외 1곳)
-• <a href="https://finance.yahoo.com/m/c098a5d0-5f18-3ad3-9746-2afd63666f0d/dow-jones-futures%3A-market.html?.tsrc=rss">다우 선물: 오라클(ORCL)·마이크론(MU) 실적 앞두고 시장 타격… 앤트로픽과 메타(META) 등 7개 강세주 주목</a>
-• <a href="https://www.cnbc.com/investingclub/2026/12/12/ai-financing-fears-and-a-hawkish-fed-hammer-stocks-heres-what-were-buying-and-selling.html">AI 투자금 조달 우려와 매파적 연준에 증시 급락… 현시점 추천 매수·매도 종목</a>
+• <a href="https://247wallst.com/investing/2026/12/12/oil-sinks-and-exxon-mobil-falls-5-a-68-year-old-who-bought-2000-shares-the-day-the-dow-replaced-it-with-salesforce-lost-17000-and-is-still-up-225000/?.tsrc=rss">유가 급락에 엑슨모빌(XOM) 5% 하락… 다우 지수가 세일즈포스로 교체하던 날 2,000주 매수한 68세 투자자, 하루 1.7만 달러 잃었지만 여전히 22.5만 달러 수익 중</a>
+• <a href="https://seekingalpha.com/news/4681916-pepsico-board-evaluating-replacements-for-ceo-ramon-laguarta---wsj?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">펩시코(PEP) 이사회, 라몬 라구아르타 CEO 후임 인선 검토 착수 - WSJ</a> (외 1곳)
+• <a href="https://www.cnbc.com/2026/12/12/trump-signs-funding-bill-to-avoid-government-shutdown.html">트럼프, 연방정부 셧다운 막기 위한 임시 지출법안 서명</a> (외 1곳)
+• <a href="https://www.cnbc.com/2026/12/12/trump-expected-to-sign-vietnam-trade-deal-meet-xi-at-g20-summit.html">트럼프, G20 정상회의서 베트남 무역협정 서명 및 시진핑 중국 주석 회동 예정</a> (외 1곳)
+• <a href="https://finance.yahoo.com/m/c098a5d0-5f18-3ad3-9746-2afd63666f0d/dow-jones-futures%3A-market.html?.tsrc=rss">다우 선물: 오라클(ORCL)·마이크론(MU) 실적 앞두고 시장 타격… 앤스로픽·메타(META) 중심 강세주 7선</a>
+• <a href="https://www.cnbc.com/investingclub/2026/12/12/ai-financing-fears-and-a-hawkish-fed-hammer-stocks-heres-what-were-buying-and-selling.html">AI 자금 조달 우려와 매파적 연준에 증시 급락… 지금 매수·매도해야 할 종목들</a>
 
-<b>📑 중요 공시</b> (전체 8-K 79건)
+<b>📑 중요 공시</b> (전체 8-K 27건)
 • WELL: 기타 중요 사항
-• JCI: 임원·이사 변동
-• EPD: 기타 중요 사항
 • PFG: 기타 중요 사항
-• PFG: 기타 중요 사항
-• IP: 중요 계약 체결, 대규모 차입
+• BWIN: 임원·이사 변동
+• FWRG: 임원·이사 변동
+• WHK: 중요 계약 체결
+• ISTR: 임원·이사 변동, 항목 5.04
 
 <b>🕵️ 임원 큰 매수</b>
 • SKYD +$11,000,056 (Dir)
@@ -62,10 +63,10 @@
 • 12/17 ACN 실적
 • 12/17 CTAS 실적
 • 12/17 NKE 실적
-👀 12월 14일 예정된 오라클(ORCL) 실적 발표
-👀 12월 15일 발표될 생산자물가지수(PPI) 결과
-👀 12월 18일 예정된 쿼드러플 위칭(선물·옵션 동시 만기일) 변동성
+👀 12월 14일 오라클(ORCL) 실적 발표
+👀 12월 15일 미국 생산자물가지수(PPI) 발표
+👀 WTI 유가 77달러선 지지 여부 및 반도체주 흐름
 
-👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/b.html">B안</a>
+👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
 
 <i>※ 이 자료는 투자 권유가 아니라 정보 제공용이에요. 투자 판단과 책임은 본인에게 있어요.</i>
