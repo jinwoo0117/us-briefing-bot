@@ -1,8 +1,5 @@
 {
- "generated_kst": "2026-12-13 17:23",
+ "generated_kst": "2026-12-13 17:42",
  "market_date": "2026-12-11",
- "problems": [
-  "임원 매매(매수): RuntimeError: 거래 표를 찾지 못함",
-  "임원 매매(매도): RuntimeError: 거래 표를 찾지 못함"
- ]
+ "problems": []
 }

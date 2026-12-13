@@ -1,10 +1,10 @@
 <b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-11 장)
 ⚠️ 오늘은 미국 휴장일이라 마지막 거래일 기준입니다.
 
-<b>📌 나스닥과 반도체주 강세 속 S&amp;P500 상승, 유가 폭락에 에너지는 약세</b>
-• 트럼프 대통령이 단기 예산안에 서명하면서 미 정부 셧다운 우려가 해소되었습니다. [38], [51]
-• WTI 유가가 5.75% 급락하면서 엑손모빌(-5%) 등 에너지 섹터(-4.81%) 전반이 크게 하락했습니다. [19]
-• 반도체 지수(+3.89%)가 강세를 보이며 나스닥 지수 상승을 주도했습니다. [54]
+<b>📌 기술주 반등에 나스닥 1.09% 상승, 유가 급락 속 다우는 0.31% 하락</b>
+• 트럼프 대통령이 연방정부 셧다운을 피하기 위한 단기 자금 법안에 서명했어요 [37].
+• 국제유가가 5.75% 급락하면서 엑손모빌 등 에너지주 전반이 약세를 보였어요 [18].
+• 오라클과 마이크론 실적을 앞두고 기술주 중심의 선별적 매수세가 유입됐어요 [53].
 
 <b>지수</b>
 🔺 S&amp;P 500 7,066.17 (+0.28%)
@@ -34,15 +34,15 @@
 🎲 SPY 감마 마이너스·전환점 721 · 콜월 750 · 풋월 680 · 예상폭 ±1.2%
 🎲 QQQ 감마 마이너스·전환점 657 · 콜월 700 · 풋월 580 · 예상폭 ±1.6%
 
-<b>📰 주요 뉴스</b> (전체 84건은 대시보드)
-🚨[속보] <a href="https://www.fool.com/investing/2026/12/13/wall-street-sees-the-s-and-p-500-near-8600-by-the-end-of-2027-earnings-have-to-do-the-heavy-lifting/?.tsrc=rss">월가, 2027년 말 S&amp;P 500 8,600선 도달 전망… 핵심 열쇠는 기업 실적</a>
-• <a href="https://247wallst.com/investing/2026/12/12/oil-sinks-and-exxon-mobil-falls-5-a-68-year-old-who-bought-2000-shares-the-day-the-dow-replaced-it-with-salesforce-lost-17000-and-is-still-up-225000/?.tsrc=rss">유가 급락에 엑슨모빌(XOM) 5% 하락… 다우 지수에서 세일즈포스로 교체된 날 2,000주 산 68세 투자자, 하루 1.7만 달러 잃었지만 여전히 22.5만 달러 수익 중</a>
-• <a href="https://www.cnbc.com/2026/12/12/trump-signs-funding-bill-to-avoid-government-shutdown.html">트럼프, 정부 셧다운 막기 위해 임시 예산안 서명</a> (외 1곳)
-• <a href="https://www.investing.com/news/stock-market-news/pepsico-weighs-ceo-succession-and-strategic-overhaul-as-stock-us-sales-lag--wsj-5083687">펩시코(PEP), 주가 및 미국 매출 부진 속 CEO 교체 및 전략적 재편 검토 - WSJ</a>
-• <a href="https://www.cnbc.com/2026/12/12/trump-expected-to-sign-vietnam-trade-deal-meet-xi-at-g20-summit.html">트럼프, G20 정상회의서 베트남 무역 협정 서명 및 중국 시진핑과 회담 예정</a> (외 1곳)
-• <a href="https://finance.yahoo.com/m/c098a5d0-5f18-3ad3-9746-2afd63666f0d/dow-jones-futures%3A-market.html?.tsrc=rss">다우 선물: 오라클(ORCL)·마이크론(MU) 실적 발표 앞두고 증시 타격… 앤스로픽·메타(META) 등 7개 강세주 주도</a>
+<b>📰 주요 뉴스</b> (전체 83건은 대시보드)
+• <a href="https://beincrypto.com/bofa-bear-market-warning-signs-flashing/?utm_source=yahoo&amp;utm_medium=syndication&amp;.tsrc=rss">S&amp;P 500 약세장 진입하나? 뱅크오브아메리카의 10가지 체크리스트 분석</a>
+• <a href="https://247wallst.com/investing/2026/12/12/oil-sinks-and-exxon-mobil-falls-5-a-68-year-old-who-bought-2000-shares-the-day-the-dow-replaced-it-with-salesforce-lost-17000-and-is-still-up-225000/?.tsrc=rss">유가 급락에 엑슨모빌(XOM) 5% 하락... 다우 편출일에 2,000주 매수한 68세 투자자, 1.7만 달러 잃었지만 여전히 22.5만 달러 수익 중</a>
+• <a href="https://www.cnbc.com/2026/12/12/trump-signs-funding-bill-to-avoid-government-shutdown.html">트럼프, 정부 셧다운 막기 위한 임시 예산안 서명</a> (외 1곳)
+• <a href="https://www.cnbc.com/2026/12/12/trump-expected-to-sign-vietnam-trade-deal-meet-xi-at-g20-summit.html">트럼프, 베트남과 무역 협정 체결 및 G20 정상회의서 시진핑과 회담 예정</a> (외 1곳)
+• <a href="https://finance.yahoo.com/m/c098a5d0-5f18-3ad3-9746-2afd63666f0d/dow-jones-futures%3A-market.html?.tsrc=rss">다우 선물 약세: 오라클(ORCL)·마이크론(MU) 실적 대기 속 시장 타격, 앤스로픽·메타(META) 등 7대 강세주 부각</a>
+• <a href="https://www.cnbc.com/investingclub/2026/12/12/ai-financing-fears-and-a-hawkish-fed-hammer-stocks-heres-what-were-buying-and-selling.html">AI 투자 비용 우려와 매파적 연준에 증시 급락… 지금 사야 할 종목과 팔아야 할 종목</a>
 
-<b>📑 중요 공시</b> (전체 8-K 138건)
+<b>📑 중요 공시</b> (전체 8-K 137건)
 • WELL: 기타 중요 사항
 • WM: 임원·이사 변동
 • JCI: 임원·이사 변동
@@ -51,7 +51,9 @@
 • HSY: 임원·이사 변동
 
 <b>🕵️ 임원 큰 매수</b>
-• 수집 실패 (다음 실행 때 다시 받아요)
+• SKYD +$11,000,056 (Dir)
+• SUPA +$2,500,000 (10%)
+• TEAM +$1,756,069 (CEO, Co-Founder, 10%)
 
 <b>🗓 다가오는 일정</b>
 • 12/14 ORCL 실적
@@ -61,12 +63,10 @@
 • 12/17 ACN 실적
 • 12/17 CTAS 실적
 • 12/17 NKE 실적
-👀 2026-12-14 예정된 오라클(ORCL) 실적 발표
-👀 2026-12-15 한국시간 22:30 예정된 미국 PPI 생산자물가지수 발표
-👀 2026-12-16 한국시간 22:30 예정된 미국 소매판매 발표
+👀 12월 14일 예정된 오라클(ORCL) 실적 발표
+👀 12월 15일 발표되는 생산자물가(PPI) 지표
+👀 급락한 WTI 유가 77달러선 안착 여부
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/b.html">B안</a>
-
-<i>일부 자료 수집 실패 2건 (대시보드 맨 아래 참고)</i>
 
 <i>※ 이 자료는 투자 권유가 아니라 정보 제공용이에요. 투자 판단과 책임은 본인에게 있어요.</i>
