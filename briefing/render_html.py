@@ -492,7 +492,7 @@ def panel_flows(d):
                        f'<td class="r"><b>{e(r["value"].replace("+", ""))}</b><div class="sm">지분 {e(r["own_chg"])}</div></td></tr>' for r in rs)
         return f'<div class="scroll"><table class="tbl">{body}</table></div>'
 
-    P.append(f'<div class="card"><h2>{T("임원 매매", "내부자 거래 (임원 매매)")}</h2><p class="sub" style="margin:-4px 0 4px">최근 2일 신고분 (Form 4)</p>'
+    P.append(f'<div class="card"><h2>{T("임원 매매", "내부자 거래 (임원 매매)")}</h2><p class="sub" style="margin:-4px 0 4px">최근 2~3일 신고분 (Form 4)</p>'
              f'<h3>매수 (50만 달러 이상)</h3>{ins_rows(ins.get("buys", []), "매수")}<h3>매도 (1천만 달러 이상)</h3>{ins_rows(ins.get("sells", []), "매도")}'
              f'<p class="note">{T("클러스터 매수")}처럼 여러 임원이 함께 산 경우가 더 의미 있어요. 매도는 세금·분산 목적이 많아 신호가 약해요. '
              '출처: <a href="http://openinsider.com" target="_blank" rel="noopener">openinsider</a>. 정치인 거래는 '

@@ -155,7 +155,7 @@ def build(cfg: dict) -> dict:
             try:
                 info = sec.cik_info(sec.ticker_to_cik(t))
                 if info:
-                    u["n"] = info[1].title()
+                    u["n"] = re.sub(r"\s*/\s*\w{2,3}\s*/?$", "", info[1]).title()  # 끝의 "/DE/"(등록 주) 떼기
             except Exception:  # noqa: BLE001
                 break
     return uni

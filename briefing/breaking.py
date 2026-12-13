@@ -16,7 +16,7 @@ MARK = [re.compile(r"\b(?:BREAKING|JUST IN|ALERT|FLASH)\b"),
 
 # 전망·해설·투자 조언 글은 사건이 아니므로 뺌
 TALK = re.compile(r"\?|what to (?:know|expect|watch)|\b(?:why|how|could|might|may|should|preview|explained|takeaways|roundup|history says|opinion)\b"
-                  r"|ahead of|here[’']s|here are|to buy|expected to|set to|likely|bets? on|\bdue\b", re.I)
+                  r"|ahead of|here[’']s|here are|to buy|expected to|set to|likely|bets? on|\bsees?\b|\bforecasts?\b(?! (?:beat|miss))|\boutlook\b|\bby (?:the )?(?:end of )?20\d\d\b|\bdue\b", re.I)
 MOVE = r"(?:rose|rises?|fell|falls?|jump\w*|climb\w*|eas(?:es|ed)|cool\w*|accelerat\w*|slow\w*|unchanged|hits?|increase[sd]?|decline[sd]?|drop\w*|tops?|beats?|miss\w*|comes? in|was|grew|add(?:s|ed)|surge\w*)"
 BIG = (r"(?:nvidia|apple|microsoft|alphabet|google|amazon|meta|tesla|broadcom|tsmc|taiwan semi\w*|berkshire|eli lilly|lilly|jpmorgan|walmart|netflix|oracle|"
        r"micron|amd|costco|visa|mastercard|palantir|exxon\w*|bank of america|goldman sachs|morgan stanley|johnson & johnson|unitedhealth|asml|salesforce|adobe|intel|qualcomm|nike|fedex)")

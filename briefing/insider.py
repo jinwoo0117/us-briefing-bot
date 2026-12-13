@@ -1,4 +1,7 @@
 """openinsider.com: 최근 임원(내부자)의 큰 금액 자사주 매수·매도."""
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 from bs4 import BeautifulSoup
 
 from .util import FAILED, PROBLEMS, http_get
@@ -15,7 +18,9 @@ def _fetch(kind: str, min_k: int, days: int):
     html = http_get(URL, params=params, timeout=45, retries=3).text  # 응답이 느린 날이 있어 넉넉히 기다리고 한 번 더 시도
     soup = BeautifulSoup(html, "lxml")
     table = soup.find("table", class_="tinytable")
-    if not table:  # 거래가 없는 날에도 빈 표는 나오므로, 표가 없으면 제대로 못 받은 것
+    if not table:  # 조건에 맞는 거래가 없으면 표 없이 페이지만 나옴. 페이지 끝 문구까지 없으면 제대로 못 받은 것
+        if "Data provided by" in html and "openinsider.com" in html:
+            return []
         raise RuntimeError("거래 표를 찾지 못함")
     heads = [th.get_text(strip=True).replace("\xa0", " ") for th in table.find("thead").find_all("th")]
     rows = []
@@ -46,6 +51,8 @@ def _usd(v: str) -> float:
 
 def insider_trades(min_buy_k: int, min_sell_k: int, days: int = 2) -> dict:
     got, failed = {}, []
+    if datetime.now(ZoneInfo("America/New_York")).weekday() == 6:  # 일요일에 돌리면 금요일 신고까지 보이게 하루 더
+        days += 1
     for kind, min_k, ko in (("buy", min_buy_k, "매수"), ("sell", min_sell_k, "매도")):
         try:
             got[kind] = _fetch(kind, min_k, days)

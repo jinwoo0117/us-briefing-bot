@@ -1,5 +1,6 @@
 """뉴스 헤드라인(RSS)과 대가들의 새 글 감지."""
 import calendar
+import html
 import re
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin
@@ -27,7 +28,7 @@ def headlines(feeds: list[dict], hours=30, limit=150) -> list[dict]:
             continue
         for e in feed.entries:
             t = _t(e)
-            title = (e.get("title") or "").strip()
+            title = html.unescape(e.get("title") or "").strip()  # 제목에 &quot; 같은 기호가 그대로 남는 언론사가 있음
             key = "".join(ch for ch in title.lower() if ch.isalnum())[:60]
             if not title or key in seen or (t and t < cutoff):
                 continue
