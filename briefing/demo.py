@@ -1,11 +1,11 @@
 """화면 확인용 가짜 데이터. 숫자는 모두 무작위로 만든 것이며 실제 시장과 관계없습니다."""
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
 
-from . import calendar_events, digest, macro, moneyflow, options, prices, screener
+from . import breaking, calendar_events, digest, macro, moneyflow, options, prices, screener
 
 SECTORS = ["기술", "커뮤니케이션", "경기소비재", "금융", "헬스케어", "산업재", "에너지", "소재", "유틸리티", "부동산", "필수소비재"]
 
@@ -123,6 +123,13 @@ def demo_data(cfg):
                   "source": srcs[i % 5], "link": "https://www.cnbc.com", "time": f"2026-12-11T{10 + i % 12:02d}:15:00+00:00",
                   "cat": cats[i % 8], "imp": 3 if i % 7 == 0 else 2, "why": "시장에 왜 중요한지 한 줄 설명" if i < 4 else "",
                   "top": i < 4} for i in range(46)]
+    # 속보·묶기 화면 확인용 제목
+    for i, src, ko, en, hh in ((5, "CNBC 톱뉴스", "(샘플) 연준, 기준금리 0.25%p 인하", "Fed cuts interest rates by a quarter point in sample decision", 20),
+                               (9, "WSJ 마켓", "(샘플) 연준 0.25%p 금리 인하 결정", "Fed cuts rates by quarter point, sample decision shows", 20),
+                               (12, "마켓워치", "(샘플) 연준이 금리를 0.25%p 내렸다", "Sample decision: Fed cuts interest rates a quarter point", 19),
+                               (20, "야후파이낸스", "(샘플) 속보: 오라클 실적 예상 상회", "BREAKING: Oracle sample earnings beat estimates", 21)):
+        d["news"][i].update(source=src, ko=ko, title=en, time=f"2026-12-11T{hh}:15:00+00:00", imp=3)
+    breaking.mark(d["news"], datetime(2026, 12, 11, 21, 40, tzinfo=timezone.utc))
     d["fred"] = [{"id": k, "name": n, "value": float(rng.uniform(3.5, 4.8)), "prev": float(rng.uniform(3.5, 4.8)), "date": "2026-12-10"}
                  for k, n in list(cfg["fred_series"].items())[:7]]
     d["rates"] = macro.rates(d["fred"], d["macro_q"])

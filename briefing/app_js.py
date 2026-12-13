@@ -221,16 +221,18 @@ async function showOpt(sym){const o=await getOpt(sym);if(!o){$('#opt-body').inne
 if(OPTIDX.length){searchBox($('#oq'),$('#oq-box'),showOpt,()=>OPTIDX.map(t=>({t,n:U[t]?U[t].n:'',c:U[t]?U[t].c:0})));showOpt(OPT.SPY?'SPY':OPTIDX[0]);}
 
 // ── 뉴스 ──
-let ncat='전체',nImp=false;
+let ncat='전체',nImp=false,nBrk=false;
+// 묶인 기사는 대표만 보이고, 속보가 맨 위 (나머지는 최신순 그대로)
+const NLEAD=NEWS.filter(n=>n.dup_of==null).sort((a,b)=>(b.brk?1:0)-(a.brk?1:0));
 function renderNews(){const q=$('#nq').value.trim().toLowerCase();
-  const rows=NEWS.filter(n=>(ncat==='전체'||n.cat===ncat)&&(!nImp||n.imp>=3||n.top)&&(!q||(n.ko+n.title).toLowerCase().includes(q)));
-  $('#n-count').textContent=`${rows.length}건 / 전체 ${NEWS.length}건`;
-  $('#n-list').innerHTML=rows.map(n=>`<li><div class="t">${n.imp>=3||n.top?'<span class="tag hot">중요</span>':''}<span class="tag">${esc(n.cat)}</span>${n.link?`<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.ko||n.title)}</a>`:esc(n.ko||n.title)}</div>
-   ${n.why?`<div class="w">${esc(n.why)}</div>`:''}<div class="o">${esc(n.source)} ${esc((n.time||'').slice(11,16))} · ${esc(n.title)}</div></li>`).join('')||`<li class="empty">${NEWS.length?'조건에 맞는 뉴스가 없어요.':noneOr('수집한 뉴스가 없어요.','뉴스')}</li>`;}
+  const rows=NLEAD.filter(n=>(!nBrk||n.brk)&&(ncat==='전체'||n.cat===ncat)&&(!nImp||n.imp>=3||n.top)&&(!q||(n.ko+n.title+(n.also||[]).map(a=>a.ko+a.title).join(' ')).toLowerCase().includes(q)));
+  $('#n-count').textContent=`${rows.length}건 / 전체 ${NLEAD.length}건`+(NLEAD.length<NEWS.length?` (기사 ${NEWS.length}개를 묶음)`:'');
+  $('#n-list').innerHTML=rows.map(n=>`<li><div class="t">${n.brk?`<span class="tag hot" title="${esc(n.brk)}">🚨속보</span>`:''}${!n.brk&&(n.imp>=3||n.top)?'<span class="tag hot">중요</span>':''}<span class="tag">${esc(n.cat)}</span>${n.link?`<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.ko||n.title)}</a>`:esc(n.ko||n.title)}</div>
+   ${n.why?`<div class="w">${esc(n.why)}</div>`:''}<div class="o">${esc(n.source)} ${esc((n.time||'').slice(11,16))} · ${esc(n.title)}</div>${n.more?`<details class="more"><summary>외 ${n.more}곳</summary>${n.also.map(a=>`<div class="o">${esc(a.source)} · <a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.ko||a.title)}</a></div>`).join('')}</details>`:''}</li>`).join('')||`<li class="empty">${NEWS.length?(nBrk?'지금 조건에 맞는 속보가 없어요.':'조건에 맞는 뉴스가 없어요.'):noneOr('수집한 뉴스가 없어요.','뉴스')}</li>`;}
 const ncats=['전체',...new Set(NEWS.map(n=>n.cat))];
 $('#n-chips').innerHTML=ncats.map(c=>`<button class="chip" data-ncat="${esc(c)}" aria-pressed="${c==='전체'}">${esc(c)}</button>`).join('');
 $$('[data-ncat]').forEach(b=>b.onclick=()=>{ncat=b.dataset.ncat;$$('[data-ncat]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderNews();});
-$('#nq').addEventListener('input',renderNews);$('#n-imp').onchange=e=>{nImp=e.target.checked;renderNews();};
+$('#nq').addEventListener('input',renderNews);$('#n-imp').onchange=e=>{nImp=e.target.checked;renderNews();};$('#n-brk').onchange=e=>{nBrk=e.target.checked;renderNews();};
 
 // ── 공시 ──
 let fImp=true,fN=15,fForm='8-K';

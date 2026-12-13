@@ -8,6 +8,7 @@ import re
 from datetime import date
 
 from .app_js import JS
+from .breaking import leads
 from .glossary import CATEGORIES, all_terms
 from .screener import SCREENS
 from .styles import CSS
@@ -132,7 +133,9 @@ def news_li(n):
     title = e(n.get("ko") or n.get("title"))
     head = f'<a href="{e(n["link"])}" target="_blank" rel="noopener">{title}</a>' if n.get("link") else title
     why = f'<div class="w">{e(n["why"])}</div>' if n.get("why") else ""
-    return f'<li><div class="t"><span class="tag">{e(n.get("cat", ""))}</span>{head}</div>{why}<div class="o">{e(n.get("source"))}</div></li>'
+    brk = f'<span class="tag hot" title="{e(n["brk"])}">🚨속보</span>' if n.get("brk") else ""
+    more = f' <b>외 {n["more"]}곳</b>' if n.get("more") else ""
+    return f'<li><div class="t">{brk}<span class="tag">{e(n.get("cat", ""))}</span>{head}</div>{why}<div class="o">{e(n.get("source"))}{more}</div></li>'
 
 
 def summary_parts(st) -> list[tuple[str, str]]:
@@ -190,7 +193,8 @@ def panel_market(d):
     P.append(f'<div class="card digest-card"><h2>오늘 증시 요약</h2>{summ}{f"<div class=pair>{extra}</div>" if extra else ""}{dig_html}'
              '<p class="note">요약은 AI가 오늘 숫자와 뉴스 헤드라인만 근거로 썼어요. "숫자로 더 보기"는 계산으로 만든 부분이에요.</p></div>')
     P.append(movers(d))
-    top = [n for n in d.get("news", []) if n.get("top")] or [n for n in d.get("news", []) if n.get("imp", 0) >= 3]
+    shown = leads(news)
+    top = [n for n in shown if n.get("top") or n.get("brk")] or [n for n in shown if n.get("imp", 0) >= 3]
     items = "".join(news_li(n) for n in top[:8])
     news_card = (f'<div class="card"><h2>오늘의 주요 뉴스</h2><ul class="list">{items or "<li class=empty>주요 뉴스를 고르지 못했어요. 뉴스 탭에서 전체를 볼 수 있어요.</li>"}</ul>'
              '<button class="more-btn" onclick="openTab(\'news\',true)">뉴스 전체 보기</button></div>')
@@ -365,9 +369,9 @@ def panel_news(d):
     st = d.get("story") or {}
     P = ['<div class="card"><h2>뉴스 전체</h2><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
          '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="nq" type="search" placeholder="뉴스 검색 (예: 엔비디아, 금리)" autocomplete="off" aria-label="뉴스 검색"></div>'
-         '<div class="chips" id="n-chips"></div><div class="toolbar"><label class="toggle"><input type="checkbox" id="n-imp">중요한 것만</label><span class="mini" id="n-count"></span></div>'
+         '<div class="chips" id="n-chips"></div><div class="toolbar"><label class="toggle"><input type="checkbox" id="n-brk">속보만 보기</label><label class="toggle"><input type="checkbox" id="n-imp">중요한 것만</label><span class="mini" id="n-count"></span></div>'
          '<ul class="list" id="n-list"></ul><p class="note">최근 30시간 동안 CNBC, 마켓워치, WSJ, 야후, 나스닥닷컴, 인베스팅닷컴, 시킹알파에 올라온 헤드라인을 '
-         '빠짐없이 모아 AI가 번역하고 분류했어요. 같은 기사는 하나로 합쳤어요. 중요한 기사는 원문으로 확인하세요.</p></div>']
+         '빠짐없이 모아 AI가 번역하고 분류했어요. 같은 사건을 여러 언론이 다루면 하나로 묶고 "외 N곳"으로 표시해요. 누르면 다른 언론 기사도 볼 수 있어요. 🚨속보는 이 페이지를 만든 시각 기준으로, 제목에 속보 표시(BREAKING 등)가 있거나, 1시간 안에 나온 중요 뉴스이거나, 연준 금리결정·물가·고용·관세·거래정지·대형주 실적 같은 사건이에요. 중요한 기사는 원문으로 확인하세요.</p></div>']
     P.insert(0, '<div class="split2"><div>')
     P.append("</div><div>")
     fed = []
@@ -620,7 +624,7 @@ def render_page(d: dict, variant: str = "A") -> str:
             (f'<details class="more"><summary>수집하지 못한 자료 {len(probs)}건</summary><ul class="note">' +
              "".join(f"<li>{e(p)}</li>" for p in probs) + "</ul></details>" if probs else '<p class="note">모든 자료를 정상으로 가져왔어요.</p>'))
     scr = {"list": [{"key": k, "label": lab, "desc": desc} for k, lab, desc in SCREENS], "res": d.get("screens") or {}}
-    news = [{k: n.get(k) for k in ("i", "ko", "title", "source", "link", "time", "cat", "imp", "why", "top")} for n in d.get("news", [])]
+    news = [{k: n.get(k) for k in ("i", "ko", "title", "source", "link", "time", "cat", "imp", "why", "top", "brk", "also", "more", "dup_of") if n.get(k) is not None} for n in d.get("news", [])]
     fa = d.get("filings_all") or {"8-K": d.get("filings", [])}
     fil = {k: [{x: f.get(x) for x in ("ticker", "name", "items", "important", "time", "link", "form")} for f in v] for k, v in fa.items()}
     forms = {k: v[1] for k, v in FORMS.items()}

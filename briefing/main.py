@@ -12,11 +12,11 @@ import sys
 import json as _json
 from datetime import timedelta
 
-from . import (calendar_events, caps, congress, digest, options_store, feeds, fundamentals, insider, llm, macro, market, moneyflow, options,
+from . import (breaking, calendar_events, caps, congress, digest, options_store, feeds, fundamentals, insider, llm, macro, market, moneyflow, options,
                prices, screener, sec, universe)
 from .render_html import render_page
 from .telegram import build_message, send_telegram
-from .util import FAILED, NY, PROBLEMS, ROOT, load_config, load_state, now_kst, safe, save_state, tidy_problems
+from .util import FAILED, NY, PROBLEMS, ROOT, load_config, load_state, now_kst, now_utc, safe, save_state, tidy_problems
 
 
 def page_url() -> str:
@@ -174,6 +174,7 @@ def collect(cfg: dict, state: dict) -> dict:
         n["i"] = i
         n["why"] = why.get(i, "")
         n["top"] = i in why
+    breaking.mark(d["news"], now_utc())
     fed_map = {f"F{i}": f for i, f in enumerate(d["fed"])}
     fed_out = []
     for f in story.get("fed", []):

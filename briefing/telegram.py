@@ -5,6 +5,8 @@ import os
 
 import requests
 
+from .breaking import leads
+
 UP, DOWN = "🔺", "🔻"
 
 
@@ -80,12 +82,16 @@ def build_message(d: dict) -> str:
         L.append(f"🎲 {sym} 감마 {gx}" + (f"·전환점 {o['zero_gamma']:,.0f}" if o.get("zero_gamma") else "") +
                  f" · 콜월 {o['call_wall']:,.0f} · 풋월 {o['put_wall']:,.0f} · 예상폭 ±{o['exp_move_pct']:.1f}%")
 
-    news = [n for n in d.get("news", []) if n.get("top")] or [n for n in d.get("news", []) if n.get("imp") == 3]
+    allnews = leads(d.get("news", []))  # 속보 먼저, 같은 사건은 하나로
+    hot = [n for n in allnews if n.get("brk")][:5]
+    news = hot + ([n for n in allnews if n.get("top") and not n.get("brk")] or [n for n in allnews if n.get("imp") == 3 and not n.get("brk")])
     if news:
         L.append(f"\n<b>📰 주요 뉴스</b> (전체 {len(d.get('news', []))}건은 대시보드)")
         for n in news[:7]:
             t = _e(n.get("ko") or n.get("title"))
-            L.append(f"• <a href=\"{_e(n['link'])}\">{t}</a>" if n.get("link") else f"• {t}")
+            head = "🚨[속보] " if n.get("brk") else "• "
+            more = f" (외 {n['more']}곳)" if n.get("more") else ""
+            L.append(head + (f"<a href=\"{_e(n['link'])}\">{t}</a>" if n.get("link") else t) + more)
 
     fed = st.get("fed", [])
     if fed:
