@@ -142,6 +142,8 @@ def demo_data(cfg):
                    "buys": [{"stock": stocks_only[(i + j) % 40] + " INC", "act": "신규 매수", "w": 2.1} for j in range(3)],
                    "sells": [{"stock": stocks_only[(i + j + 7) % 40] + " INC", "act": "전량 매도", "w": 0} for j in range(2)],
                    "link": "https://www.sec.gov"} for i, n in enumerate(list(cfg["gurus"].values()))]
+    d["funds"][1].update(period="2025-09-30", date="2025-11-03", old=True)
+    d["funds"].sort(key=lambda f: f.get("old", False))
     d["consensus"] = {"buys": [("NVDA INC", 4), ("AMZN INC", 3)], "sells": [("UNH INC", 3)], "held": [("MSFT INC", 9), ("AAPL INC", 7)]}
     d["guru_changes"] = [d["funds"][0]]
     d["flows"] = {"sectors": moneyflow.sector_flows(d["uni_rows"]), "lev": moneyflow.leveraged_sentiment(d["uni_rows"]),

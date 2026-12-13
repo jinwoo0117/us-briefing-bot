@@ -409,6 +409,7 @@ def money(v):
 
 
 NEW_TAG = ' <span class="tag hot">새 공시</span>'
+OLD_TAG = ' <span class="tag">오래됨</span>'
 
 
 def lev_row(x):
@@ -481,8 +482,8 @@ def panel_flows(d):
         top = "".join(f'<tr><td>{e(t["stock"])}</td><td class="r">{t["w"]:.1f}%</td><td class="r sm">{e(t["chg"])}</td></tr>' for t in f["top"][:10])
         bs = ", ".join(f'{e(b["stock"])}({e(b["act"])})' for b in f["buys"][:5]) or "-"
         ss = ", ".join(f'{e(x["stock"])}({e(x["act"])})' for x in f["sells"][:5]) or "-"
-        funds.append(f'<details class="fund"><summary><b>{e(f["name"])}</b>{NEW_TAG if f.get("new") else ""}'
-                     f'<span class="sm">{e(f["period"])} 분기 · {f["count"]}종목 · ${f["total_b"]:,.1f}B</span></summary>'
+        funds.append(f'<details class="fund"><summary><b>{e(f["name"])}</b>{NEW_TAG if f.get("new") else OLD_TAG if f.get("old") else ""}'
+                     f'<span class="sm">{e(f["period"])} 분기{" · " + e(f["date"]) + " 제출" if f.get("old") else ""} · {f["count"]}종목 · ${f["total_b"]:,.1f}B</span></summary>'
                      f'<div class="scroll"><table class="tbl"><tr><th>보유 상위</th><th class="r">비중</th><th class="r">직전 대비</th></tr>{top}</table></div>'
                      f'<p class="sm" style="margin:8px 0 2px"><b>산 종목</b> {bs}</p><p class="sm" style="margin:2px 0"><b>판 종목</b> {ss}</p>'
                      f'<p class="note"><a href="{e(f["link"])}" target="_blank" rel="noopener">SEC 원문</a> · {e(f["date"])} 공시</p></details>')
@@ -491,7 +492,7 @@ def panel_flows(d):
     P.append(f'<div class="card"><h2>헤지펀드·기관 포트폴리오 ({T("13F")})</h2>{ctxt}'
              f'{"".join(funds) or none_or_fail(d, "13F", "자료가 없어요.")}{miss}'
              '<p class="note">버핏, 드러켄밀러, 애크먼, 르네상스 등 16곳의 가장 최근 13F예요. 13F는 분기가 끝나고 최대 45일 뒤에 나오고 미국 주식 매수 포지션만 보여 줘요. '
-             '지금도 보유 중이라는 뜻은 아니에요. 더 보기: <a href="https://www.dataroma.com/m/home.php" target="_blank" rel="noopener">dataroma</a>, '
+             '지금도 보유 중이라는 뜻은 아니에요. 제출한 지 1년이 넘은 펀드는 "오래됨"으로 표시해 맨 아래에 두고, 함께 사고판 종목 계산에서 빼요. 더 보기: <a href="https://www.dataroma.com/m/home.php" target="_blank" rel="noopener">dataroma</a>, '
              '<a href="https://whalewisdom.com" target="_blank" rel="noopener">whalewisdom</a></p></div>')
     # 의회 의원 거래
     cs = d.get("congress_sum") or {}

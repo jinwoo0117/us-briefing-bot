@@ -94,6 +94,7 @@ def guru_portfolios(gurus: dict, cache: dict, seen: list) -> dict:
     """유명 투자자·헤지펀드의 최근 13F 보유 종목과 직전 분기 대비 변화.
     cache: 공시번호별 보유 목록 (state/13f.json) — 같은 공시는 다시 받지 않음."""
     funds, new_seen, failed = [], [], []
+    today = now_utc().date()
     for cik_s, name in gurus.items():
         cik = int(cik_s)
         try:
@@ -149,20 +150,22 @@ def guru_portfolios(gurus: dict, cache: dict, seen: list) -> dict:
         for cu, (nm, val, sh) in prev.items():
             if cu not in cur:
                 sells.append((val, nm, "전량 매도", 0.0))
-        fresh = (now_utc().date() - datetime.fromisoformat(cur_r["filingDate"]).date()).days <= 7
+        age = (today - datetime.fromisoformat(cur_r["filingDate"]).date()).days
+        fresh = age <= 7
         is_new = fresh and accs[0] not in seen
         new_seen.append(accs[0])
         funds.append({
-            "name": name, "period": cur_r.get("reportDate", ""), "date": cur_r["filingDate"], "new": is_new,
+            "name": name, "period": cur_r.get("reportDate", ""), "date": cur_r["filingDate"], "new": is_new, "old": age > 365,
             "total_b": total / 1e9, "count": len(cur), "top": top,
             "buys": [{"stock": n, "act": a, "w": round(w, 2)} for _, n, a, w in sorted(buys, key=lambda x: -x[0])[:6]],
             "sells": [{"stock": n, "act": a, "w": round(w, 2)} for _, n, a, w in sorted(sells, key=lambda x: -x[0])[:6]],
             "link": f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={cik}&type=13F-HR",
         })
-    # 여러 투자자가 함께 사거나 판 종목
+    funds.sort(key=lambda f: f["old"])  # 1년 넘게 새 공시가 없는 펀드는 맨 아래로
+    # 여러 투자자가 함께 사거나 판 종목 (오래된 공시는 지금 흐름이 아니므로 뺌)
     from collections import Counter
     cb, cs, held = Counter(), Counter(), Counter()
-    for f in funds:
+    for f in (x for x in funds if not x["old"]):
         for b in f["buys"]:
             cb[b["stock"]] += 1
         for x in f["sells"]:
