@@ -21,6 +21,8 @@ BROWSER_UA = (
 
 # 실행 중 생긴 문제를 모아 두었다가 페이지 맨 아래에 보여 줍니다.
 PROBLEMS: list[str] = []
+# 수집에 실패한 부분의 이름. 화면에서 "해당 없음"과 "수집 실패"를 구분하는 데 씁니다.
+FAILED: set[str] = set()
 
 
 def load_config() -> dict:
@@ -63,6 +65,7 @@ def safe(section: str, fn, *args, default=None, **kwargs):
     except Exception as e:  # noqa: BLE001
         msg = f"{section}: {type(e).__name__}: {str(e)[:160]}"
         PROBLEMS.append(msg)
+        FAILED.add(section)
         print("[문제]", msg)
         traceback.print_exc()
         return default

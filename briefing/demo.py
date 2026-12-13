@@ -94,7 +94,9 @@ def demo_data(cfg):
     d["uni_rows"] = [{"t": t, **u, "c": caps.get(t), **met[t]} for t, u in uni.items()]
     d["insider"] = {"buys": [{"date": "2026-12-11", "ticker": "SAMPLE", "company": "Sample Corp", "insider": "Jane Doe",
                               "title": "CEO", "price": "$12.30", "value": "+$1,230,000", "own_chg": "+8%", "cluster": True}],
-                    "sells": []}
+                    "sells": [], "failed": ["매도"]}  # 수집 실패 화면도 확인
+    d["failed"] = ["임원 매매", "공시 S-1"]
+    d["funds_failed"] = ["(샘플) 수집 실패한 펀드"]
     d["screens"] = screener.run(uni, met, d["insider"]["buys"])
 
     d["options"] = {}

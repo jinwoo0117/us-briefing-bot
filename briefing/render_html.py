@@ -53,6 +53,13 @@ def nice_date(s):
         return e(s)
 
 
+def none_or_fail(d, section, none_text, tag="p") -> str:
+    """자료가 비었을 때: 정말 없으면 none_text, 받지 못한 것이면 '수집 실패'."""
+    if section in (d.get("failed") or []):
+        none_text = "수집 실패: 자료를 가져오지 못했어요. 다음 실행 때 다시 받아요."
+    return f'<{tag} class="empty">{none_text}</{tag}>'
+
+
 def jdump(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
@@ -193,6 +200,8 @@ def panel_market(d):
                     f'<b>{e(fg["rating"])}</b></div><div class="meter"><i style="left:{fg["score"]}%"></i></div>'
                     '<div class="scale"><span>0 극단적 공포</span><span>극단적 탐욕 100</span></div>'
                     f'<div class="ago"><span>전일 {fg["prev_close"]}</span><span>1주 전 {fg["week_ago"]}</span><span>1달 전 {fg["month_ago"]}</span></div>')
+    elif "공포탐욕지수" in (d.get("failed") or []):
+        mood.append(f'<div class="sm">{T("CNN 공포탐욕지수")}</div>' + none_or_fail(d, "공포탐욕지수", ""))
     if vix:
         mood.append('<div class="rows" style="margin-top:8px">' +
                     row("VIX 공포지수", num(vix["price"]), vix["chg_pct"], "VIX (변동성 지수)", "20 위면 불안, 30 위면 공포 국면") + "</div>")
@@ -369,7 +378,7 @@ def panel_news(d):
         point = f'<div class="w">{e(f["point"])}</div>' if f.get("point") else ""
         fed.append(f'<li><div class="t"><span class="tag">{e(f.get("kind", ""))}</span>'
                    f'<a href="{e(f.get("link"))}" target="_blank" rel="noopener">{e(f.get("ko") or f.get("title"))}</a></div>{point}</li>')
-    P.append(f'<div class="card"><h2>{T("연준", "연준 (Fed)")} 발표 · 연설</h2><ul class="list">{"".join(fed) or "<li class=empty>최근 36시간 동안 새 성명이나 연설이 없어요.</li>"}</ul></div>')
+    P.append(f'<div class="card"><h2>{T("연준", "연준 (Fed)")} 발표 · 연설</h2><ul class="list">{"".join(fed) or none_or_fail(d, "연준", "최근 36시간 동안 새 성명이나 연설이 없어요.", "li")}</ul></div>')
     fred_terms = {"DFF": "기준금리 (연방기금금리)", "DGS2": "2년물 국채금리", "DGS10": "10년물 국채금리", "T10Y2Y": "장단기 금리차",
                   "CPIAUCSL": "CPI (소비자물가지수)", "UNRATE": "실업률", "ICSA": "신규 실업수당 청구건수"}
     fr = "".join(f'<tr><td>{T(r["name"], fred_terms.get(r.get("id")))}</td><td class="r"><b>{num(r["value"])}</b></td>'
@@ -377,7 +386,7 @@ def panel_news(d):
     P.append(f'<div class="card"><h2>경제지표</h2><div class="scroll"><table class="tbl"><tr><th>지표</th><th class="r">최근</th><th class="r">직전</th><th class="r">기준일</th></tr>{fr}</table></div>'
              '<p class="note">출처: FRED (세인트루이스 연은)</p></div>')
     cal = "".join(f'<div class="row"><div class="nm">{e(c["name"])}</div><div class="sm">{nice_date(c["date"])}</div></div>' for c in d.get("calendar", []))
-    P.append(f'<div class="card"><h2>앞으로 7일 발표 일정</h2>{cal or "<p class=empty>큰 지표 발표가 없어요.</p>"}'
+    P.append(f'<div class="card"><h2>앞으로 7일 발표 일정</h2>{cal or none_or_fail(d, "발표 일정", "큰 지표 발표가 없어요.")}'
              f'<p class="note">{T("FOMC", "FOMC (연방공개시장위원회)")} 일정은 <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">연준 공식 달력</a>에서 확인하세요.</p></div>')
     posts = []
     for p in d.get("experts", []):
@@ -388,7 +397,7 @@ def panel_news(d):
     P.append('<div class="card"><h2>투자 대가 칼럼</h2><p class="sub" style="margin:-4px 0 6px">하워드 막스(오크트리), 제러미 그랜섬(GMO), 다모다란 교수, 모건 하우절처럼 '
              '유명 투자자와 운용사가 시장을 어떻게 보는지 쓴 글이에요. 매일 나오지 않고 새 글이 올라온 날만 한국어 요약이 보여요. '
              '단기 매매보다는 금리·경기·거품 같은 큰 흐름을 생각할 때 참고하는 용도예요.</p>'
-             f'<ul class="list">{"".join(posts) or "<li class=empty>오늘은 새 글이 없어요.</li>"}</ul></div></div></div>')
+             f'<ul class="list">{"".join(posts) or none_or_fail(d, "대가 새 글", "오늘은 새 글이 없어요.", "li")}</ul></div></div></div>')
     return "".join(P)
 
 
@@ -445,16 +454,16 @@ def panel_flows(d):
     ins = d.get("insider") or {}
     many = ' <span class="tag hot">여러 명</span>'
 
-    def ins_rows(rs):
+    def ins_rows(rs, kind):
         if not rs:
-            return '<p class="empty">해당하는 거래가 없어요.</p>'
+            return none_or_fail(d, "임원 매매" if kind in ins.get("failed", []) else "", "해당하는 거래가 없어요.")
         body = "".join(f'<tr><td><b>{e(r["ticker"])}</b>{many if r.get("cluster") else ""}'
                        f'<div class="sm">{e(r["company"])}</div></td><td>{e(r["insider"])}<div class="sm">{e(r["title"])}</div></td>'
                        f'<td class="r"><b>{e(r["value"].replace("+", ""))}</b><div class="sm">지분 {e(r["own_chg"])}</div></td></tr>' for r in rs)
         return f'<div class="scroll"><table class="tbl">{body}</table></div>'
 
     P.append(f'<div class="card"><h2>{T("임원 매매", "내부자 거래 (임원 매매)")}</h2><p class="sub" style="margin:-4px 0 4px">최근 2일 신고분 (Form 4)</p>'
-             f'<h3>매수 (50만 달러 이상)</h3>{ins_rows(ins.get("buys", []))}<h3>매도 (1천만 달러 이상)</h3>{ins_rows(ins.get("sells", []))}'
+             f'<h3>매수 (50만 달러 이상)</h3>{ins_rows(ins.get("buys", []), "매수")}<h3>매도 (1천만 달러 이상)</h3>{ins_rows(ins.get("sells", []), "매도")}'
              f'<p class="note">{T("클러스터 매수")}처럼 여러 임원이 함께 산 경우가 더 의미 있어요. 매도는 세금·분산 목적이 많아 신호가 약해요. '
              '출처: <a href="http://openinsider.com" target="_blank" rel="noopener">openinsider</a>. 정치인 거래는 '
              '<a href="https://www.capitoltrades.com/trades" target="_blank" rel="noopener">capitoltrades</a> (최대 45일 늦게 신고)</p></div>')
@@ -477,8 +486,10 @@ def panel_flows(d):
                      f'<div class="scroll"><table class="tbl"><tr><th>보유 상위</th><th class="r">비중</th><th class="r">직전 대비</th></tr>{top}</table></div>'
                      f'<p class="sm" style="margin:8px 0 2px"><b>산 종목</b> {bs}</p><p class="sm" style="margin:2px 0"><b>판 종목</b> {ss}</p>'
                      f'<p class="note"><a href="{e(f["link"])}" target="_blank" rel="noopener">SEC 원문</a> · {e(f["date"])} 공시</p></details>')
+    lost = d.get("funds_failed") or []
+    miss = f'<p class="empty">수집 실패 {len(lost)}곳: {e(", ".join(lost))}. 다음 실행 때 다시 받아요.</p>' if lost else ""
     P.append(f'<div class="card"><h2>헤지펀드·기관 포트폴리오 ({T("13F")})</h2>{ctxt}'
-             f'{"".join(funds) or "<p class=empty>자료를 가져오지 못했어요.</p>"}'
+             f'{"".join(funds) or none_or_fail(d, "13F", "자료가 없어요.")}{miss}'
              '<p class="note">버핏, 드러켄밀러, 애크먼, 르네상스 등 16곳의 가장 최근 13F예요. 13F는 분기가 끝나고 최대 45일 뒤에 나오고 미국 주식 매수 포지션만 보여 줘요. '
              '지금도 보유 중이라는 뜻은 아니에요. 더 보기: <a href="https://www.dataroma.com/m/home.php" target="_blank" rel="noopener">dataroma</a>, '
              '<a href="https://whalewisdom.com" target="_blank" rel="noopener">whalewisdom</a></p></div>')
@@ -628,7 +639,7 @@ def render_page(d: dict, variant: str = "A") -> str:
             f'<script type="application/json" id="forms-data">{jdump(forms)}</script>'
             f'<script type="application/json" id="ev-data">{jdump(d.get("events", []))}</script>'
             f'<script type="application/json" id="stk-data">{jdump(inline)}</script>'
-            f'<script type="application/json" id="meta-data">{jdump({"today": d.get("market_date"), "watch": st.get("watch", [])})}</script>')
+            f'<script type="application/json" id="meta-data">{jdump({"today": d.get("market_date"), "watch": st.get("watch", []), "failed": d.get("failed") or []})}</script>')
     panels = (f'<section class="panel" id="p-market">{panel_market(d)}</section>'
               f'<section class="panel" id="p-heatmap">{panel_heatmap()}</section>'
               f'<section class="panel" id="p-rank">{panel_rank(d)}</section>'

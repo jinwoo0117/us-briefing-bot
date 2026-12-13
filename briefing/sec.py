@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 import feedparser
 from datetime import datetime, timedelta, timezone
 
-from .util import http_get, now_utc
+from .util import FAILED, PROBLEMS, http_get, now_utc
 
 ITEM_KO = {
     "1.01": "중요 계약 체결", "1.02": "중요 계약 종료", "1.03": "파산·회생",
@@ -93,24 +93,35 @@ def _compact(hold: dict, keep=300) -> dict:
 def guru_portfolios(gurus: dict, cache: dict, seen: list) -> dict:
     """유명 투자자·헤지펀드의 최근 13F 보유 종목과 직전 분기 대비 변화.
     cache: 공시번호별 보유 목록 (state/13f.json) — 같은 공시는 다시 받지 않음."""
-    funds, new_seen = [], []
+    funds, new_seen, failed = [], [], []
     for cik_s, name in gurus.items():
         cik = int(cik_s)
         try:
             rows = [r for r in _recent_rows(submissions(cik)) if r["form"] == "13F-HR"]
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            failed.append(name)
+            PROBLEMS.append(f"13F {name}: {type(e).__name__}: {str(e)[:80]}")
             continue
         if not rows:
+            failed.append(name)
+            PROBLEMS.append(f"13F {name}: 13F 공시를 찾지 못함")
             continue
         cur_r = rows[0]
         accs = [cur_r["accessionNumber"]] + ([rows[1]["accessionNumber"]] if len(rows) > 1 else [])
         for acc in accs:
-            if acc not in cache:
+            if not cache.get(acc):  # 실패한 공시는 저장하지 않고 다음 실행 때 다시 받음
                 try:
-                    cache[acc] = _compact(_holdings(cik, acc))
-                except Exception:  # noqa: BLE001
-                    cache[acc] = {}
+                    got = _compact(_holdings(cik, acc))
+                    if not got:
+                        raise RuntimeError("보유 목록이 비어 있음")
+                    cache[acc] = got
+                except Exception as e:  # noqa: BLE001
+                    cache.pop(acc, None)
+                    PROBLEMS.append(f"13F {name}: {type(e).__name__}: {str(e)[:80]}")
         cur = cache.get(accs[0], {})
+        if not cur:
+            failed.append(name)
+            continue
         prev = cache.get(accs[1], {}) if len(accs) > 1 else {}
         total = sum(v[1] for v in cur.values()) or 1
         top = []
@@ -161,7 +172,7 @@ def guru_portfolios(gurus: dict, cache: dict, seen: list) -> dict:
     consensus = {"buys": [(k, v) for k, v in cb.most_common(10) if v >= 2],
                  "sells": [(k, v) for k, v in cs.most_common(10) if v >= 2],
                  "held": [(k, v) for k, v in held.most_common(12) if v >= 2]}
-    return {"funds": funds, "consensus": consensus, "seen": new_seen}
+    return {"funds": funds, "consensus": consensus, "seen": new_seen, "failed": failed}
 
 
 # ── 전체 상장사 8-K (SEC 실시간 공시 목록) ───────────
@@ -188,7 +199,7 @@ def latest_filings(hours=36, max_pages=12) -> dict:
             try:
                 rows += _latest(ty, hours, max_pages if key in ("8-K", "10-Q") else 4, subject_only=key in ("13D", "13G"))
             except Exception as e:  # noqa: BLE001
-                from .util import PROBLEMS
+                FAILED.add(f"공시 {key}")
                 PROBLEMS.append(f"공시 {ty}: {str(e)[:80]}")
         seen, uniq = set(), []
         for r in rows:

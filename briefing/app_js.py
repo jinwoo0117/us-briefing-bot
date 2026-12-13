@@ -6,6 +6,7 @@ const J=id=>JSON.parse(document.getElementById(id).textContent);
 const GL=J('gl-data'),UNI=J('uni-data'),SCR=J('scr-data'),OPT=J('opt-data'),NEWS=J('news-data'),FILS=J('fil-data'),FORMS=J('forms-data'),EV=J('ev-data'),STK=J('stk-data'),META=J('meta-data');
 const FIL=Object.values(FILS).flat();
 const OPTIDX=[...new Set([...J('optidx-data'),...Object.keys(OPT)])],CG=J('cg-data'),FX=J('fx-data');
+const FAILMSG='수집 실패: 자료를 가져오지 못했어요. 다음 실행 때 다시 받아요.',noneOr=(msg,...secs)=>secs.some(s=>META.failed.includes(s))?FAILMSG:msg;
 const hasOpt=t=>OPTIDX.includes(t);
 async function getOpt(t){if(OPT[t])return OPT[t];try{const r=await fetch('options/'+t+'.json',{cache:'no-cache'});if(r.ok){OPT[t]=await r.json();return OPT[t];}}catch(e){}return null;}
 const byId=Object.fromEntries(GL.map(g=>[g.id,g])),glByName=Object.fromEntries(GL.map(g=>[g.t,g.id]));
@@ -186,7 +187,7 @@ function renderScr(){const meta=SCR.list.find(s=>s.key===scr),rows=SCR.res[scr]|
   $('#scr-desc').textContent=meta.desc;
   $('#scr-list').innerHTML=rows.map(r=>`<div class="row clickable" data-stock="${esc(r.t)}"><div class="nm stack"><span class="tick">${esc(r.t)} <span class="mini" style="font-weight:400">${esc(r.s||'')}</span></span>
    <span class="nmline">${esc(r.n)}</span><span class="mini">${esc(r.why)}</span></div><div class="vl">${num(r.p)}<div class="mini">${money(r.dv)}</div></div>${pill(r.ch)}</div>`).join('')
-   ||'<p class="empty">오늘은 이 조건에 맞는 종목이 없어요.</p>';}
+   ||`<p class="empty">${noneOr('오늘은 이 조건에 맞는 종목이 없어요.',scr==='insider'?'임원 매매':'')}</p>`;}
 $('#scr-chips').innerHTML=SCR.list.map(s=>`<button class="chip" data-scr="${s.key}">${esc(s.label)} <span class="mini">${(SCR.res[s.key]||[]).length}</span></button>`).join('');
 $$('[data-scr]').forEach(b=>b.onclick=()=>{scr=b.dataset.scr;$$('[data-scr]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderScr();});
 
@@ -225,7 +226,7 @@ function renderNews(){const q=$('#nq').value.trim().toLowerCase();
   const rows=NEWS.filter(n=>(ncat==='전체'||n.cat===ncat)&&(!nImp||n.imp>=3||n.top)&&(!q||(n.ko+n.title).toLowerCase().includes(q)));
   $('#n-count').textContent=`${rows.length}건 / 전체 ${NEWS.length}건`;
   $('#n-list').innerHTML=rows.map(n=>`<li><div class="t">${n.imp>=3||n.top?'<span class="tag hot">중요</span>':''}<span class="tag">${esc(n.cat)}</span>${n.link?`<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.ko||n.title)}</a>`:esc(n.ko||n.title)}</div>
-   ${n.why?`<div class="w">${esc(n.why)}</div>`:''}<div class="o">${esc(n.source)} ${esc((n.time||'').slice(11,16))} · ${esc(n.title)}</div></li>`).join('')||'<li class="empty">조건에 맞는 뉴스가 없어요.</li>';}
+   ${n.why?`<div class="w">${esc(n.why)}</div>`:''}<div class="o">${esc(n.source)} ${esc((n.time||'').slice(11,16))} · ${esc(n.title)}</div></li>`).join('')||`<li class="empty">${NEWS.length?'조건에 맞는 뉴스가 없어요.':noneOr('수집한 뉴스가 없어요.','뉴스')}</li>`;}
 const ncats=['전체',...new Set(NEWS.map(n=>n.cat))];
 $('#n-chips').innerHTML=ncats.map(c=>`<button class="chip" data-ncat="${esc(c)}" aria-pressed="${c==='전체'}">${esc(c)}</button>`).join('');
 $$('[data-ncat]').forEach(b=>b.onclick=()=>{ncat=b.dataset.ncat;$$('[data-ncat]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderNews();});
@@ -239,7 +240,7 @@ function renderFil(){const q=$('#fq').value.trim().toUpperCase(),all=FILS[fForm]
   $('#f-count').textContent=`${rows.length}건 / 전체 ${all.length}건`;
   $('#f-list').innerHTML=rows.slice(0,fN).map(f=>`<div class="row"><div class="nm stack"><span class="tick">${U[f.ticker]?`<a href="#" data-stock="${esc(f.ticker)}">${esc(f.ticker)}</a>`:esc(f.ticker)} <span class="mini" style="font-weight:400">${esc(f.name)}</span></span>
    <span>${is8k&&f.important?'<span class="tag hot">중요</span>':''}<span class="tag">${esc(f.form||fForm)}</span>${esc((f.items||[]).join(', '))}</span></div><div class="vl"><a href="${esc(f.link)}" target="_blank" rel="noopener">원문</a><div class="mini">${esc((f.time||'').slice(5,16).replace('T',' '))}</div></div></div>`).join('')
-   ||'<p class="empty">최근 36시간 동안 이 종류의 공시가 없어요.</p>';
+   ||`<p class="empty">${all.length?'조건에 맞는 공시가 없어요.':noneOr('최근 36시간 동안 이 종류의 공시가 없어요.','SEC 공시','공시 '+fForm)}</p>`;
   $('#f-more').hidden=rows.length<=fN;}
 $('#fq').addEventListener('input',()=>{fN=15;renderFil();});$('#f-imp').onchange=e=>{fImp=e.target.checked;fN=15;renderFil();};
 $("#f-more").onclick=()=>{fN+=40;renderFil();};
@@ -324,7 +325,7 @@ async function renderStock(t){const r=U[t];const box=$('#stock-body');if(!r){box
    ${finRow('분배금 수익률','배당수익률',f.yield!=null?(f.yield*100).toFixed(2)+'%':'-')}${finRow('운용사',null,esc(s.fundFamily||'-'))}${finRow('분류',null,esc(s.category||'-'))}</div></div>`;}
   else{h+=`<div class="card"><p class="empty">재무 정보를 아직 받지 못한 종목이에요. 하루에 160종목씩 채워지니 며칠 안에 나와요.</p></div>`;}
   if(o)h+=`<div class="card"><h2>옵션 요약</h2><div class="fin">${finRow('콜월','콜월',num(o.call_wall,1))}${finRow('풋월','풋월',num(o.put_wall,1))}${finRow('맥스페인','맥스페인',num(o.max_pain,1))}${finRow('예상 변동폭','예상 변동폭','±'+o.em_pct.toFixed(1)+'%')}${finRow('감마','감마 익스포저 (GEX)',o.gex_b>0?'플러스':'마이너스')}${finRow('풋/콜','풋/콜 비율',o.pc_oi.toFixed(2))}</div></div>`;
-  h+=`<div class="card"><h2>최근 공시</h2>${fil?`<ul class="list">${fil}</ul>`:'<p class="empty">최근 36시간 동안 공시가 없어요.</p>'}<p class="note"><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${t}&type=&owner=include" target="_blank" rel="noopener">SEC에서 전체 공시 보기</a></p></div>`;
+  h+=`<div class="card"><h2>최근 공시</h2>${fil?`<ul class="list">${fil}</ul>`:`<p class="empty">${noneOr('최근 36시간 동안 공시가 없어요.','SEC 공시','공시 8-K')}</p>`}<p class="note"><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${t}&type=&owner=include" target="_blank" rel="noopener">SEC에서 전체 공시 보기</a></p></div>`;
   h+=`<div class="card"><h2>관련 뉴스</h2>${nw?`<ul class="list">${nw}</ul>`:'<p class="empty">오늘 수집한 뉴스 중에는 없어요.</p>'}</div>`;
   box.innerHTML=h;$('#sq').value='';bindPrice();}
 
@@ -392,7 +393,7 @@ function renderCG(){if(!$('#cg-list'))return;const q=$('#cgq').value.trim().toLo
   $('#cg-list').innerHTML=rows.slice(0,cgN).map(r=>`<div class="row"><div class="nm stack"><span><b>${esc(r.member)}</b> ${r.party?`<span class="tag ${r.party==='민주당'?'dem':r.party==='공화당'?'rep':''}">${esc(r.party)}</span>`:''}<span class="mini">${esc(r.chamber)} ${esc(r.state)}</span></span>
    <span>${r.ticker?(U[r.ticker]?`<a href="#" data-stock="${esc(r.ticker)}"><b>${esc(r.ticker)}</b></a>`:`<b>${esc(r.ticker)}</b>`):''} <span class="mini">${esc((r.asset||'').slice(0,40))}</span></span>
    <span class="mini">거래 ${esc(r.tx)} · 신고 ${esc(r.disc)}${r.perf!=null?` · 신고 후 ${r.perf>0?'+':''}${Number(r.perf).toFixed(1)}%`:''}</span></div>
-   <div class="vl"><span class="tag ${r.type==='매수'?'hot':''}">${esc(r.type)}</span><div class="mini">${esc(r.amount)}</div></div></div>`).join('')||'<p class="empty">자료가 없어요.</p>';
+   <div class="vl"><span class="tag ${r.type==='매수'?'hot':''}">${esc(r.type)}</span><div class="mini">${esc(r.amount)}</div></div></div>`).join('')||`<p class="empty">${CG.length?'조건에 맞는 거래가 없어요.':noneOr('자료가 없어요.','의회 거래')}</p>`;
   $('#cg-more').hidden=rows.length<=cgN;}
 if($('#cg-list')){$$('[data-cgf]').forEach(b=>b.onclick=()=>{cgF=b.dataset.cgf;cgN=20;$$('[data-cgf]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderCG();});
   $('#cgq').addEventListener('input',()=>{cgN=20;renderCG();});$('#cg-more').onclick=()=>{cgN+=40;renderCG();};}

@@ -100,6 +100,9 @@ def build_message(d: dict) -> str:
         L.append("\n<b>🕵️ 임원 큰 매수</b>")
         L += [f"• {_e(b['ticker'])} {_e(b['value'])} ({_e(b['title'])}){' 👥' if b.get('cluster') else ''}" for b in buys[:3]]
 
+    elif "매수" in d.get("insider", {}).get("failed", []):
+        L.append("\n<b>🕵️ 임원 큰 매수</b>\n• 수집 실패 (다음 실행 때 다시 받아요)")
+
     for g in d.get("guru_changes", []):
         L.append(f"\n<b>🐋 {_e(g['name'])} 13F 공개</b>")
         L += [f"• {_e(m['act'])}: {_e(m['stock'])}" for m in (g.get("buys", [])[:3] + g.get("sells", [])[:2])]

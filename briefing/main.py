@@ -16,7 +16,7 @@ from . import (calendar_events, caps, congress, digest, options_store, feeds, fu
                prices, screener, sec, universe)
 from .render_html import render_page
 from .telegram import build_message, send_telegram
-from .util import NY, PROBLEMS, ROOT, load_config, load_state, now_kst, safe, save_state, tidy_problems
+from .util import FAILED, NY, PROBLEMS, ROOT, load_config, load_state, now_kst, safe, save_state, tidy_problems
 
 
 def page_url() -> str:
@@ -127,7 +127,7 @@ def collect(cfg: dict, state: dict) -> dict:
 
     # 5) 임원 매매·13F
     d["insider"] = safe("임원 매매", insider.insider_trades, cfg["insider_min_buy_k"], cfg["insider_min_sell_k"],
-                        default={"buys": [], "sells": []})
+                        default={"buys": [], "sells": [], "failed": ["매수", "매도"]})
     c13 = ROOT / "state" / "13f.json"
     try:
         cache13 = _json.loads(c13.read_text(encoding="utf-8")) if c13.exists() else {}
@@ -135,7 +135,7 @@ def collect(cfg: dict, state: dict) -> dict:
         cache13 = {}
     pf = safe("13F", sec.guru_portfolios, cfg["gurus"], cache13, state.get("13f_seen", []),
               default={"funds": [], "consensus": {}, "seen": []})
-    d["funds"], d["consensus"] = pf["funds"], pf["consensus"]
+    d["funds"], d["consensus"], d["funds_failed"] = pf["funds"], pf["consensus"], pf.get("failed", [])
     d["guru_changes"] = [f for f in pf["funds"] if f.get("new")]
     state["13f_seen"] = list(dict.fromkeys(state.get("13f_seen", []) + pf["seen"]))
     c13.write_text(_json.dumps(cache13, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -188,6 +188,7 @@ def collect(cfg: dict, state: dict) -> dict:
                  summary=s.get("summary", []), takeaway=s.get("takeaway", ""))
         p.pop("text", None)
     d["experts"] = posts
+    d["failed"] = sorted(FAILED)
     safe("회사 소개", fundamentals.profiles, d["_fund"], uni, cap)
     return d
 
