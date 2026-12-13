@@ -1,0 +1,46 @@
+name: 장중 속보
+
+on:
+  schedule:
+    - cron: "5,35 13-21 * * 1-5"   # 30분마다. 정규장 시간이 아니면 프로그램이 바로 끝남 (서머타임 자동 처리)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 속보 확인하고 보내기
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: python -m briefing.alerts
+      - name: 보낸 기록 저장
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain state/alerts.json)" ]; then
+            git config user.name "briefing-bot"
+            git config user.email "briefing-bot@users.noreply.github.com"
+            git add state/alerts.json
+            git commit -m "장중 속보 기록"
+            for i in 1 2 3 4 5; do
+              git pull --rebase && git push && break
+              sleep 5
+            done
+          fi
