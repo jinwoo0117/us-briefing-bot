@@ -298,6 +298,11 @@ body:not([data-tab=market]) .hero{display:none}
 .hint .note{margin:6px 0 0;font-size:13.5px}
 .row .nm{overflow-wrap:anywhere}
 
+/* VIX 기간구조: 그래프 점 바로 아래 칸 */
+.vt{display:grid;gap:0;text-align:center;margin-top:8px}
+.vt .k{font-size:13px;color:var(--ink2);line-height:1.35}
+.vt .v{font-size:18px;font-weight:750;margin:3px 0 5px}
+
 /* 오늘 증시 요약 */
 .digest-card h2{font-size:22px}
 .sm-row{padding:14px 0;border-top:1px solid var(--line)}

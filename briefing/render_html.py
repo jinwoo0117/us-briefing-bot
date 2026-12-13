@@ -97,21 +97,22 @@ def diverging_bars(rows, label_w=92, fmt="{:+.2f}%", axis="{:+.1f}%", legend=("�
 def vix_term_chart(vt):
     if len(vt) < 2:
         return '<p class="empty">자료 없음</p>'
-    W, H, px, top, bot = 420, 150, 36, 24, 34
+    # 그래프에는 선과 점만 그리고, 이름과 값은 바로 아래 칸에 따로 적음 (글자끼리 붙거나 선과 겹치지 않게)
+    W, H, top, bot, n = 420, 96, 14, 12, len(vt)
     vals = [q["price"] for q in vt]
-    lo, hi = min(vals) * 0.9, max(vals) * 1.08
-    xs = [px + i * (W - 2 * px) / (len(vt) - 1) for i in range(len(vt))]
-    ys = [top + (hi - v) / (hi - lo) * (H - top - bot) for v in vals]
+    lo, hi = min(vals), max(vals)
+    xs = [W * (i + 0.5) / n for i in range(n)]
+    ys = [top + (hi - v) / ((hi - lo) or 1) * (H - top - bot) for v in vals]
     pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
     o = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="VIX 기간구조">',
-         f'<line x1="{px}" x2="{W - px}" y1="{H - bot}" y2="{H - bot}" stroke="var(--line)"/>',
+         f'<line x1="0" x2="{W}" y1="{H - 1}" y2="{H - 1}" stroke="var(--line)"/>',
          f'<polyline points="{pts}" fill="none" stroke="var(--accent)" stroke-width="2"/>']
     for x, y, q in zip(xs, ys, vt):
-        o.append(f'<g data-tip="{e(q["name"])} {q["price"]:.2f} ({q["chg_pct"]:+.1f}%)"><circle cx="{x:.1f}" cy="{y:.1f}" r="12" fill="transparent"/>'
-                 f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>'
-                 f'<text x="{x:.1f}" y="{y - 10:.1f}" font-size="12.5" font-weight="700" fill="var(--ink)" text-anchor="middle">{q["price"]:.1f}</text>'
-                 f'<text x="{x:.1f}" y="{H - 14}" font-size="11.5" fill="var(--ink2)" text-anchor="middle">{e(q["name"])}</text></g>')
-    o.append("</svg>")
+        o.append(f'<g data-tip="{e(q["name"])}: {q["price"]:.2f} ({q["chg_pct"]:+.1f}%)"><circle cx="{x:.1f}" cy="{y:.1f}" r="12" fill="transparent"/>'
+                 f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/></g>')
+    o.append(f'</svg><div class="vt" style="grid-template-columns:repeat({n},minmax(0,1fr))">')
+    o += [f'<div><div class="k">{e(q["name"])}</div> <div class="v">{q["price"]:.2f}</div> {pill(q["chg_pct"], 1)}</div>' for q in vt]
+    o.append("</div>")
     back = vals[0] > vals[-1]
     msg = ("단기 변동성이 장기보다 높은 백워데이션이에요. 당장의 불안이 큰 상태예요." if back
            else "장기로 갈수록 높아지는 콘탱고예요. 시장이 당장 큰 충격을 걱정하지 않는 평소 모습이에요.")
