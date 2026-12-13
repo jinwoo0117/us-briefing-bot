@@ -192,6 +192,7 @@ def panel_market(d):
         dig_html = f'<details class="more"><summary>숫자로 더 보기</summary>{dig_html}</details>'
     P.append(f'<div class="card digest-card"><h2>오늘 증시 요약</h2>{summ}{f"<div class=pair>{extra}</div>" if extra else ""}{dig_html}'
              '<p class="note">요약은 AI가 오늘 숫자와 뉴스 헤드라인만 근거로 썼어요. "숫자로 더 보기"는 계산으로 만든 부분이에요.</p></div>')
+    P.append(themes_card(d))
     P.append(movers(d))
     shown = leads(news)
     top = [n for n in shown if n.get("top") or n.get("brk")] or [n for n in shown if n.get("imp", 0) >= 3]
@@ -246,6 +247,32 @@ def panel_market(d):
     P.append(f'<div class="cards2">{sector}<div class="card"><h2>세계 증시</h2>{diverging_bars(g)}<p class="note">아시아·유럽은 각 시장의 마지막 거래일 기준이에요.</p></div></div>')
     P.append(news_card)
     return f'<div class="split2"><div>{"".join(P)}</div><div>{"".join(S)}</div></div>'
+
+
+THEME_NOTE = ('테마 수익률은 테마 안 종목들의 수익률을 똑같은 비중으로 평균한 값이에요. 대장주는 시가총액이 가장 큰 종목이에요. '
+              '한 종목이 여러 테마에 들어갈 수 있어서 거래대금을 모두 더하면 실제보다 커요. 종목 묶음은 config.yaml의 themes에서 바꿀 수 있어요.')
+
+
+def themes_card(d, n=3) -> str:
+    """시장 탭: 오늘 수익률 상위 테마 요약."""
+    ths = (d.get("themes") or [])[:n]
+    if not ths:
+        return ""
+    week = lambda x: "-" if x["w"] is None else f'{x["w"]:+.1f}%'  # noqa: E731
+    rows = "".join(f'<div class="row"><div class="nm"><b>{i}. {e(x["name"])}</b><div class="sm">대장주 {e(x["lead"]["t"])} {x["lead"]["ch"]:+.1f}% · '
+                   f'오늘 1위 {e(x["best"]["t"])} {x["best"]["ch"]:+.1f}%</div></div>'
+                   f'<div class="vl"><div class="mini">1주 {week(x)}</div></div>{pill(x["ch"])}</div>' for i, x in enumerate(ths, 1))
+    return (f'<div class="card"><h2>오늘의 주도테마</h2><div class="rows">{rows}</div>'
+            '<button class="more-btn" onclick="openTab(\'themes\',true)">테마 전체 보기</button></div>')
+
+
+def panel_themes(d):
+    if not d.get("themes"):
+        return f'<div class="card"><h2>주도테마</h2>{none_or_fail(d, "주도테마", "자료가 없어요.")}</div>'
+    seg = "".join(f'<button data-ths="{k}" aria-pressed="{str(i == 0).lower()}">{v}</button>'
+                  for i, (k, v) in enumerate((("ch", "1일 수익률"), ("w", "1주 수익률"), ("dv", "거래대금"))))
+    return (f'<div class="card"><h2>주도테마</h2><div class="seg wide">{seg}</div><p class="sub">테마를 누르면 종목별 수익률과 거래대금이 펼쳐져요.</p>'
+            f'<div id="th-list"></div><p class="note">{THEME_NOTE}</p></div>')
 
 
 def panel_rank(d):
@@ -534,6 +561,12 @@ def _round(v, nd=2):
     return round(v, nd) if isinstance(v, float) else v
 
 
+def _round_deep(x):
+    if isinstance(x, dict):
+        return {k: _round_deep(v) for k, v in x.items()}
+    return [_round_deep(v) for v in x] if isinstance(x, list) else _round(x)
+
+
 def compact_uni(rows):
     out = []
     for r in rows:
@@ -569,7 +602,7 @@ def compact_opt(opts, only=None):
 
 
 TABS = [("market", "시장", "M3 12l3-3 4 4 7-8 4 4"), ("heatmap", "히트맵", "M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"),
-        ("rank", "순위", "M5 20V10M12 20V4M19 20v-7"), ("stock", "종목", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"),
+        ("rank", "순위", "M5 20V10M12 20V4M19 20v-7"), ("themes", "주도테마", "M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-6 1-10z"), ("stock", "종목", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"),
         ("discover", "발굴", "M12 3l2.5 6H21l-5 4 2 7-6-4-6 4 2-7-5-4h6.5z"), ("options", "옵션", "M4 18c4 0 4-12 8-12s4 12 8 12"),
         ("calendar", "일정", "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5"), ("news", "뉴스·연준", "M5 5h14v14H5zM8 9h8M8 13h8M8 17h5"),
         ("flows", "공시·수급", "M7 4h7l4 4v12H7zM14 4v4h4"), ("portfolio", "내 포트폴리오", "M12 3a9 9 0 1 0 9 9h-9z M14 3.2A9 9 0 0 1 20.8 10H14z"),
@@ -636,6 +669,7 @@ def render_page(d: dict, variant: str = "A") -> str:
             f'<script type="application/json" id="optidx-data">{jdump(sorted(k for k, v in (d.get("opt_index") or {}).items() if v != "0000") or sorted((d.get("options") or {}).keys()))}</script>'
             f'<script type="application/json" id="cg-data">{jdump(d.get("congress", []))}</script>'
             f'<script type="application/json" id="fx-data">{jdump(next((q["price"] for q in d.get("macro_q", []) if q["ticker"] == "KRW=X"), None))}</script>'
+            f'<script type="application/json" id="th-data">{jdump(_round_deep(d.get("themes") or []))}</script>'
             f'<script type="application/json" id="news-data">{jdump(news)}</script>'
             f'<script type="application/json" id="fil-data">{jdump(fil)}</script>'
             f'<script type="application/json" id="forms-data">{jdump(forms)}</script>'
@@ -645,6 +679,7 @@ def render_page(d: dict, variant: str = "A") -> str:
     panels = (f'<section class="panel" id="p-market">{panel_market(d)}</section>'
               f'<section class="panel" id="p-heatmap">{panel_heatmap()}</section>'
               f'<section class="panel" id="p-rank">{panel_rank(d)}</section>'
+              f'<section class="panel" id="p-themes">{panel_themes(d)}</section>'
               f'<section class="panel" id="p-portfolio">{panel_portfolio()}</section>'
               f'<section class="panel" id="p-stock">{panel_stock(d)}</section>'
               f'<section class="panel" id="p-discover">{panel_discover()}</section>'

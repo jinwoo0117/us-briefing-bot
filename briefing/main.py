@@ -13,7 +13,7 @@ import json as _json
 from datetime import timedelta
 
 from . import (breaking, calendar_events, caps, congress, digest, options_store, feeds, fundamentals, insider, llm, macro, market, moneyflow, options,
-               prices, screener, sec, universe)
+               prices, screener, sec, themes, universe)
 from .render_html import render_page
 from .telegram import build_message, send_telegram
 from .util import FAILED, NY, PROBLEMS, ROOT, load_config, load_state, now_kst, now_utc, safe, save_state, tidy_problems
@@ -105,6 +105,7 @@ def collect(cfg: dict, state: dict) -> dict:
     if rows and sum(1 for r in rows if r["c"]) < len(rows) * 0.5:
         PROBLEMS.append("히트맵: 시가총액을 대부분 못 받아 20일 거래대금으로 칸 크기를 대신 정했어요")
     d["uni_rows"] = rows
+    d["themes"] = safe("주도테마", themes.build, cfg.get("themes"), rows, default=[]) or []
     d["_series"] = {t: {"d": [x.strftime("%Y-%m-%d") for x in frames[t].index[-252:]],
                         "c": [round(float(v), 2) for v in frames[t]["Close"].iloc[-252:]]}
                     for t in uni if t in frames}

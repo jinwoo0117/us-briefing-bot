@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from . import breaking, calendar_events, digest, macro, moneyflow, options, prices, screener
+from . import breaking, calendar_events, digest, macro, moneyflow, options, prices, screener, themes
 
 SECTORS = ["기술", "커뮤니케이션", "경기소비재", "금융", "헬스케어", "산업재", "에너지", "소재", "유틸리티", "부동산", "필수소비재"]
 
@@ -86,12 +86,15 @@ def demo_data(cfg):
         uni[t]["g"].append("QQQ")
     for t in list(uni)[:30]:
         uni[t]["g"].append("DIA")
+    for t in dict.fromkeys(t for ts in cfg["themes"].values() for t in ts):
+        uni.setdefault(t, {"n": t + " Corp", "s": "기타", "g": [], "etf": False})
     for t, n in list(cfg["popular_etfs"].items()):
         uni[t] = {"n": n, "s": "ETF", "g": ["ETF"], "etf": True}
     frames = {t: _fake_frame(rng, start=float(rng.uniform(20, 600))) for t in uni}
     met = {t: prices.metrics(f) for t, f in frames.items()}
     caps = {t: float(rng.lognormal(24.5, 1.1)) for t in uni if not uni[t]["etf"]}
     d["uni_rows"] = [{"t": t, **u, "c": caps.get(t), **met[t]} for t, u in uni.items()]
+    d["themes"] = themes.build(cfg["themes"], d["uni_rows"])
     d["insider"] = {"buys": [{"date": "2026-12-11", "ticker": "SAMPLE", "company": "Sample Corp", "insider": "Jane Doe",
                               "title": "CEO", "price": "$12.30", "value": "+$1,230,000", "own_chg": "+8%", "cluster": True}],
                     "sells": [], "failed": ["매도"]}  # 수집 실패 화면도 확인

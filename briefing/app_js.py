@@ -3,7 +3,7 @@
 JS = r"""
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const J=id=>JSON.parse(document.getElementById(id).textContent);
-const GL=J('gl-data'),UNI=J('uni-data'),SCR=J('scr-data'),OPT=J('opt-data'),NEWS=J('news-data'),FILS=J('fil-data'),FORMS=J('forms-data'),EV=J('ev-data'),STK=J('stk-data'),META=J('meta-data');
+const GL=J('gl-data'),UNI=J('uni-data'),SCR=J('scr-data'),OPT=J('opt-data'),NEWS=J('news-data'),TH=J('th-data'),FILS=J('fil-data'),FORMS=J('forms-data'),EV=J('ev-data'),STK=J('stk-data'),META=J('meta-data');
 const FIL=Object.values(FILS).flat();
 const OPTIDX=[...new Set([...J('optidx-data'),...Object.keys(OPT)])],CG=J('cg-data'),FX=J('fx-data');
 const FAILMSG='수집 실패: 자료를 가져오지 못했어요. 다음 실행 때 다시 받아요.',noneOr=(msg,...secs)=>secs.some(s=>META.failed.includes(s))?FAILMSG:msg;
@@ -219,6 +219,16 @@ async function showOpt(sym){const o=await getOpt(sym);if(!o){$('#opt-body').inne
    <div class="card"><h2>행사가별 ${term('감마 익스포저','감마 익스포저 (GEX)')}</h2>${optBars(o,'gex')}</div>
    <div class="card"><h2>행사가별 ${term('미결제약정','미결제약정 (OI)')}</h2>${optBars(o,'oi')}<p class="note">${esc(o.exps)} 만기를 합쳤어요. 행사가는 ${o.step}단위로 묶었어요. 전체 미결제 ${Math.round(o.oi_total).toLocaleString()}계약.</p></div>`;}
 if(OPTIDX.length){searchBox($('#oq'),$('#oq-box'),showOpt,()=>OPTIDX.map(t=>({t,n:U[t]?U[t].n:'',c:U[t]?U[t].c:0})));showOpt(OPT.SPY?'SPY':OPTIDX[0]);}
+
+// ── 주도테마 ──
+let thKey='ch';
+const sg=v=>(v>0?'+':'')+v.toFixed(1)+'%';
+function renderTh(){const box=$('#th-list');if(!box)return;const open=new Set([...box.querySelectorAll('details[open]')].map(x=>x.dataset.n));
+  box.innerHTML=[...TH].sort((a,b)=>(b[thKey]??-1e9)-(a[thKey]??-1e9)).map((x,i)=>`<details class="fund th" data-n="${esc(x.name)}"${open.has(x.name)?' open':''}><summary><span class="th-r">${i+1}</span><span class="th-n"><b>${esc(x.name)}</b><span class="sm">대장주 ${esc(x.lead.t)} ${sg(x.lead.ch)} · 거래대금 ${money(x.dv)} (${x.dv_rank}위)</span><span class="sm">오늘 1위 ${esc(x.best.t)} ${sg(x.best.ch)} · ${x.n}종목 중 ${x.up}개 상승</span></span>
+   <span class="th-v"><span class="mini">1일</span>${pill(x.ch,1)}</span><span class="th-v"><span class="mini">1주</span>${pill(x.w,1)}</span></summary>
+   <table class="tbl"><tr><th>종목 (거래대금 순)</th><th class="r">거래대금</th><th class="r">1일</th><th class="r">1주</th></tr>${x.rows.map(r=>`<tr class="clickable" data-stock="${esc(r.t)}"><td><b>${esc(r.t)}</b>${r.t===x.lead.t?' <span class="tag">대장주</span>':''}<div class="sm">${esc(r.n)}</div></td><td class="r">${money(r.dv)}</td><td class="r">${pill(r.ch,1)}</td><td class="r">${pill(r.w,1)}</td></tr>`).join('')}</table></details>`).join('');}
+$$('[data-ths]').forEach(b=>b.onclick=()=>{thKey=b.dataset.ths;$$('[data-ths]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTh();});
+renderTh();
 
 // ── 뉴스 ──
 let ncat='전체',nImp=false,nBrk=false;

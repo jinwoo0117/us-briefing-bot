@@ -57,6 +57,23 @@ popular_etfs:
 extra_stocks: [PLTR, COIN, MSTR, SMCI, ARM, TSM, ASML, SHOP, BABA, HOOD, SOFI, RIVN, LCID, MARA, RIOT,
   IONQ, RGTI, RKLB, HIMS, APP, CRWD, SNOW, NET, DDOG, U, RBLX, SNAP, PINS, NIO, PDD, NVO, SE, MELI, CELH, OKLO, SMR, CRCL]
 
+# 주도테마 탭의 테마별 종목 묶음. 자유롭게 바꾸거나 새 테마를 추가해도 됩니다 (한 종목이 여러 테마에 있어도 됨)
+# ON처럼 YES/NO/ON/OFF로 읽힐 수 있는 티커는 따옴표로 감싸기
+themes:
+  "AI 반도체": [NVDA, AVGO, AMD, TSM, MU, MRVL, ARM, ASML, ALAB, CRDO]
+  "AI 서버·데이터센터": [VRT, ANET, DELL, SMCI, CRWV, NBIS, ORCL, CLS, CIEN, APLD]
+  "AI 소프트웨어": [MSFT, PLTR, NOW, CRM, SNOW, DDOG, APP, ADBE]
+  "전력·원전": [GEV, CEG, VST, NRG, TLN, ETN, CCJ, OKLO, SMR, BWXT, LEU]
+  "양자컴퓨터": [IONQ, RGTI, QBTS, QUBT, INFQ, IBM]
+  "우주": [SPCX, RKLB, ASTS, LUNR, RDW, PL, FLY]
+  "로봇·자동화": [ISRG, TER, ROK, SYM, PATH, SERV, OUST]
+  "비만치료제": [LLY, NVO, AMGN, PFE, VKTX, GPCR, HIMS]
+  "비트코인·가상자산": [MSTR, COIN, CRCL, MARA, RIOT, CLSK, IREN, CORZ, HUT, CIFR]
+  "사이버보안": [PANW, CRWD, FTNT, ZS, NET, OKTA, S, RBRK]
+  "방산": [RTX, LMT, GD, NOC, LHX, KTOS, AVAV]
+  "전기차·자율주행": [TSLA, RIVN, LCID, GM, UBER, MBLY, AUR]
+  "태양광·청정에너지": [FSLR, NXT, ENPH, RUN, BE]
+
 # 중요 공시(8-K)는 아래 섹터 대장주 55개를 확인합니다. 더 볼 종목이 있으면 여기에 추가
 filings_extra: []
 

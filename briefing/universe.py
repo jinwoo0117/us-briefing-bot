@@ -137,6 +137,9 @@ def build(cfg: dict) -> dict:
         add(t, n, "ETF", "ETF", etf=True)
     for t in cfg.get("extra_stocks", []):
         add(t, t, "", "EXTRA")
+    for ts in (cfg.get("themes") or {}).values():
+        for t in ts:
+            add(str(t), str(t), "", "EXTRA")
     # 섹터 대장주는 반드시 포함
     for v in cfg["sectors"].values():
         for t in v["leaders"]:

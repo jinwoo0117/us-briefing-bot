@@ -298,6 +298,14 @@ body:not([data-tab=market]) .hero{display:none}
 .hint .note{margin:6px 0 0;font-size:13.5px}
 .row .nm{overflow-wrap:anywhere}
 
+/* 주도테마 */
+details.th summary{flex-wrap:nowrap;align-items:flex-start;gap:8px;list-style:none}
+details.th summary::-webkit-details-marker{display:none}
+.th-r{width:20px;flex:none;color:var(--ink2);font-weight:700;font-size:14px;line-height:1.6}
+.th-n{flex:1;min-width:0}.th-n .sm{display:block;margin-top:2px}
+.th-v{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.th table{margin-top:8px}.th tr.clickable{cursor:pointer}
+
 /* VIX 기간구조: 그래프 점 바로 아래 칸 */
 .vt{display:grid;gap:0;text-align:center;margin-top:8px}
 .vt .k{font-size:13px;color:var(--ink2);line-height:1.35}

@@ -65,6 +65,12 @@ def build_message(d: dict) -> str:
         for r in sorted(rows, key=lambda r: -r["dv"])[:5]:
             L.append(f"{_arrow(r['ch'])} {r['t']} {_money(r['dv'])} ({r['ch']:+.1f}%)")
 
+    if d.get("themes"):
+        L.append("\n<b>🔥 주도테마</b> (종목 평균)")
+        for i, x in enumerate(d["themes"][:3], 1):
+            week = f", 1주 {x['w']:+.1f}%" if x.get("w") is not None else ""
+            L.append(f"{i}. {_e(x['name'])} {x['ch']:+.1f}%{week} · 대장주 {x['lead']['t']} {x['lead']['ch']:+.1f}%")
+
     sc = d.get("screens") or {}
     picks = []
     for key, label in (("newhigh", "신고가"), ("volume", "거래량 급증"), ("golden", "골든크로스"), ("insider", "임원 매수")):
