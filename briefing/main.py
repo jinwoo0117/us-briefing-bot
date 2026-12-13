@@ -14,7 +14,7 @@ from datetime import timedelta
 
 from . import (breaking, calendar_events, caps, congress, digest, options_store, feeds, fundamentals, insider, llm, macro, market, moneyflow, options,
                prices, screener, sec, themes, universe)
-from .render_html import render_page
+from .render_html import render_page, write_manifests
 from .telegram import build_message, send_telegram
 from .util import FAILED, NY, PROBLEMS, ROOT, load_config, load_state, now_kst, now_utc, safe, save_state, tidy_problems
 
@@ -248,6 +248,7 @@ def main():
         d["archive"] = sorted({p.stem for p in (out_dir / "archive").glob("20??-??-??.html")} | {d["market_date"]})
     html = render_page(d, "A")
     (out_dir / "index.html").write_text(html, encoding="utf-8")
+    write_manifests(out_dir)
     (out_dir / "b.html").write_text(render_page(d, "B"), encoding="utf-8")
     if d.get("market_date"):
         (out_dir / "archive" / f"{d['market_date']}.html").write_text(render_page(d, "A", archive=True), encoding="utf-8")

@@ -531,6 +531,9 @@ $$('[data-cv]').forEach(b=>b.onclick=()=>{calView=b.dataset.cv;$$('[data-cv]').f
 
 renderRank();renderScr();renderCal();renderCG();renderPF();$('[data-scr]')?.setAttribute('aria-pressed','true');renderNews();renderFil();paintChips();renderGL();
 {const ks=Object.keys(STK);const big=ks.length?{t:ks[0]}:UNI.filter(r=>!r.etf&&r.c).sort((a,b)=>b.c-a.c)[0];if(big)renderStock(big.t);}
+// 홈 화면에 추가해 앱처럼 쓸 때는 새로고침 단추가 없으므로, 오래 열어 둔 뒤 돌아오면 새 브리핑을 받음
+{const born=Date.now(),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(app)document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-born>2*3600e3)location.reload();});}
 addEventListener('hashchange',()=>openTab(location.hash.slice(1),false));
 openTab((location.hash||'#market').slice(1),false);
 """

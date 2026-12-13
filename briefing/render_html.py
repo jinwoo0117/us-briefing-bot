@@ -664,6 +664,16 @@ def breadth(d) -> str:
             f'<span class="down">하락 <b>{down}</b></span><span class="bl">S&amp;P500 종목</span></div>')
 
 
+def write_manifests(out_dir) -> None:
+    """휴대폰 '홈 화면에 추가'용 앱 정보 (PWA). A안과 B안은 처음 여는 화면과 색만 달라요. 아이콘은 docs/icons."""
+    icons = [{"src": f"icons/icon-{s}.png", "sizes": f"{s}x{s}", "type": "image/png", "purpose": p} for s in (192, 512) for p in ("any", "maskable")]
+    for fname, start, color in (("manifest.webmanifest", "index.html", "#edf0f4"), ("manifest-b.webmanifest", "b.html", "#080c18")):
+        (out_dir / fname).write_text(json.dumps({
+            "name": "미국증시 브리핑", "short_name": "미장 브리핑", "description": "매일 아침 미국 증시 요약",
+            "lang": "ko", "id": start, "start_url": start, "scope": "./", "display": "standalone",
+            "background_color": color, "theme_color": color, "icons": icons}, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
 def _icon(path):
     return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg>'
 
@@ -736,6 +746,9 @@ def render_page(d: dict, variant: str = "A", archive: bool = False) -> str:
              '<div id="tip"></div>')
     head = (f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            f'<link rel="manifest" href="{base}manifest{"-b" if variant == "B" else ""}.webmanifest"><link rel="apple-touch-icon" href="{base}icons/icon-180.png">'
+            f'<link rel="icon" type="image/png" href="{base}icons/icon-192.png"><meta name="mobile-web-app-capable" content="yes">'
+            '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="미장 브리핑">'
             f'<title>미국증시 브리핑 {e(d.get("market_date"))}</title><link rel="stylesheet" href="{FONT}">')
     if variant == "B":
         summ = summary_parts(st)
