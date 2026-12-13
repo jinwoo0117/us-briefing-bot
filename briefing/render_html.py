@@ -356,6 +356,7 @@ def panel_stock(d):
 
 def panel_calendar(d):
     return ('<div class="card"><div class="toolbar"><div class="seg" style="margin:0"><button data-cv="list" aria-pressed="true">목록</button><button data-cv="month" aria-pressed="false">달력</button></div></div>'
+            '<p class="sub">달력에서 "브리핑" 표시가 있는 날짜를 누르면 그날 브리핑을 다시 볼 수 있어요.</p>'
             '<div class="chips" id="cal-chips"></div><div id="cal-body"></div>'
             '<p class="note">시간은 한국시간이에요. 미국 날짜 기준으로 묶었기 때문에 밤 이벤트는 한국 날짜로 다음 날 새벽일 수 있어요. '
             'FOMC와 휴장일은 연준·NYSE 공식 일정, 경제지표는 FRED 발표 예정일, 실적 발표일은 야후파이낸스 자료예요 (회사가 확정 전이면 추정일).</p></div>')
@@ -655,7 +656,9 @@ def _icon(path):
     return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg>'
 
 
-def render_page(d: dict, variant: str = "A") -> str:
+def render_page(d: dict, variant: str = "A", archive: bool = False) -> str:
+    """archive=True: 보관함(docs/archive/날짜.html)용. 한 단계 안쪽 폴더라 주소 앞에 ../ 를 붙이고, 지난 브리핑이라는 안내를 보여 줌."""
+    base = "../" if archive else ""
     from .sec import FORMS
     from .styles import CSS_B
     st = d.get("story") or {}
@@ -663,6 +666,10 @@ def render_page(d: dict, variant: str = "A") -> str:
     tape = index_tiles(d)
     demo = ('<div class="demo"><b>샘플 화면이에요.</b> 숫자와 뉴스는 화면 확인용 가짜 데이터라 실제 시장과 관계없어요.</div>'
             if d.get("demo") else "")
+    past = ""
+    if archive:
+        past = (f'<div class="wrap"><div class="demo"><b>{nice_date(d.get("market_date"))} 브리핑이에요.</b> 그날 저장한 화면이라 숫자가 지금과 달라요. '
+                f'종목 상세와 옵션은 최신 자료예요. <a href="../index.html"><b>최신 브리핑 보기</b></a></div></div>')
     holiday = '<span>미국 증시가 쉬는 날이라 마지막 거래일 기준이에요</span>' if d.get("holiday") else ""
     probs = d.get("problems") or []
     foot = ('<p class="note">출처: 야후파이낸스(시세·옵션·재무), CNN(공포탐욕), FRED, federalreserve.gov, SEC EDGAR(공시·13F·주식수), '
@@ -689,7 +696,7 @@ def render_page(d: dict, variant: str = "A") -> str:
             f'<script type="application/json" id="forms-data">{jdump(forms)}</script>'
             f'<script type="application/json" id="ev-data">{jdump(d.get("events", []))}</script>'
             f'<script type="application/json" id="stk-data">{jdump(inline)}</script>'
-            f'<script type="application/json" id="meta-data">{jdump({"today": d.get("market_date"), "watch": st.get("watch", []), "failed": d.get("failed") or []})}</script>')
+            f'<script type="application/json" id="meta-data">{jdump({"today": d.get("market_date"), "watch": st.get("watch", []), "failed": d.get("failed") or [], "archive": d.get("archive") or [], "base": base})}</script>')
     panels = (f'<section class="panel" id="p-market">{panel_market(d)}</section>'
               f'<section class="panel" id="p-heatmap">{panel_heatmap()}</section>'
               f'<section class="panel" id="p-rank">{panel_rank(d)}</section>'
@@ -740,7 +747,7 @@ def render_page(d: dict, variant: str = "A") -> str:
             '<header class="appbar"><div class="wrap"><button class="brand" onclick="openTab(\'market\',true)">미국증시 브리핑</button>'
             f'<nav class="tabs" aria-label="구역">{tab_html}</nav>'
             f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{_icon("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4")}<span>검색</span></button></div></header>'
-            f'<section class="hero wrap">{one_minute(d)}<div class="date"><span>{nice_date(d.get("market_date"))} 뉴욕 마감</span><span>{e(d.get("generated_kst", "")[11:])} 업데이트</span>{holiday}</div>'
+            f'{past}<section class="hero wrap">{one_minute(d)}<div class="date"><span>{nice_date(d.get("market_date"))} 뉴욕 마감</span><span>{e(d.get("generated_kst", "")[11:])} 업데이트</span>{holiday}</div>'
             f'<h1 class="headline">{e(headline)}</h1><div class="tape">{tape}</div>{breadth(d)}{demo}</section>'
-            f'<main class="wrap">{panels}</main><footer class="wrap">{foot}<p class="note"><a href="b.html">어두운 화면(B안)으로 보기</a></p>{disc}</footer>'
+            f'<main class="wrap">{panels}</main><footer class="wrap">{foot}<p class="note"><a href="{base}b.html">어두운 화면(B안)으로 보기</a></p>{disc}</footer>'
             f'{bottom_nav(A_NAV)}{search_box}{sheet}{data}<script>{JS}</script></body></html>')

@@ -236,11 +236,13 @@ def main():
         uni_s = {r["t"]: {"s": r["s"]} for r in d.get("uni_rows", [])}
         fundamentals.stock_files(d.get("_fund", {}), uni_s, out_dir / "stocks", d.get("_series"),
                                  fundamentals.sector_medians(d.get("_fund", {}), uni_s))
+    if d.get("market_date"):  # 달력에서 열 수 있는 지난 브리핑 날짜 (오늘 것 포함)
+        d["archive"] = sorted({p.stem for p in (out_dir / "archive").glob("20??-??-??.html")} | {d["market_date"]})
     html = render_page(d, "A")
     (out_dir / "index.html").write_text(html, encoding="utf-8")
     (out_dir / "b.html").write_text(render_page(d, "B"), encoding="utf-8")
     if d.get("market_date"):
-        (out_dir / "archive" / f"{d['market_date']}.html").write_text(html, encoding="utf-8")
+        (out_dir / "archive" / f"{d['market_date']}.html").write_text(render_page(d, "A", archive=True), encoding="utf-8")
 
     msg = build_message(d)
     (out_dir / "telegram_preview.txt").write_text(msg, encoding="utf-8")

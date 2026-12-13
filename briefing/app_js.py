@@ -8,7 +8,7 @@ const FIL=Object.values(FILS).flat();
 const OPTIDX=[...new Set([...J('optidx-data'),...Object.keys(OPT)])],CG=J('cg-data'),FX=J('fx-data');
 const FAILMSG='수집 실패: 자료를 가져오지 못했어요. 다음 실행 때 다시 받아요.',noneOr=(msg,...secs)=>secs.some(s=>META.failed.includes(s))?FAILMSG:msg;
 const hasOpt=t=>OPTIDX.includes(t);
-async function getOpt(t){if(OPT[t])return OPT[t];try{const r=await fetch('options/'+t+'.json',{cache:'no-cache'});if(r.ok){OPT[t]=await r.json();return OPT[t];}}catch(e){}return null;}
+async function getOpt(t){if(OPT[t])return OPT[t];try{const r=await fetch(META.base+'options/'+t+'.json',{cache:'no-cache'});if(r.ok){OPT[t]=await r.json();return OPT[t];}}catch(e){}return null;}
 const byId=Object.fromEntries(GL.map(g=>[g.id,g])),glByName=Object.fromEntries(GL.map(g=>[g.t,g.id]));
 const U=Object.fromEntries(UNI.map(r=>[r.t,r]));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -281,7 +281,7 @@ const REC={strong_buy:'강력 매수',buy:'매수',hold:'보유',underperform:'�
 const pct100=v=>v==null?'-':(v*100).toFixed(1)+'%';
 const xnum=(v,d=1)=>v==null?'-':Number(v).toFixed(d)+'배';
 function finRow(label,term_,val){return `<div><span>${term_?term(label,term_):esc(label)}</span><span>${val}</span></div>`;}
-async function loadStock(t){if(STK[t])return STK[t];try{const r=await fetch('stocks/'+t+'.json',{cache:'no-cache'});if(r.ok)return await r.json();}catch(e){}return null;}
+async function loadStock(t){if(STK[t])return STK[t];try{const r=await fetch(META.base+'stocks/'+t+'.json',{cache:'no-cache'});if(r.ok)return await r.json();}catch(e){}return null;}
 async function renderStock(t){const r=U[t];const box=$('#stock-body');if(!r){box.innerHTML='<div class="card"><p class="empty">목록에 없는 종목이에요.</p></div>';return;}
   box.innerHTML='<div class="card"><p class="loading">불러오는 중…</p></div>';
   const s=await loadStock(t)||{},f=s.fin||{},ko=s.ko||{};
@@ -484,6 +484,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act="addpf
 // ── 일정 ──
 const TYPES={all:'전체',fed:'연준',econ:'경제지표',earn:'실적',holiday:'휴장',opex:'옵션 만기',etc:'기타'};
 let calType='all',calView='list',calMonth=null,calSel=null,calN=21;
+const ARC=new Set(META.archive||[]);  // 지난 브리핑이 저장된 날짜
 const today=META.today||new Date().toISOString().slice(0,10);
 const WD='일월화수목금토';
 function evFilter(){return EV.filter(e=>calType==='all'||e.type===calType||(calType==='holiday'&&e.type==='holiday'));}
@@ -505,11 +506,11 @@ function renderCal(){const evs=evFilter();const box=$('#cal-body');
       const items=evs.filter(e=>e.d===ds);const top=items.filter(e=>e.type!=='earn').slice(0,2);const ne=items.filter(e=>e.type==='earn').length;
       h+=`<div class="cell${dt.getMonth()!==m-1?' out':''}${ds===today?' today':''}${ds===calSel?' sel':''}" data-day="${ds}"><div class="dn">${dt.getDate()}</div>
        <div class="dots">${[...new Set(items.map(e=>e.type))].map(t=>`<i class="t-${t}"></i>`).join('')}</div>
-       ${top.map(e=>`<div class="lbl">${esc(e.title.replace('미국 증시 ','').replace(' (선물·옵션 동시 만기)',''))}</div>`).join('')}${ne?`<div class="lbl">실적 ${ne}곳</div>`:''}</div>`;}
+       ${top.map(e=>`<div class="lbl">${esc(e.title.replace('미국 증시 ','').replace(' (선물·옵션 동시 만기)',''))}</div>`).join('')}${ne?`<div class="lbl">실적 ${ne}곳</div>`:''}${ARC.has(ds)?'<div class="lbl arc">브리핑</div>':''}</div>`;}
     h+='</div><div id="cal-dayview"></div>';box.innerHTML=h;
     $$('[data-mv]').forEach(b=>b.onclick=()=>{const dt=new Date(y,m-1+Number(b.dataset.mv),1);calMonth=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`;renderCal();});
     $$('[data-day]').forEach(c=>c.onclick=()=>{calSel=c.dataset.day;renderCal();});
-    if(calSel){const items=evs.filter(e=>e.d===calSel);$('#cal-dayview').innerHTML=`<div class="cal-day">${dayLabel(calSel)}</div>`+(items.map(evItem).join('')||'<p class="empty">일정이 없어요.</p>');}}
+    if(calSel){const items=evs.filter(e=>e.d===calSel);$('#cal-dayview').innerHTML=`<div class="cal-day">${dayLabel(calSel)}</div>`+(ARC.has(calSel)?`<a class="more-btn arc-btn" href="${META.base}archive/${calSel}.html">이날 브리핑 열기</a>`:'')+(items.map(evItem).join('')||'<p class="empty">일정이 없어요.</p>');}}
   $$('#cal-body [data-go-stock]').forEach(b=>b.onclick=()=>{openTab('stock',true);renderStock(b.dataset.goStock);});}
 $('#cal-chips').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button class="chip" data-ct2="${k}" aria-pressed="${k==='all'}">${k!=='all'?`<i class="dot t-${k}" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px"></i>`:''}${v}</button>`).join('');
 $$('[data-ct2]').forEach(b=>b.onclick=()=>{calType=b.dataset.ct2;$$('[data-ct2]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderCal();});

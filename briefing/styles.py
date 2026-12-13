@@ -298,6 +298,10 @@ body:not([data-tab=market]) .hero{display:none}
 .hint .note{margin:6px 0 0;font-size:13.5px}
 .row .nm{overflow-wrap:anywhere}
 
+/* 달력의 지난 브리핑 */
+.grid .cell .lbl.arc{color:var(--accent);font-weight:700}
+a.arc-btn{display:block;text-align:center;text-decoration:none;margin:4px 0 8px;box-sizing:border-box}
+
 /* 1분 미장 */
 .m1{margin-bottom:20px}
 .m1-h{margin:0 0 4px;font-size:18px;font-weight:700;line-height:1.45;text-wrap:balance}
