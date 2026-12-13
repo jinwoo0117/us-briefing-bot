@@ -440,7 +440,7 @@ CSS += """
 .one-d{font-size:13px;font-weight:700;color:var(--accent)}
 .one h1{font-size:22px;line-height:1.35;font-weight:900;letter-spacing:-.03em;margin:4px 0 6px;word-break:keep-all;text-wrap:balance}
 .one-u{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--ink2)}
-.one-m{border:0;background:none;padding:6px 0 6px 12px;margin:-6px 0;color:var(--accent);font-weight:700;font-size:13px;cursor:pointer}
+.one-m{flex:none;border:0;background:none;padding:6px 0 6px 12px;margin:-6px 0;color:var(--accent);font-weight:700;font-size:13px;cursor:pointer}
 .one-w{list-style:none;margin:8px 0 0;padding:0;font-size:14px;line-height:1.5}
 .one-w li{position:relative;padding:3px 0 3px 13px;word-break:keep-all}.one-w li::before{content:"";position:absolute;left:1px;top:12px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
 .ix-tabs button{display:flex;flex-direction:column;align-items:center;padding:6px 2px;line-height:1.3}.ix-tabs button span{font-size:12px;font-weight:600}

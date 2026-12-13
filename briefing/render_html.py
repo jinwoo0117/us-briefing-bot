@@ -181,7 +181,7 @@ def one_line(d) -> str:
     st = d.get("story") or {}
     why = [with_refs(r, d.get("news", [])) for r in st.get("reasons", [])] + [e(x) for x in d.get("digest", [])]
     more = '<button class="one-m" id="one-m" aria-expanded="false">이유 펼치기</button>' if why else ""  # 휴대폰에서만 보임 (히트맵이 첫 화면에 들어오게 이유를 한 줄씩 줄임)
-    holiday = " · 쉬는 날이라 마지막 거래일 기준" if d.get("holiday") else ""
+    holiday = " · 휴장, 마지막 거래일 기준" if d.get("holiday") else ""
     return (f'<section class="card one"><div><div class="one-d">{nice_date(d.get("market_date"))} 마감 · 오늘의 한 줄</div><h1>{e(st.get("headline") or "오늘의 미국증시")}</h1>'
             f'<div class="one-u">{e(d.get("generated_kst", "")[5:].replace("-", "/"))} 업데이트{holiday}{more}</div></div>'
             + (f'<ul class="one-w">{"".join(f"<li>{x}</li>" for x in why[:3])}</ul>' if why else "")
