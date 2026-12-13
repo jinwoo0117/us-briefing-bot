@@ -41,6 +41,11 @@ def _when(n):
         return None
 
 
+def event_kind(title: str):
+    """연준 금리결정·물가·고용·관세·거래정지·대형주 실적 가운데 어느 사건인지. 전망·해설 글이거나 해당이 없으면 None."""
+    return None if TALK.search(title) else next((k for k, pats in EVENTS if any(p.search(title) for p in pats)), None)
+
+
 def reason(n: dict, now: datetime):
     """속보면 그 이유를, 아니면 None을 돌려줌."""
     title, t = n.get("title") or "", _when(n)
@@ -48,10 +53,8 @@ def reason(n: dict, now: datetime):
         return "속보 표시"
     if t and now - t <= timedelta(hours=1) and (n.get("imp") or 0) >= 3 and not TALK.search(title):
         return "1시간 이내 주요 뉴스"
-    if (n.get("imp") or 0) >= 2 and not TALK.search(title) and (not t or now - t <= timedelta(hours=24)):
-        for kind, pats in EVENTS:
-            if any(p.search(title) for p in pats):
-                return kind
+    if (n.get("imp") or 0) >= 2 and (not t or now - t <= timedelta(hours=24)):
+        return event_kind(title)
     return None
 
 

@@ -256,7 +256,7 @@ def _latest(form_type: str, hours=36, max_pages=20, subject_only=False) -> list[
             labels = [ITEM_KO.get(x, f"항목 {x}") for x in items if x != "9.01"]
             out.append({
                 "ticker": info[0], "name": info[1].title(), "rank": info[2],
-                "form": title.split(" - ")[0].strip(), "items": labels,
+                "form": title.split(" - ")[0].strip(), "items": labels, "codes": items,
                 "important": any(x in IMPORTANT for x in items) if form_type.startswith("8-K") else form_type not in ("SC 13G", "SCHEDULE 13G"),
                 "time": when.isoformat() if when else "", "link": link,
             })
