@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from . import breaking, calendar_events, digest, etf, macro, moneyflow, options, prices, screener, themes
+from . import breaking, calendar_events, digest, etf, macro, market, moneyflow, options, prices, screener, themes
 
 SECTORS = ["기술", "커뮤니케이션", "경기소비재", "금융", "헬스케어", "산업재", "에너지", "소재", "유틸리티", "부동산", "필수소비재"]
 
@@ -116,6 +116,24 @@ def demo_data(cfg):
     d["etf_inline"] = inl
     fees = {t: {"fin": {"netExpenseRatio": round(float(r2.uniform(0.03, 1)), 2)}} for t in etf.names(cfg)}
     d["etf"] = etf.table(cfg, frames, uni, fees, inl.get)
+    # 지수 차트용 가짜 흐름
+    ixf, bars, ny = {}, {}, "America/New_York"
+    prev = {q["ticker"]: q["price"] / (1 + q["chg_pct"] / 100) for q in d["us"]}
+    for q in d["us"] + d["macro_q"]:
+        t = q["ticker"]
+        walk = np.cumsum(r2.normal(0.0005, 0.01, 260))
+        p0 = prev.get(t, q["price"])
+        c = np.append(p0 * np.exp(walk - walk[-1]), q["price"])
+        ixf[t] = pd.DataFrame({"Close": c}, index=pd.bdate_range(end="2026-12-11", periods=261))
+    for t in market.CHART_INDICES:
+        ds, xs, ys = ixf[t].index[-6:], [], []
+        for a, b in zip(ds[:-1], ds[1:]):
+            w = np.cumsum(r2.normal(0, 0.0011, 78))
+            lv = np.linspace(float(ixf[t]["Close"][a]), float(ixf[t]["Close"][b]), 78) * np.exp(w - np.linspace(0, w[-1], 78))
+            xs += list(pd.date_range(f"{b.date()} 09:30", periods=78, freq="5min", tz=ny))
+            ys += list(lv)
+        bars[t] = pd.Series(ys, index=xs)
+    d["charts"], d["sparks"] = market.index_charts(ixf, bars), market.sparks(ixf, ixf)
     d["insider"] = {"buys": [{"date": "2026-12-11", "ticker": "SAMPLE", "company": "Sample Corp", "insider": "Jane Doe",
                               "title": "CEO", "price": "$12.30", "value": "+$1,230,000", "own_chg": "+8%", "cluster": True}],
                     "sells": [], "failed": ["매도"]}  # 수집 실패 화면도 확인

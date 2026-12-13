@@ -14,7 +14,7 @@ from datetime import timedelta
 
 from . import (breaking, calendar_events, caps, congress, digest, etf, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
                prices, screener, sec, themes, universe)
-from .render_html import render_page, write_manifests
+from .render_html import MOVED, render_page, write_manifests
 from .telegram import build_message, send_telegram
 from .util import FAILED, NY, PROBLEMS, ROOT, load_config, load_state, now_kst, now_utc, safe, save_state, tidy_problems
 
@@ -78,6 +78,9 @@ def collect(cfg: dict, state: dict) -> dict:
     } for etf, v in cfg["sectors"].items() if etf in sq]
     d["market_date"] = market.last_trading_day(d["us"])
     d["holiday"] = bool(d["market_date"]) and d["market_date"] != ny_today.isoformat()
+
+    d["charts"] = market.index_charts(frames, safe("지수 하루 흐름", market.index_bars))
+    d["sparks"] = market.sparks(frames, [*cfg["us_indices"], "^TNX", "KRW=X"])
 
     # 2) 종목별 지표 + 시가총액 → 히트맵·거래대금·검색에 쓰는 표
     met = {t: safe(f"{t} 지표", prices.metrics, frames[t]) for t in uni if t in frames}
@@ -257,12 +260,11 @@ def main():
                                  fundamentals.sector_medians(d.get("_fund", {}), uni_s))
     if d.get("market_date"):  # 달력에서 열 수 있는 지난 브리핑 날짜 (오늘 것 포함)
         d["archive"] = sorted({p.stem for p in (out_dir / "archive").glob("20??-??-??.html")} | {d["market_date"]})
-    html = render_page(d, "A")
-    (out_dir / "index.html").write_text(html, encoding="utf-8")
+    (out_dir / "index.html").write_text(render_page(d), encoding="utf-8")
     write_manifests(out_dir)
-    (out_dir / "b.html").write_text(render_page(d, "B"), encoding="utf-8")
+    (out_dir / "b.html").write_text(MOVED, encoding="utf-8")  # 예전 B안 주소로 와도 같은 화면이 열리게
     if d.get("market_date"):
-        (out_dir / "archive" / f"{d['market_date']}.html").write_text(render_page(d, "A", archive=True), encoding="utf-8")
+        (out_dir / "archive" / f"{d['market_date']}.html").write_text(render_page(d, archive=True), encoding="utf-8")
 
     msg = build_message(d)
     (out_dir / "telegram_preview.txt").write_text(msg, encoding="utf-8")

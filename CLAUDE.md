@@ -6,6 +6,8 @@
 - 매일 아침 GitHub Actions가 `python -m briefing.main`을 실행 → `docs/`(웹페이지)와 `state/`(기록)를 저장하고 텔레그램으로 보냄
 - 화면 확인은 `python -m briefing.main --demo` → `demo_output/index.html` (가짜 데이터, 인터넷 필요 없음)
 - `briefing/render_html.py` 화면 틀, `briefing/app_js.py` 화면 동작, `briefing/etf_js.py` ETF 투자 화면 동작, `briefing/styles.py` 색·배치
+- 화면은 디자인 하나(D안, 밝은 화면). 메뉴 5개와 그 안의 화면 묶음은 `render_html.py`의 `GROUPS`. 예전 `b.html`은 `index.html`로 넘겨 주기만 함
+- 시장 탭의 지수 차트 자료는 `market.py`의 `index_charts`(5분봉 + 일봉), 그리기는 `app_js.py`의 `drawIx`
 - 종목·테마·ETF 분류는 모두 `config.yaml`에서 바꿈
 - 자동 실행: `briefing.yml`(화~토 06:40), `premarket.yml`(평일 22:00), `alerts.yml`(정규장 30분마다), `options-now.yml`(직접 누를 때)
 
@@ -26,6 +28,6 @@
 - [x] 1단계 오류 정리
 - [x] 2단계 뉴스·테마·요약 ('오늘의 한 줄'로 이름 변경)
 - [x] 3단계 ETF 투자 화면 (적립식 계산기, 대표 ETF 목록, 안내 문구)
-- [ ] 4단계 디자인 변경 (D안 · 차트 데스크 밝은 화면으로 통일)
+- [x] 4단계 디자인 변경 (D안 · 차트 데스크 밝은 화면으로 통일)
 - [x] 5단계 추가 기능 (개장 전 리포트·장중 속보의 첫 실제 발송은 2026-12-14 밤에 확인 필요)
 - [ ] 마지막: workflow 실행 → 텔레그램·페이지 확인

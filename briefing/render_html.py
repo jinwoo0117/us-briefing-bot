@@ -5,20 +5,21 @@
 import html
 import json
 import re
-from datetime import date
+from datetime import date, datetime, timedelta
 
 from .app_js import JS
 from .etf_js import JS_ETF
 from .breaking import leads
+from .calendar_events import HOLIDAYS
 from .glossary import CATEGORIES, all_terms
 from .screener import SCREENS
 from .styles import CSS
-from .util import DISCLAIMER
+from .util import DISCLAIMER, KST
 
 GL = all_terms()
 GL_ID = {g["t"]: g["id"] for g in GL}
 WEEK = "월화수목금토일"
-FONT = "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+FONT = "https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Noto+Sans+KR:wght@400..900&display=swap"
 
 
 def e(s) -> str:
@@ -131,15 +132,6 @@ def rate_row(name, val, bp, term=None, sub=""):
             f'<div class="vl">{val:.2f}%</div>{chip}</div>')
 
 
-def news_li(n):
-    title = e(n.get("ko") or n.get("title"))
-    head = f'<a href="{e(n["link"])}" target="_blank" rel="noopener">{title}</a>' if n.get("link") else title
-    why = f'<div class="w">{e(n["why"])}</div>' if n.get("why") else ""
-    brk = f'<span class="tag hot" title="{e(n["brk"])}">🚨속보</span>' if n.get("brk") else ""
-    more = f' <b>외 {n["more"]}곳</b>' if n.get("more") else ""
-    return f'<li><div class="t">{brk}<span class="tag">{e(n.get("cat", ""))}</span>{head}</div>{why}<div class="o">{e(n.get("source"))}{more}</div></li>'
-
-
 def summary_parts(st) -> list[tuple[str, str]]:
     """AI 요약을 (소제목, 글) 목록으로. 예전 형식(글만 있는 목록)도 받아 줌."""
     out = []
@@ -174,16 +166,158 @@ def movers(d, n=5):
     li = lambda rs: "".join(f'<button class="mv" data-stock="{e(r["t"])}"><span class="mv-n"><b>{e(r["t"])}</b><span>{e(r["n"])}</span></span>{pill(r["ch"])}</button>' for r in rs)
     if not up and not down:
         return ""
-    return ('<div class="card"><h2>크게 움직인 종목</h2><div class="pair">'
-            f'<div><h3>많이 오른 종목</h3>{li(up) or "<p class=empty>없어요.</p>"}</div><div><h3>많이 내린 종목</h3>{li(down) or "<p class=empty>없어요.</p>"}</div></div>'
-            '<p class="note">하루 거래대금 5억 달러가 넘는 주식만 골랐어요. 누르면 종목 정보가 열려요.</p></div>')
+    hint = " · ".join(f'{r[0]["t"]} {r[0]["ch"]:+.1f}%' for r in (up, down) if r)
+    return fold("크게 움직인 종목", f'<div class="pair"><div><h3>많이 오른 종목</h3>{li(up) or "<p class=empty>없어요.</p>"}</div><div><h3>많이 내린 종목</h3>{li(down) or "<p class=empty>없어요.</p>"}</div></div>'
+                '<p class="note">하루 거래대금 5억 달러가 넘는 주식만 골랐어요. 누르면 종목 정보가 열려요.</p>', hint)
+
+
+def fold(title, body, hint="") -> str:
+    """시장 탭 아래쪽의 접힌 칸. hint는 접힌 상태에서 보이는 짧은 값."""
+    return f'<details class="card fold"><summary><h2>{title}</h2><span class="fold-h">{e(hint)}</span></summary><div class="fold-b">{body}</div></details>'
+
+
+def one_line(d) -> str:
+    """시장 탭 맨 위 '오늘의 한 줄': 헤드라인 + 이유 3줄. 주요 지수는 바로 아래 지수 차트에 있음. AI 이유가 3개보다 적으면 계산으로 만든 요약으로 채움."""
+    st = d.get("story") or {}
+    why = [with_refs(r, d.get("news", [])) for r in st.get("reasons", [])] + [e(x) for x in d.get("digest", [])]
+    more = '<button class="one-m" id="one-m" aria-expanded="false">이유 펼치기</button>' if why else ""  # 휴대폰에서만 보임 (히트맵이 첫 화면에 들어오게 이유를 한 줄씩 줄임)
+    holiday = " · 쉬는 날이라 마지막 거래일 기준" if d.get("holiday") else ""
+    return (f'<section class="card one"><div><div class="one-d">{nice_date(d.get("market_date"))} 마감 · 오늘의 한 줄</div><h1>{e(st.get("headline") or "오늘의 미국증시")}</h1>'
+            f'<div class="one-u">{e(d.get("generated_kst", "")[5:].replace("-", "/"))} 업데이트{holiday}{more}</div></div>'
+            + (f'<ul class="one-w">{"".join(f"<li>{x}</li>" for x in why[:3])}</ul>' if why else "")
+            + '</section>')
+
+
+def index_chart_card(d) -> str:
+    """지수 차트 틀. 그리기는 app_js.py의 drawIx."""
+    ch = d.get("charts") or []
+    if not ch:
+        return f'<section class="card ixc"><h2>지수 차트</h2>{none_or_fail(d, "지수 하루 흐름", "자료가 없어요.")}</section>'
+    tabs = "".join(f'<button data-ix="{i}" aria-pressed="{str(i == 0).lower()}">{e(x["n"])}<span class="{"up" if x["ch"] > 0 else "down" if x["ch"] < 0 else ""}">{"▲" if x["ch"] > 0 else "▼" if x["ch"] < 0 else ""}{abs(x["ch"]):.2f}%</span></button>'
+                   for i, x in enumerate(ch))
+    per = "".join(f'<button data-ixp="{k}" aria-pressed="{str(k == "d").lower()}">{v}</button>' for k, v in (("d", "1일"), ("w", "1주"), ("m", "1달"), ("y", "1년")))
+    return (f'<section class="card ixc"><div class="seg wide ix-tabs">{tabs}</div><div class="ix-top"><div id="ix-now"></div><div class="seg ix-per">{per}</div></div>'
+            '<div id="ix-chart" class="ix-chart"></div></section>')
+
+
+def heat_card(d) -> str:
+    return ('<section class="card hmc"><div class="ch"><h2>시장 지도 <span>S&amp;P 500</span></h2><button class="lk" onclick="openTab(\'heatmap\',true)">크게 보기 ›</button></div>'
+            f'<div class="hm" id="hm2"></div><div class="scalebar"><span>−3%</span><div class="g hm-g"></div><span>+3%</span></div>{breadth(d)}</section>')
+
+
+def spark(vals, color, w=72, h=24) -> str:
+    if not vals or len(vals) < 2:
+        return f'<svg class="spk" viewBox="0 0 {w} {h}" aria-hidden="true"></svg>'
+    lo, hi = min(vals), max(vals)
+    pts = "".join(f'{"L" if i else "M"}{2 + i * (w - 4) / (len(vals) - 1):.1f},{2 + (hi - v) / ((hi - lo) or 1) * (h - 4):.1f}' for i, v in enumerate(vals))
+    return f'<svg class="spk" viewBox="0 0 {w} {h}" aria-hidden="true"><path d="{pts}" fill="none" stroke="{color}" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+
+
+def index_list(d) -> str:
+    """지수 목록. 작은 선은 최근 한 달 흐름."""
+    sp = d.get("sparks") or {}
+    col = lambda v: "var(--up)" if v and v[-1] >= v[0] else "var(--down)"  # noqa: E731
+    li = lambda name, t, val, chip, c=None: f'<div class="ixl"><span class="nm">{name}</span>{spark(sp.get(t), c or col(sp.get(t)))}<b>{val}</b>{chip}</div>'  # noqa: E731
+    rows = [li(e(q["name"]), q["ticker"], num(q["price"]), pill(q["chg_pct"])) for q in d.get("us", [])]
+    r10 = next((r for r in d.get("rates") or [] if r["id"] == "DGS10"), None)
+    if r10:
+        bp = r10["bp"]
+        c = "flat" if bp is None or abs(bp) < 0.5 else ("up" if bp > 0 else "down")
+        chip = f'<span class="pill {c}">' + ("-" if bp is None else f'{"▲" if c == "up" else "▼" if c == "down" else ""}{abs(bp):.0f}bp') + "</span>"
+        rows.append(li(T("10년물 금리", "10년물 국채금리"), "^TNX", f'{r10["value"]:.2f}%', chip, "var(--ink2)"))
+    fx = next((q for q in d.get("macro_q", []) if q["ticker"] == "KRW=X"), None)
+    if fx:
+        rows.append(li(T("원/달러", "원/달러 환율"), "KRW=X", num(fx["price"]), pill(fx["chg_pct"]), "var(--ink2)"))
+    return f'<section class="card ixs"><div class="ch"><h2>지수</h2><span class="mini">선은 최근 1달</span></div>{"".join(rows) or none_or_fail(d, "가격 수집", "자료가 없어요.")}</section>'
+
+
+def mood_card(d) -> str:
+    """공포탐욕 반원 게이지 + VIX."""
+    fg, vix = d.get("fg"), d.get("vix")
+    if fg:
+        s = max(0, min(100, fg["score"]))
+        color = "var(--down)" if s < 45 else "var(--up)" if s > 55 else "var(--ink2)"
+        ln = 172.79  # 반지름 55 반원의 길이
+        g = (f'<svg viewBox="0 0 130 74" role="img" aria-label="공포탐욕지수 {s}, {e(fg["rating"])}"><path d="M10 65A55 55 0 0 1 120 65" fill="none" stroke="var(--track)" stroke-width="12" stroke-linecap="round"/>'
+             f'<path d="M10 65A55 55 0 0 1 120 65" fill="none" stroke="{color}" stroke-width="12" stroke-linecap="round" stroke-dasharray="{max(s / 100 * ln, 0.1):.1f} 400"/>'
+             f'<text x="65" y="62" text-anchor="middle" font-size="27" font-weight="800" fill="var(--ink)">{s}</text></svg>')
+        left = (f'{g}<div class="g-s"><span>0 공포</span><span>탐욕 100</span></div><div class="g-l">{T("공포·탐욕", "CNN 공포탐욕지수")} · <b>{e(fg["rating"])}</b></div>'
+                f'<div class="g-a"><span>전일 {fg["prev_close"]}</span><span>1주 전 {fg["week_ago"]}</span><span>1달 전 {fg["month_ago"]}</span></div>')
+    else:
+        left = f'<div class="g-l">{T("공포·탐욕", "CNN 공포탐욕지수")}</div>' + none_or_fail(d, "공포탐욕지수", "자료가 없어요.")
+    right = '<p class="empty">VIX 자료가 없어요.</p>'
+    if vix:
+        v = vix["price"]
+        say = "평온한 편" if v < 16 else "보통" if v < 20 else "불안 구간" if v < 30 else "공포 국면"
+        right = (f'<div class="sm">{T("VIX 변동성", "VIX (변동성 지수)")}</div><div class="vx">{num(v)}</div><div>{pill(vix["chg_pct"])}</div><div class="g-l"><b>{say}</b></div>'
+                 '<div class="sm">20 넘으면 불안, 30 넘으면 공포</div>')
+    return f'<section class="card mood"><h2>시장 심리</h2><div class="mood2"><div class="gz">{left}</div><div class="vxb">{right}</div></div></section>'
+
+
+def themes_card(d, n=5) -> str:
+    """시장 탭: 오늘 수익률 상위 테마 막대. 눈금은 화면에 나온 테마끼리 맞춤."""
+    ths = [x for x in d.get("themes") or [] if x.get("ch") is not None][:n]
+    if not ths:
+        return f'<section class="card thc"><h2>주도 테마</h2>{none_or_fail(d, "주도테마", "자료가 없어요.")}</section>'
+    mx = max(abs(x["ch"]) for x in ths) or 1
+    week = lambda x: "-" if x["w"] is None else f'{x["w"]:+.1f}%'  # noqa: E731
+    rows = "".join(f'<div class="thb" data-tip="{e(x["name"])} 1일 {x["ch"]:+.1f}%, 1주 {week(x)}\n대장주 {e(x["lead"]["t"])} {x["lead"]["ch"]:+.1f}%\n오늘 1위 {e(x["best"]["t"])} {x["best"]["ch"]:+.1f}%">'
+                   f'<span class="nm">{e(x["name"])}</span><span class="tk3">{e(x["lead"]["t"])}</span><div class="tr"><i class="{"u" if x["ch"] >= 0 else "d"}" style="width:{max(abs(x["ch"]) / mx * 100, 1.5):.0f}%"></i></div>'
+                   f'<b class="{"up" if x["ch"] > 0 else "down" if x["ch"] < 0 else ""}">{x["ch"]:+.1f}%</b></div>' for x in ths)
+    return ('<section class="card thc"><div class="ch"><h2>주도 테마 <span>1일 · 대장주</span></h2><button class="lk" onclick="openTab(\'themes\',true)">전체 ›</button></div>' + rows + '</section>')
+
+
+def kst_hm(iso) -> str:
+    try:
+        return datetime.fromisoformat(str(iso).replace("Z", "+00:00")).astimezone(KST).strftime("%H:%M")
+    except ValueError:
+        return ""
+
+
+def news_card(d, n=6) -> str:
+    shown = leads(d.get("news", []))
+    top = [x for x in shown if x.get("top") or x.get("brk")] or [x for x in shown if x.get("imp", 0) >= 3]
+    li = []
+    for x in top[:n]:
+        t = e(x.get("ko") or x.get("title"))
+        t = f'<a href="{e(x["link"])}" target="_blank" rel="noopener">{t}</a>' if x.get("link") else t
+        why = f'<div class="w">{e(x["why"])}</div>' if x.get("why") else ""
+        src = e(x.get("source")) + (f' 외 {x["more"]}곳' if x.get("more") else "")
+        badge = f'<span class="brk" title="{e(x["brk"])}">속보</span>' if x.get("brk") else ""
+        li.append(f'<li class="{"hot" if x.get("brk") else ""}">{badge}<div><div class="t">{t}</div>{why}<div class="o">{kst_hm(x.get("time"))} · {src}</div></div></li>')
+    empty = none_or_fail(d, "뉴스", "주요 뉴스를 고르지 못했어요. 전체 보기에서 확인해 주세요.", "li")
+    return (f'<section class="card nwc"><div class="ch"><h2>뉴스</h2><button class="lk" onclick="openTab(\'news\',true)">전체 {len(shown)}건 ›</button></div>'
+            f'<ul class="nw">{"".join(li) or empty}</ul></section>')
+
+
+def tonight_card(d, n=7) -> str:
+    """다음에 열리는 미국 장의 일정. 바로 다음 날이면 '오늘 밤', 주말·휴일이 끼면 '다음 장'."""
+    try:
+        base = date.fromisoformat(d.get("market_date"))
+    except (TypeError, ValueError):
+        return ""
+    nxt = base + timedelta(days=1)
+    while nxt.weekday() >= 5 or nxt.isoformat() in HOLIDAYS:
+        nxt += timedelta(days=1)
+    ev = [x for x in d.get("events", []) if x["d"] == nxt.isoformat() and x["type"] != "holiday"]
+    ev.sort(key=lambda x: (x["type"] == "earn", x.get("time") or "", -x["imp"]))
+    big = [x for x in ev if x["imp"] >= 2 or x["type"] != "earn"]
+    rows = []
+    for x in big[:n]:
+        when = (x.get("time") or "").split(" ")[-1] or (x["sub"].split(" · ")[-1].split(" (")[0] if x["type"] == "earn" and " · " in x["sub"] else "")
+        name = x["title"] + (f' ({x["sub"].split(" · ")[0]})' if x["type"] == "earn" and x.get("sub") else "")
+        rows.append(f'<div class="tn8"><span class="when">{e(when or "종일")}</span><span>{e(name)}</span>{"<em>중요</em>" if x["imp"] >= 3 else ""}</div>')
+    rest = len(ev) - len(big[:n])
+    more = f'<p class="sub">그 밖의 일정 {rest}건은 전체 일정에 있어요.</p>' if rest > 0 else ""
+    title = "오늘 밤 일정" if (nxt - base).days == 1 else "다음 장 일정"
+    return (f'<section class="card evc"><div class="ch"><h2>{title} <span>{nice_date(nxt.isoformat())} · 한국 시간</span></h2><button class="lk" onclick="openTab(\'calendar\',true)">전체 ›</button></div>'
+            f'{"".join(rows) or none_or_fail(d, "일정", "큰 일정이 없어요.")}{more}</section>')
 
 
 def panel_market(d):
-    """넓은 화면에서는 왼쪽(오늘 이야기)과 오른쪽(숫자판) 두 칸, 휴대폰에서는 한 줄로 이어짐."""
-    st = d.get("story") or {}
-    P, S = [], []
-    news = d.get("news", [])
+    """오늘의 한 줄 → 지수 차트 → 히트맵 → 지수 → 심리 → 테마 → 뉴스 → 일정 → 나머지(접힘). 넓은 화면에서는 styles.py의 .home 칸 배치를 따름."""
+    st, news = d.get("story") or {}, d.get("news", [])
+    F = []
     summ = "".join(f'<div class="sm-row">{f"<h3>{e(h)}</h3>" if h else ""}<p>{hl(t)}</p></div>' for h, t in summary_parts(st))
     dig = "".join(f"<li>{e(x)}</li>" for x in d.get("digest", []))
     watch = "".join(f"<li>{hl(x)}</li>" for x in st.get("watch", []))
@@ -192,32 +326,18 @@ def panel_market(d):
     dig_html = f'<ul class="reasons">{dig}</ul>' if dig else ""
     if summ and dig:
         dig_html = f'<details class="more"><summary>숫자로 더 보기</summary>{dig_html}</details>'
-    P.append(f'<div class="card digest-card"><h2>오늘 증시 요약</h2>{summ}{f"<div class=pair>{extra}</div>" if extra else ""}{dig_html}'
-             '<p class="note">요약은 AI가 오늘 숫자와 뉴스 헤드라인만 근거로 썼어요. "숫자로 더 보기"는 계산으로 만든 부분이에요.</p></div>')
-    P.append(themes_card(d))
-    P.append(movers(d))
-    shown = leads(news)
-    top = [n for n in shown if n.get("top") or n.get("brk")] or [n for n in shown if n.get("imp", 0) >= 3]
-    items = "".join(news_li(n) for n in top[:8])
-    news_card = (f'<div class="card"><h2>오늘의 주요 뉴스</h2><ul class="list">{items or "<li class=empty>주요 뉴스를 고르지 못했어요. 뉴스 탭에서 전체를 볼 수 있어요.</li>"}</ul>'
-             '<button class="more-btn" onclick="openTab(\'news\',true)">뉴스 전체 보기</button></div>')
-    fg, vix = d.get("fg"), d.get("vix")
-    mood = ['<div class="card"><h2>투자 심리</h2>']
-    if fg:
-        mood.append(f'<div class="sm">{T("CNN 공포탐욕지수")}</div><div class="fg"><span class="num">{fg["score"]}</span>'
-                    f'<b>{e(fg["rating"])}</b></div><div class="meter"><i style="left:{fg["score"]}%"></i></div>'
-                    '<div class="scale"><span>0 극단적 공포</span><span>극단적 탐욕 100</span></div>'
-                    f'<div class="ago"><span>전일 {fg["prev_close"]}</span><span>1주 전 {fg["week_ago"]}</span><span>1달 전 {fg["month_ago"]}</span></div>')
-    elif "공포탐욕지수" in (d.get("failed") or []):
-        mood.append(f'<div class="sm">{T("CNN 공포탐욕지수")}</div>' + none_or_fail(d, "공포탐욕지수", ""))
-    if vix:
-        mood.append('<div class="rows" style="margin-top:8px">' +
-                    row("VIX 공포지수", num(vix["price"]), vix["chg_pct"], "VIX (변동성 지수)", "20 위면 불안, 30 위면 공포 국면") + "</div>")
-    mood.append("</div>")
-    S.append("".join(mood))
-    fut = ('<div class="card"><h2>지수 선물</h2><div class="rows">' +
-             "".join(row(q["name"], num(q["price"]), q["chg_pct"], "선물") for q in d.get("futures", [])) +
-             '</div><p class="note">선물은 거의 24시간 거래돼서 이 페이지를 만든 시점의 값이에요.</p></div>')
+    F.append('<div class="digest-card">' + fold("오늘 증시 요약", f'{summ}{f"<div class=pair>{extra}</div>" if extra else ""}{dig_html}'
+             '<p class="note">요약은 AI가 오늘 숫자와 뉴스 헤드라인만 근거로 썼어요. "숫자로 더 보기"는 계산으로 만든 부분이에요.</p>', "AI가 정리한 자세한 글") + '</div>')
+    F.append(movers(d))
+    rows = [{"label": x["name"], "value": x["chg_pct"],
+             "tip": f'{x["name"]} ({x["etf"]}) {x["chg_pct"]:+.2f}%\n대장주: ' + ", ".join(f'{l["ticker"]} {l["chg_pct"]:+.1f}%' for l in x["leaders"])}
+            for x in d.get("sectors", [])]
+    ss = sorted(d.get("sectors", []), key=lambda z: -z["chg_pct"])
+    lead = "".join(f'<tr><td>{e(x["name"])}<div class="sm">{e(x["etf"])}</div></td><td class="r">{pill(x["chg_pct"])}</td><td>' +
+                   " ".join(f'<span style="white-space:nowrap;margin-right:8px">{e(l["ticker"])} {pill(l["chg_pct"], 1)}</span>' for l in x["leaders"]) +
+                   "</td></tr>" for x in ss)
+    F.append(fold("섹터 등락", f'{diverging_bars(rows)}<details class="more"><summary>섹터별 대장주 보기</summary><div class="scroll"><table class="tbl">{lead}</table></div></details>',
+                  f'{ss[0]["name"]} {ss[0]["chg_pct"]:+.1f}% · {ss[-1]["name"]} {ss[-1]["chg_pct"]:+.1f}%' if ss else ""))
     # 금리: FRED 값 우선 (경제지표 표와 같은 값). 출처와 기준 날짜를 함께 적음
     rs = d.get("rates") or []
     rterm = {"DGS2": "2년물 국채금리", "DGS10": "10년물 국채금리", "DGS30": "국채"}
@@ -230,42 +350,26 @@ def panel_market(d):
                      f'<span class="pill {"down" if spread < 0 else "flat"}">{"역전" if spread < 0 else "정상"}</span></div>')
     if not rates:
         rates = [none_or_fail(d, "FRED 지표", "자료가 없어요.")]
+    F.append(fold("금리", f'<div class="rows">{"".join(rates)}</div>'
+                  '<p class="note">금리 변화는 bp(0.01%p) 단위로, 기준 날짜와 그 전 거래일을 비교한 값이에요. FRED(세인트루이스 연은) 공식 값을 먼저 쓰고, 못 받았을 때만 야후 값을 써요. FRED는 하루쯤 늦게 올라와서 주가와 기준 날짜가 다를 수 있어요. 2년물은 연준 금리 기대를, 10·30년물은 경기·물가·재정 기대를 반영해요.</p>',
+                  " · ".join(f'{r["short"]} {r["value"]:.2f}%' for r in rs[:2])))
+    fut = d.get("futures", [])
+    F.append(fold("지수 선물", '<div class="rows">' + ("".join(row(q["name"], num(q["price"]), q["chg_pct"], "선물") for q in fut) or none_or_fail(d, "가격 수집", "자료가 없어요.")) +
+                  '</div><p class="note">선물은 거의 24시간 거래돼서 이 페이지를 만든 시점의 값이에요.</p>', f'{fut[0]["name"]} {fut[0]["chg_pct"]:+.2f}%' if fut else ""))
     terms = {"DX-Y.NYB": "달러인덱스 (DXY)", "KRW=X": "원/달러 환율", "CL=F": "WTI 유가", "GC=F": "금"}
-    others = "".join(row(q["name"], num(q["price"]), q["chg_pct"], terms.get(q["ticker"])) for q in d.get("macro_q", [])
-                     if q["ticker"] not in ("^TNX", "^TYX"))
-    S.append(f'<div class="card"><h2>금리</h2><div class="rows">{"".join(rates)}</div>'
-             '<p class="note">금리 변화는 bp(0.01%p) 단위로, 기준 날짜와 그 전 거래일을 비교한 값이에요. FRED(세인트루이스 연은) 공식 값을 먼저 쓰고, 못 받았을 때만 야후 값을 써요. FRED는 하루쯤 늦게 올라와서 주가와 기준 날짜가 다를 수 있어요. 2년물은 연준 금리 기대를, 10·30년물은 경기·물가·재정 기대를 반영해요.</p></div>'
-             f'<div class="card"><h2>달러 · 원자재</h2><div class="rows">{others}</div></div>')
-    rows = [{"label": x["name"], "value": x["chg_pct"],
-             "tip": f'{x["name"]} ({x["etf"]}) {x["chg_pct"]:+.2f}%\n대장주: ' + ", ".join(f'{l["ticker"]} {l["chg_pct"]:+.1f}%' for l in x["leaders"])}
-            for x in d.get("sectors", [])]
-    lead = "".join(f'<tr><td>{e(x["name"])}<div class="sm">{e(x["etf"])}</div></td><td class="r">{pill(x["chg_pct"])}</td><td>' +
-                   " ".join(f'<span style="white-space:nowrap;margin-right:8px">{e(l["ticker"])} {pill(l["chg_pct"], 1)}</span>' for l in x["leaders"]) +
-                   "</td></tr>" for x in sorted(d.get("sectors", []), key=lambda z: -z["chg_pct"]))
-    S.append(fut)
-    sector = (f'<div class="card"><h2>섹터 등락</h2>{diverging_bars(rows)}'
-             f'<details class="more"><summary>섹터별 대장주 보기</summary><div class="scroll"><table class="tbl">{lead}</table></div></details></div>')
-    g = [{"label": q["name"], "value": q["chg_pct"], "tip": f'{q["name"]} {num(q["price"])}\n{q["date"]} 기준'} for q in d.get("global", [])]
-    P.append(f'<div class="cards2">{sector}<div class="card"><h2>세계 증시</h2>{diverging_bars(g)}<p class="note">아시아·유럽은 각 시장의 마지막 거래일 기준이에요.</p></div></div>')
-    P.append(news_card)
-    return f'<div class="split2"><div>{"".join(P)}</div><div>{"".join(S)}</div></div>'
+    oq = [q for q in d.get("macro_q", []) if q["ticker"] not in ("^TNX", "^TYX")]
+    F.append(fold("달러 · 원자재 · 비트코인", f'<div class="rows">{"".join(row(q["name"], num(q["price"]), q["chg_pct"], terms.get(q["ticker"])) for q in oq)}</div>',
+                  " · ".join(f'{q["name"]} {q["chg_pct"]:+.1f}%' for q in oq if q["ticker"] in ("CL=F", "BTC-USD"))))
+    gq = d.get("global", [])
+    g = [{"label": q["name"], "value": q["chg_pct"], "tip": f'{q["name"]} {num(q["price"])}\n{q["date"]} 기준'} for q in gq]
+    F.append(fold("세계 증시", f'{diverging_bars(g)}<p class="note">아시아·유럽은 각 시장의 마지막 거래일 기준이에요.</p>', " · ".join(f'{q["name"]} {q["chg_pct"]:+.1f}%' for q in gq[:2])))
+    demo = ('<div class="demo"><b>샘플 화면이에요.</b> 숫자와 뉴스는 화면 확인용 가짜 데이터라 실제 시장과 관계없어요.</div>' if d.get("demo") else "")
+    return (f'{demo}<div class="home">{one_line(d)}{index_chart_card(d)}{heat_card(d)}{index_list(d)}{mood_card(d)}{themes_card(d)}{news_card(d)}{tonight_card(d)}</div>'
+            f'<h2 class="more-h">더 자세히</h2><div class="folds">{"".join(F)}</div>')
 
 
 THEME_NOTE = ('테마 수익률은 테마 안 종목들의 수익률을 똑같은 비중으로 평균한 값이에요. 대장주는 시가총액이 가장 큰 종목이에요. '
               '한 종목이 여러 테마에 들어갈 수 있어서 거래대금을 모두 더하면 실제보다 커요. 종목 묶음은 config.yaml의 themes에서 바꿀 수 있어요.')
-
-
-def themes_card(d, n=3) -> str:
-    """시장 탭: 오늘 수익률 상위 테마 요약."""
-    ths = (d.get("themes") or [])[:n]
-    if not ths:
-        return ""
-    week = lambda x: "-" if x["w"] is None else f'{x["w"]:+.1f}%'  # noqa: E731
-    rows = "".join(f'<div class="row"><div class="nm"><b>{i}. {e(x["name"])}</b><div class="sm">대장주 {e(x["lead"]["t"])} {x["lead"]["ch"]:+.1f}% · '
-                   f'오늘 1위 {e(x["best"]["t"])} {x["best"]["ch"]:+.1f}%</div></div>'
-                   f'<div class="vl"><div class="mini">1주 {week(x)}</div></div>{pill(x["ch"])}</div>' for i, x in enumerate(ths, 1))
-    return (f'<div class="card"><h2>오늘의 주도테마</h2><div class="rows">{rows}</div>'
-            '<button class="more-btn" onclick="openTab(\'themes\',true)">테마 전체 보기</button></div>')
 
 
 def theme_news_card(d) -> str:
@@ -361,14 +465,10 @@ def panel_discover():
 def panel_stock(d):
     big = sorted((r for r in d.get("uni_rows", []) if not r.get("etf") and r.get("c")), key=lambda r: -r["c"])[:10]
     chips = "".join(f'<button class="chip" data-go-stock="{e(r["t"])}">{e(r["t"])}</button>' for r in big)
-    return (STOCK_SEG.format("true", "false") + f'<div class="card"><div class="search">{SEARCH_SVG}<input id="sq" type="search" placeholder="종목 찾기 (예: NVDA, Tesla, 코카콜라는 KO)" autocomplete="off" aria-label="종목 검색"></div>'
+    return (f'<div class="card"><div class="search">{SEARCH_SVG}<input id="sq" type="search" placeholder="종목 찾기 (예: NVDA, Tesla, 코카콜라는 KO)" autocomplete="off" aria-label="종목 검색"></div>'
             f'<div class="suggest" id="sq-box" hidden></div><div class="chips" style="margin-bottom:0">{chips}</div>'
             '<p class="note">S&P500·나스닥100·다우·주요 ETF·인기 종목 약 650개 안에서 찾아요. 회사 소개, 돈 버는 방법, 재무지표, 실적 발표일, 공시, 뉴스를 한 화면에 모았어요.</p></div>'
             '<div id="stock-body"></div>')
-
-
-STOCK_SEG = ('<div class="seg wide e-top"><button onclick="openTab(\'stock\',true)" aria-pressed="{0}">종목 찾기</button>'
-             '<button onclick="openTab(\'etf\',true)" aria-pressed="{1}">ETF 투자</button></div>')
 
 
 def panel_etf(d):
@@ -376,7 +476,7 @@ def panel_etf(d):
     cats = (d.get("etf") or {}).get("cats") or []
     chips = lambda a: "".join(f'<button class="chip" data-{a}="{e(c["k"])}" aria-pressed="false">{e(c["k"])}</button>' for c in cats)  # noqa: E731
     yrs = "".join(f'<option value="{v}">{t}</option>' for v, t in (("1", "1년"), ("3", "3년"), ("5", "5년"), ("10", "10년"), ("20", "20년"), ("x", "직접 입력")))
-    return (STOCK_SEG.format("false", "true") + '<div class="e-grid"><div class="card e-in"><h2>적립식 계산기</h2>'
+    return ('<div class="e-grid"><div class="card e-in"><h2>적립식 계산기</h2>'
             '<div class="e-lab"><span>무엇을 · 최대 3개 비교</span><span id="e-cnt"></span></div><div class="e-sel" id="e-sel"></div><p class="e-info" id="e-msg" role="status"></p>'
             f'<div class="e-pick" id="e-pick" hidden><div class="search">{SEARCH_SVG}<input id="e-q" type="search" placeholder="티커나 이름 (예: 테슬라, JEPI)" autocomplete="off" aria-label="담을 종목 검색"></div>'
             f'<div class="chips e-cats">{chips("ecat")}</div><p class="sub" id="e-note"></p><p class="e-warn" id="e-warn" hidden></p><div class="e-items" id="e-items"></div></div>'
@@ -440,7 +540,7 @@ def panel_news(d):
          '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="nq" type="search" placeholder="뉴스 검색 (예: 엔비디아, 금리)" autocomplete="off" aria-label="뉴스 검색"></div>'
          '<div class="chips" id="n-chips"></div><div class="toolbar"><label class="toggle"><input type="checkbox" id="n-brk">속보만 보기</label><label class="toggle"><input type="checkbox" id="n-imp">중요한 것만</label><span class="mini" id="n-count"></span></div>'
          '<ul class="list" id="n-list"></ul><p class="note">최근 30시간 동안 CNBC, 마켓워치, WSJ, 야후, 나스닥닷컴, 인베스팅닷컴, 시킹알파에 올라온 헤드라인을 '
-         '빠짐없이 모아 AI가 번역하고 분류했어요. 같은 사건을 여러 언론이 다루면 하나로 묶고 "외 N곳"으로 표시해요. 누르면 다른 언론 기사도 볼 수 있어요. 🚨속보는 이 페이지를 만든 시각 기준으로, 제목에 속보 표시(BREAKING 등)가 있거나, 1시간 안에 나온 중요 뉴스이거나, 연준 금리결정·물가·고용·관세·거래정지·대형주 실적 같은 사건이에요. 중요한 기사는 원문으로 확인하세요.</p></div>']
+         '빠짐없이 모아 AI가 번역하고 분류했어요. 같은 사건을 여러 언론이 다루면 하나로 묶고 "외 N곳"으로 표시해요. 누르면 다른 언론 기사도 볼 수 있어요. 속보는 이 페이지를 만든 시각 기준으로, 제목에 속보 표시(BREAKING 등)가 있거나, 1시간 안에 나온 중요 뉴스이거나, 연준 금리결정·물가·고용·관세·거래정지·대형주 실적 같은 사건이에요. 중요한 기사는 원문으로 확인하세요.</p></div>']
     P.insert(0, '<div class="split2"><div>')
     P.append("</div><div>")
     fed = []
@@ -643,15 +743,16 @@ def compact_opt(opts, only=None):
     return out
 
 
-TABS = [("market", "시장", "M3 12l3-3 4 4 7-8 4 4"), ("heatmap", "히트맵", "M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"),
-        ("rank", "순위", "M5 20V10M12 20V4M19 20v-7"), ("themes", "주도테마", "M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-6 1-10z"), ("stock", "종목", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"),
-        ("etf", "ETF 투자", "M4 19h16M5 15l4-4 4 3 6-8M15 6h4v4"),
-        ("discover", "발굴", "M12 3l2.5 6H21l-5 4 2 7-6-4-6 4 2-7-5-4h6.5z"), ("options", "옵션", "M4 18c4 0 4-12 8-12s4 12 8 12"),
-        ("calendar", "일정", "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5"), ("news", "뉴스·연준", "M5 5h14v14H5zM8 9h8M8 13h8M8 17h5"),
-        ("flows", "공시·수급", "M7 4h7l4 4v12H7zM14 4v4h4"), ("portfolio", "내 포트폴리오", "M12 3a9 9 0 1 0 9 9h-9z M14 3.2A9 9 0 0 1 20.8 10H14z"),
-        ("glossary", "용어사전", "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11")]
-A_NAV = ["market", "heatmap", "rank", "news"]  # 휴대폰 아래쪽 메뉴에 바로 보이는 탭 (나머지는 더보기)
-B_NAV = ["market", "heatmap", "stock", "portfolio"]
+# 메뉴 5개: (이름, 아이콘, 안에 들어가는 화면들). 첫 번째 화면이 메뉴를 눌렀을 때 열림
+GROUPS = [("시장", "M3 12l3-3 4 4 7-8 4 4", [("market", "오늘 시장"), ("heatmap", "히트맵"), ("themes", "주도테마")]),
+          ("종목", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4", [("stock", "종목 찾기"), ("etf", "ETF 투자"), ("rank", "순위"), ("discover", "발굴"), ("options", "옵션")]),
+          ("정보", "M5 5h14v14H5zM8 9h8M8 13h8M8 17h5", [("news", "뉴스·연준"), ("calendar", "일정"), ("flows", "공시·수급")]),
+          ("내 계좌", "M12 3a9 9 0 1 0 9 9h-9z M14 3.2A9 9 0 0 1 20.8 10H14z", [("portfolio", "내 포트폴리오")]),
+          ("사전", "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11", [("glossary", "용어사전")])]
+
+MOVED = """<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미국증시 브리핑</title><meta http-equiv="refresh" content="1;url=index.html"><script>location.replace('index.html'+location.hash)</script></head>
+<body><p>화면이 하나로 합쳐졌어요. <a href="index.html">브리핑 열기</a></p></body></html>"""
 
 
 def fold_notes(page: str) -> str:
@@ -662,25 +763,6 @@ def fold_notes(page: str) -> str:
             return m[0]
         return f'<details class="hint"><summary>이 자료 설명</summary><p class="note">{m[1]}</p></details>'
     return re.sub(r'<p class="note">(.*?)</p>', fold, page, flags=re.S)
-
-
-def index_tiles(d) -> str:
-    qs = list(d.get("us", []))
-    if d.get("vix"):
-        qs.append({**d["vix"], "name": "VIX 공포지수"})
-    return "".join(f'<div class="tk"><div class="n">{e(q["name"])}</div><div class="v">{num(q["price"])}</div>{pill(q["chg_pct"])}</div>' for q in qs)
-
-
-def one_minute(d) -> str:
-    """시장 탭 맨 위 '오늘의 한 줄': 헤드라인 + 이유 3줄 + 주요 지수 4개. AI 이유가 3개보다 적으면 계산으로 만든 요약으로 채움."""
-    st = d.get("story") or {}
-    why = [with_refs(r, d.get("news", [])) for r in st.get("reasons", [])] + [e(x) for x in d.get("digest", [])]
-    by = {q["ticker"]: q for q in d.get("us", [])}
-    ix = [by[t] for t in ("^GSPC", "^IXIC", "^DJI", "^RUT") if t in by]
-    tiles = "".join(f'<div><span class="n">{e(q["name"])}</span><b>{num(q["price"])}</b>{pill(q["chg_pct"])}</div>' for q in ix)
-    return (f'<div class="card m1"><h2>오늘의 한 줄</h2><p class="m1-h">{e(st.get("headline") or "오늘의 미국증시")}</p>'
-            + (f'<ul class="reasons">{"".join(f"<li>{x}</li>" for x in why[:3])}</ul>' if why else "")
-            + (f'<div class="m1-ix">{tiles}</div>' if tiles else "") + '</div>')
 
 
 def breadth(d) -> str:
@@ -694,9 +776,9 @@ def breadth(d) -> str:
 
 
 def write_manifests(out_dir) -> None:
-    """휴대폰 '홈 화면에 추가'용 앱 정보 (PWA). A안과 B안은 처음 여는 화면과 색만 달라요. 아이콘은 docs/icons."""
+    """휴대폰 '홈 화면에 추가'용 앱 정보 (PWA). manifest-b는 예전에 b.html을 추가해 둔 휴대폰용이에요. 아이콘은 docs/icons."""
     icons = [{"src": f"icons/icon-{s}.png", "sizes": f"{s}x{s}", "type": "image/png", "purpose": p} for s in (192, 512) for p in ("any", "maskable")]
-    for fname, start, color in (("manifest.webmanifest", "index.html", "#edf0f4"), ("manifest-b.webmanifest", "b.html", "#080c18")):
+    for fname, start, color in (("manifest.webmanifest", "index.html", "#f4f6fa"), ("manifest-b.webmanifest", "b.html", "#f4f6fa")):
         (out_dir / fname).write_text(json.dumps({
             "name": "미국증시 브리핑", "short_name": "미장 브리핑", "description": "매일 아침 미국 증시 요약",
             "lang": "ko", "id": start, "start_url": start, "scope": "./", "display": "standalone",
@@ -707,21 +789,15 @@ def _icon(path):
     return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg>'
 
 
-def render_page(d: dict, variant: str = "A", archive: bool = False) -> str:
+def render_page(d: dict, archive: bool = False) -> str:
     """archive=True: 보관함(docs/archive/날짜.html)용. 한 단계 안쪽 폴더라 주소 앞에 ../ 를 붙이고, 지난 브리핑이라는 안내를 보여 줌."""
     base = "../" if archive else ""
     from .sec import FORMS
-    from .styles import CSS_B
     st = d.get("story") or {}
-    headline = st.get("headline") or "오늘의 미국증시"
-    tape = index_tiles(d)
-    demo = ('<div class="demo"><b>샘플 화면이에요.</b> 숫자와 뉴스는 화면 확인용 가짜 데이터라 실제 시장과 관계없어요.</div>'
-            if d.get("demo") else "")
     past = ""
     if archive:
         past = (f'<div class="wrap"><div class="demo"><b>{nice_date(d.get("market_date"))} 브리핑이에요.</b> 그날 저장한 화면이라 숫자가 지금과 달라요. '
                 f'종목 상세와 옵션은 최신 자료예요. <a href="../index.html"><b>최신 브리핑 보기</b></a></div></div>')
-    holiday = '<span>미국 증시가 쉬는 날이라 마지막 거래일 기준이에요</span>' if d.get("holiday") else ""
     probs = d.get("problems") or []
     foot = ('<p class="note">출처: 야후파이낸스(시세·옵션·재무), CNN(공포탐욕), FRED, federalreserve.gov, SEC EDGAR(공시·13F·주식수), '
             '위키백과(지수 구성종목), openinsider, 각 언론사 RSS, NYSE(휴장일).</p>' +
@@ -745,6 +821,7 @@ def render_page(d: dict, variant: str = "A", archive: bool = False) -> str:
             f'<script type="application/json" id="tn-data">{jdump(_round_deep(d.get("theme_news") or {}))}</script>'
             f'<script type="application/json" id="etf-data">{jdump(d.get("etf") or {})}</script>'
             f'<script type="application/json" id="etfin-data">{jdump(d.get("etf_inline") or {})}</script>'
+            f'<script type="application/json" id="ix-data">{jdump(d.get("charts") or [])}</script>'
             f'<script type="application/json" id="news-data">{jdump(news)}</script>'
             f'<script type="application/json" id="fil-data">{jdump(fil)}</script>'
             f'<script type="application/json" id="forms-data">{jdump(forms)}</script>'
@@ -768,44 +845,22 @@ def render_page(d: dict, variant: str = "A", archive: bool = False) -> str:
     search_box = ('<div class="cmd" id="cmd" hidden><div class="cmd-box"><input id="cmd-q" type="search" placeholder="종목, 용어, 뉴스 검색" autocomplete="off" aria-label="통합 검색">'
                   '<div id="cmd-res"></div></div></div>')
 
-    def bottom_nav(keys):
-        nav = "".join(f'<button class="tab" data-tab="{k}" aria-selected="false">{_icon(ic)}<span>{v}</span></button>'
-                      for key in keys for k, v, ic in TABS if k == key)
-        more = "".join(f'<button class="more-item" data-more="{k}">{_icon(ic)}<span>{v}</span></button>' for k, v, ic in TABS if k not in keys)
-        return (f'<nav class="bnav" aria-label="구역">{nav}<button class="tab" id="more-btn" aria-selected="false">{_icon("M5 12h.01M12 12h.01M19 12h.01")}<span>더보기</span></button></nav>'
-                f'<div class="more-menu" id="more-menu" hidden>{more}</div>')
     sheet = ('<div class="scrim"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheet-body"></div></div>'
              '<div id="tip"></div>')
     head = (f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-            f'<link rel="manifest" href="{base}manifest{"-b" if variant == "B" else ""}.webmanifest"><link rel="apple-touch-icon" href="{base}icons/icon-180.png">'
+            f'<link rel="manifest" href="{base}manifest.webmanifest"><link rel="apple-touch-icon" href="{base}icons/icon-180.png">'
             f'<link rel="icon" type="image/png" href="{base}icons/icon-192.png"><meta name="mobile-web-app-capable" content="yes">'
             '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="미장 브리핑">'
-            f'<title>미국증시 브리핑 {e(d.get("market_date"))}</title><link rel="stylesheet" href="{FONT}">')
-    if variant == "B":
-        summ = summary_parts(st)
-        lead = hl(summ[0][1]) if summ else " ".join(e(x) for x in (d.get("digest") or [])[:2])
-        watch = "".join(f"<li>{e(w)}</li>" for w in st.get("watch", [])[:3])
-        return (head + '<meta name="theme-color" content="#080c18">'
-                f'<style>{CSS}{CSS_B}</style></head><body class="vB" data-tab="market">'
-                '<header class="appbar"><div class="wrap"><div class="brand"><span class="logo"></span>미국증시 브리핑</div>'
-                f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{_icon("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4")}<span>종목·용어·뉴스 검색</span></button>'
-                '<a class="switch" href="index.html">A안</a></div></header>'
-                f'<section class="hero wrap">{one_minute(d)}<div class="date"><span>{nice_date(d.get("market_date"))} 뉴욕 마감</span><span>{e(d.get("generated_kst", "")[11:])} 업데이트</span>{holiday}</div>'
-                f'<div class="ai"><div class="ai-head"><span class="ai-dot"></span>AI 브리핑</div><h1 class="headline">{e(headline)}</h1>'
-                f'<p class="ai-lead">{lead}</p>{f"<ul class=ai-watch>{watch}</ul>" if watch else ""}</div>'
-                f'<div class="tape">{tape}</div>{breadth(d)}{demo}</section>'
-                f'<main class="wrap">{panels}</main><footer class="wrap">{foot}{disc}</footer>'
-                f'{bottom_nav(B_NAV)}{search_box}'
-                f'{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script></body></html>')
-    tab_html = "".join(f'<button class="tab" data-tab="{k}" aria-selected="false">{v}</button>' for k, v, _ in TABS)
-    return (head + '<meta name="theme-color" content="#edf0f4" media="(prefers-color-scheme: light)">'
-            '<meta name="theme-color" content="#0d1320" media="(prefers-color-scheme: dark)">'
-            f'<style>{CSS}</style></head><body class="vA" data-tab="market">'
-            '<header class="appbar"><div class="wrap"><button class="brand" onclick="openTab(\'market\',true)">미국증시 브리핑</button>'
-            f'<nav class="tabs" aria-label="구역">{tab_html}</nav>'
-            f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{_icon("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4")}<span>검색</span></button></div></header>'
-            f'{past}<section class="hero wrap">{one_minute(d)}<div class="date"><span>{nice_date(d.get("market_date"))} 뉴욕 마감</span><span>{e(d.get("generated_kst", "")[11:])} 업데이트</span>{holiday}</div>'
-            f'<h1 class="headline">{e(headline)}</h1><div class="tape">{tape}</div>{breadth(d)}{demo}</section>'
-            f'<main class="wrap">{panels}</main><footer class="wrap">{foot}<p class="note"><a href="{base}b.html">어두운 화면(B안)으로 보기</a></p>{disc}</footer>'
-            f'{bottom_nav(A_NAV)}{search_box}{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script></body></html>')
+            f'<title>미국증시 브리핑 {e(d.get("market_date"))}</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="{FONT}">')
+    menu = lambda icon: "".join(f'<button class="tab" data-tab="{subs[0][0]}" data-group="{" ".join(k for k, _ in subs)}" aria-selected="false">{_icon(ic) if icon else ""}<span>{name}</span></button>'  # noqa: E731
+                                for name, ic, subs in GROUPS)
+    subnav = "".join(f'<nav class="subnav" data-sub="{" ".join(k for k, _ in subs)}" aria-label="{name} 안의 화면" hidden>' +
+                     "".join(f'<button class="stab" data-tab="{k}" aria-selected="false">{v}</button>' for k, v in subs) + "</nav>"
+                     for name, _, subs in GROUPS if len(subs) > 1)
+    return (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}</style></head><body data-tab="market">'
+            '<header class="appbar"><div class="wrap"><button class="brand" onclick="openTab(\'market\',true)">미장 브리핑</button>'
+            f'<span class="asof">{e((d.get("market_date") or "")[5:].replace("-", "."))} 마감</span><nav class="tabs" aria-label="메뉴">{menu(False)}</nav>'
+            f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{SEARCH_SVG}<span>종목·용어·뉴스 검색</span></button></div></header>'
+            f'{past}<main class="wrap">{subnav}{panels}</main><footer class="wrap">{foot}{disc}</footer>'
+            f'<nav class="bnav" aria-label="메뉴">{menu(True)}</nav>{search_box}{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script></body></html>')

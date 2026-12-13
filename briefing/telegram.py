@@ -132,7 +132,7 @@ def build_message(d: dict) -> str:
 
     if url:
         L.append(f"\n👉 <a href=\"{_e(url)}\">대시보드</a> · <a href=\"{_e(url)}#heatmap\">히트맵</a> · "
-                 f"<a href=\"{_e(url)}#discover\">종목발굴</a> · <a href=\"{_e(url)}#calendar\">일정</a> · <a href=\"{_e(url)}b.html\">B안</a>")
+                 f"<a href=\"{_e(url)}#discover\">종목발굴</a> · <a href=\"{_e(url)}#calendar\">일정</a> · <a href=\"{_e(url)}#etf\">ETF 투자</a>")
     if d.get("problems"):
         L.append(f"\n<i>일부 자료 수집 실패 {len(d['problems'])}건 (대시보드 맨 아래 참고)</i>")
     L.append(f"\n<i>※ {DISCLAIMER}</i>")

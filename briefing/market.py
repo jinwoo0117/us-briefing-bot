@@ -78,3 +78,53 @@ def get_fear_greed() -> dict:
         "week_ago": round(float(fg["previous_1_week"])),
         "month_ago": round(float(fg["previous_1_month"])),
     }
+
+
+CHART_INDICES = {"^GSPC": "S&P", "^IXIC": "나스닥", "^DJI": "다우", "SOXX": "SOXX"}
+
+
+def index_charts(frames: dict, bars: dict | None) -> list[dict]:
+    """시장 탭 지수 차트: 1일(5분)·1주(30분)·1달·1년(하루). b는 점선으로 그리는 기준값(1일이면 전일 종가).
+    frames: 일봉, bars: {티커: 5분봉 종가(뉴욕 시간)}. 5분봉을 못 받으면 1달·1년만 넣음."""
+    out = []
+    for t, name in CHART_INDICES.items():
+        if t not in frames:
+            continue
+        c = frames[t]["Close"].dropna()
+        last, day = float(c.iloc[-1]), c.index[-1].date()
+        r = lambda xs: [round(float(v), 2) for v in xs]  # noqa: E731
+        item = {"t": t, "n": name, "p": round(last, 2), "ch": round((last / float(c.iloc[-2]) - 1) * 100, 2), "r": {}}
+        s = (bars or {}).get(t)
+        if s is not None and len(s):
+            days = sorted({x.date() for x in s.index if x.date() <= day})
+            before = lambda d: c[[x.date() < d for x in c.index]]  # noqa: E731
+            for key, ds, step in (("d", days[-1:], 1), ("w", days[-5:], 6)):
+                if not ds or ds[-1] != day or not len(before(ds[0])):
+                    continue
+                x = s[[i.date() in ds for i in s.index]]
+                x = pd.concat([x.iloc[step - 1:-1:step] if step > 1 else x.iloc[:-1], x.iloc[-1:]])
+                y = r(x)
+                y[-1] = round(last, 2)  # 마지막 점은 공식 종가로
+                item["r"][key] = {"x": [i.strftime("%H:%M" if key == "d" else "%m/%d %H:%M") for i in x.index], "y": y,
+                                  "b": round(float(before(ds[0]).iloc[-1]), 2)}
+        for key, n in (("m", 21), ("y", 251)):
+            x = c.iloc[-n - 1:]
+            item["r"][key] = {"x": [i.strftime("%Y-%m-%d") for i in x.index], "y": r(x), "b": round(float(x.iloc[0]), 2)}
+        out.append(item)
+    return out
+
+
+def index_bars() -> dict:
+    """지수 차트용 5분봉 (최근 5거래일)."""
+    df = _download(CHART_INDICES, "5d", "5m", tries=3)
+    out = {}
+    for t in CHART_INDICES:
+        s = df[t]["Close"].dropna()
+        if len(s):
+            out[t] = s.tz_convert("America/New_York")
+    return out
+
+
+def sparks(frames: dict, tickers, n=22) -> dict:
+    """지수 목록의 작은 추세선 (최근 한 달 종가)."""
+    return {t: [round(float(v), 4) for v in frames[t]["Close"].dropna().iloc[-n:]] for t in tickers if t in frames}
