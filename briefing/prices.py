@@ -31,7 +31,7 @@ def download_all(tickers: list[str], period="1y", chunk=60) -> dict[str, pd.Data
             for t in part:
                 try:
                     sub = df[t] if isinstance(df.columns, pd.MultiIndex) else df
-                    sub = sub[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"])
+                    sub = sub[[c for c in ("Open", "High", "Low", "Close", "Volume", "Adj Close") if c in sub]].dropna(subset=["Close"])
                     if len(sub) >= 2:
                         out[t] = sub
                         continue

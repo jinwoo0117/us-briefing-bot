@@ -12,7 +12,7 @@ import sys
 import json as _json
 from datetime import timedelta
 
-from . import (breaking, calendar_events, caps, congress, digest, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
+from . import (breaking, calendar_events, caps, congress, digest, etf, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
                prices, screener, sec, themes, universe)
 from .render_html import render_page, write_manifests
 from .telegram import build_message, send_telegram
@@ -109,6 +109,10 @@ def collect(cfg: dict, state: dict) -> dict:
     d["_series"] = {t: {"d": [x.strftime("%Y-%m-%d") for x in frames[t].index[-252:]],
                         "c": [round(float(v), 2) for v in frames[t]["Close"].iloc[-252:]]}
                     for t in uni if t in frames}
+
+    # ETF 투자 화면: 월간 가격 파일 + 대표 목록
+    safe("적립식 월간 가격", etf.refresh, cfg, uni, ny_today.isoformat())
+    d["etf"] = safe("ETF 목록", etf.table, cfg, frames, uni, d["_fund"], etf.load, default={}) or {}
 
     for r in rows:
         f = d["_fund"].get(r["t"], {})

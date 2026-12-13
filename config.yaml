@@ -53,6 +53,166 @@ popular_etfs:
   XLB: "소재 섹터"
   XLRE: "부동산 섹터"
 
+# 'ETF 투자' 화면의 분류와 종목 목록. 종목을 넣고 빼려면 stocks 아래에서 "티커: 화면에 보일 이름" 줄만 바꾸면 됩니다
+# - note: 분류를 골랐을 때 보이는 한 줄 설명   - warn: 빨간 글씨로 보이는 위험 안내 (없어도 됨)
+# - 이름에 "2배", "3배", "-1배"처럼 배수가 들어 있으면 레버리지·인버스로 보고 장기 보유 경고를 붙입니다
+# - ETF가 아닌 개별 주식이 많은 분류에는 single: true
+# - ON처럼 YES/NO/ON/OFF로 읽힐 수 있는 티커는 따옴표로 감싸기
+etf_categories:
+  "인기":
+    note: "많은 사람이 모으는 종목이에요"
+    stocks:
+      QQQ: "나스닥100"
+      SPY: "S&P500"
+      VOO: "S&P500 (뱅가드)"
+      SCHD: "미국 배당"
+      TQQQ: "나스닥100 3배"
+      SOXL: "반도체 3배"
+      JEPI: "커버드콜 월배당"
+      NVDA: "엔비디아"
+  "지수":
+    note: "시장 전체를 따라가요. 적립식의 기본이에요"
+    stocks:
+      SPY: "S&P500"
+      VOO: "S&P500 (뱅가드)"
+      IVV: "S&P500 (블랙록)"
+      VTI: "미국 전체"
+      QQQ: "나스닥100"
+      QQQM: "나스닥100 (낮은 보수)"
+      DIA: "다우30"
+      IWM: "러셀2000 중소형"
+      RSP: "S&P500 동일비중"
+      VT: "전 세계"
+  "레버리지·인버스":
+    note: "하루 움직임의 2~3배, 또는 반대로 움직여요"
+    warn: "하루 단위로 배수를 맞추는 상품이라, 오르내림이 반복되면 지수가 제자리여도 손실이 쌓여요. 오래 들고 있으면 손실이 매우 커질 수 있어요."
+    stocks:
+      TQQQ: "나스닥100 3배"
+      QLD: "나스닥100 2배"
+      SOXL: "반도체 3배"
+      UPRO: "S&P500 3배"
+      SSO: "S&P500 2배"
+      TECL: "기술주 3배"
+      NVDL: "엔비디아 2배"
+      TSLL: "테슬라 2배"
+      SQQQ: "나스닥100 -3배"
+      SOXS: "반도체 -3배"
+      SH: "S&P500 -1배"
+  "반도체·AI":
+    note: "반도체와 인공지능 관련이에요. 오를 때도 내릴 때도 크게 움직여요"
+    stocks:
+      SOXX: "반도체"
+      SMH: "반도체 (반에크)"
+      AIQ: "AI·빅데이터"
+      BOTZ: "로봇·AI"
+      NVDA: "엔비디아"
+      AVGO: "브로드컴"
+      TSM: "TSMC"
+      AMD: "AMD"
+  "빅테크":
+    note: "미국 대형 기술주예요"
+    single: true
+    stocks:
+      AAPL: "애플"
+      MSFT: "마이크로소프트"
+      GOOGL: "알파벳(구글)"
+      AMZN: "아마존"
+      META: "메타"
+      TSLA: "테슬라"
+      NVDA: "엔비디아"
+      AVGO: "브로드컴"
+  "배당 ETF":
+    note: "배당을 꾸준히 주는 회사를 묶었어요"
+    stocks:
+      SCHD: "미국 배당"
+      VYM: "고배당"
+      HDV: "고배당 (블랙록)"
+      SPYD: "S&P500 고배당"
+      DGRO: "배당 성장"
+      VIG: "배당 성장 (뱅가드)"
+      NOBL: "배당 귀족"
+      DIVO: "배당+옵션"
+  "배당주":
+    note: "배당을 오래 이어 온 개별 회사예요. 한 회사라서 ETF보다 위험이 몰려 있어요"
+    single: true
+    stocks:
+      KO: "코카콜라"
+      PEP: "펩시코"
+      JNJ: "존슨앤드존슨"
+      PG: "P&G"
+      O: "리얼티인컴 (월배당)"
+      ABBV: "애브비"
+      MO: "알트리아"
+      VZ: "버라이즌"
+  "커버드콜·월배당":
+    note: "옵션을 팔아 분배금을 높인 상품이에요. 크게 오를 때 덜 따라가요"
+    stocks:
+      JEPI: "S&P500 커버드콜"
+      JEPQ: "나스닥 커버드콜"
+      QYLD: "나스닥100 커버드콜"
+      XYLD: "S&P500 커버드콜"
+      SPYI: "S&P500 월배당"
+      QQQI: "나스닥100 월배당"
+      DIVO: "배당+옵션"
+  "채권":
+    note: "주식이 흔들릴 때 완충 역할을 해요. 금리가 오르면 가격이 내려요"
+    stocks:
+      TLT: "미국 장기채 20년+"
+      IEF: "미국 중기채"
+      SHY: "미국 단기채"
+      SGOV: "미국 초단기채"
+      BND: "종합 채권"
+      AGG: "종합 채권 (블랙록)"
+      HYG: "하이일드 회사채"
+      TMF: "미국 장기채 3배"
+  "금·원자재":
+    note: "물가와 위기에 대비하는 자산이에요. 배당은 거의 없어요"
+    stocks:
+      GLD: "금"
+      IAU: "금 (블랙록)"
+      SLV: "은"
+      USO: "원유"
+      DBC: "원자재 묶음"
+      COPX: "구리 광산"
+  "리츠":
+    note: "부동산 임대료를 배당으로 나눠 줘요"
+    stocks:
+      VNQ: "미국 리츠"
+      SCHH: "미국 리츠 (슈왑)"
+      XLRE: "부동산 섹터"
+      O: "리얼티인컴 (월배당)"
+      PLD: "프로로지스 (물류센터)"
+  "해외":
+    note: "미국 밖 나라에 나눠 투자해요"
+    stocks:
+      VEA: "선진국"
+      VWO: "신흥국"
+      EEM: "신흥국 (블랙록)"
+      EWJ: "일본"
+      EWY: "한국"
+      INDA: "인도"
+      FXI: "중국 대형주"
+  "코인":
+    note: "비트코인·이더리움과 관련 회사예요"
+    warn: "가격 변동이 매우 커요. 반 토막 이상 떨어진 적이 여러 번 있으니 잃어도 되는 돈으로만 생각하세요."
+    stocks:
+      IBIT: "비트코인 현물"
+      FBTC: "비트코인 현물 (피델리티)"
+      ETHA: "이더리움 현물"
+      BITO: "비트코인 선물"
+      MSTR: "스트래티지"
+      COIN: "코인베이스"
+  "테마":
+    note: "특정 산업만 모았어요. 유행이 지나면 오래 내릴 수 있어요"
+    stocks:
+      URA: "우라늄·원전"
+      UFO: "우주"
+      QTUM: "양자컴퓨터"
+      ITA: "방산"
+      CIBR: "사이버보안"
+      ICLN: "클린에너지"
+      ARKK: "ARK 혁신"
+
 # 지수에 없지만 검색·발굴에 넣고 싶은 종목
 extra_stocks: [PLTR, COIN, MSTR, SMCI, ARM, TSM, ASML, SHOP, BABA, HOOD, SOFI, RIVN, LCID, MARA, RIOT,
   IONQ, RGTI, RKLB, HIMS, APP, CRWD, SNOW, NET, DDOG, U, RBLX, SNAP, PINS, NIO, PDD, NVO, SE, MELI, CELH, OKLO, SMR, CRCL]

@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 
-from . import sec
+from . import etf, sec
 from .util import PROBLEMS, ROOT, http_get
 
 CACHE = ROOT / "state" / "universe.json"
@@ -137,6 +137,10 @@ def build(cfg: dict) -> dict:
         add(t, n, "ETF", "ETF", etf=True)
     for t in cfg.get("extra_stocks", []):
         add(t, t, "", "EXTRA")
+    for c in etf.categories(cfg):  # ETF 투자 화면의 종목
+        for t, n in c["l"]:
+            if t not in uni:
+                add(t, n, *(("", "EXTRA") if c["single"] else ("ETF", "ETF")), etf=not c["single"])
     for ts in (cfg.get("themes") or {}).values():
         for t in ts:
             add(str(t), str(t), "", "EXTRA")

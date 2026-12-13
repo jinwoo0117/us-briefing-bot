@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from . import breaking, calendar_events, digest, macro, moneyflow, options, prices, screener, themes
+from . import breaking, calendar_events, digest, etf, macro, moneyflow, options, prices, screener, themes
 
 SECTORS = ["기술", "커뮤니케이션", "경기소비재", "금융", "헬스케어", "산업재", "에너지", "소재", "유틸리티", "부동산", "필수소비재"]
 
@@ -90,6 +90,9 @@ def demo_data(cfg):
         uni.setdefault(t, {"n": t + " Corp", "s": "기타", "g": [], "etf": False})
     for t, n in list(cfg["popular_etfs"].items()):
         uni[t] = {"n": n, "s": "ETF", "g": ["ETF"], "etf": True}
+    for c in etf.categories(cfg):
+        for t, n in c["l"]:
+            uni.setdefault(t, {"n": n, "s": "기타" if c["single"] else "ETF", "g": ["EXTRA" if c["single"] else "ETF"], "etf": not c["single"]})
     frames = {t: _fake_frame(rng, start=float(rng.uniform(20, 600))) for t in uni}
     met = {t: prices.metrics(f) for t, f in frames.items()}
     caps = {t: float(rng.lognormal(24.5, 1.1)) for t in uni if not uni[t]["etf"]}
@@ -101,6 +104,18 @@ def demo_data(cfg):
         if day.weekday() < 5:
             hist[day.isoformat()] = {k: int(rng.poisson(1 + (j * 5) % 9)) for j, k in enumerate(cfg["themes"])}
     d["theme_news"] = themes.trend(hist, cfg["themes"], "2026-12-11")
+    # 적립식 계산기용 가짜 월간 가격 (몇 종목만 페이지 안에 넣음)
+    r2, inl = np.random.default_rng(11), {}
+    for t, n, drift, vol, start in (("KRW=X", 276, 0.0006, 0.025, 1150.0), ("QQQ", 330, 0.011, 0.055, 40.0), ("SPY", 400, 0.008, 0.042, 44.0),
+                                    ("TQQQ", 200, 0.02, 0.16, 1.0), ("SCHD", 180, 0.008, 0.04, 12.0), ("JEPI", 79, 0.002, 0.03, 50.0), ("IBIT", 35, 0.012, 0.14, 28.0), ("NVDA", 320, 0.025, 0.13, 0.1)):
+        px = start * np.exp(np.cumsum(r2.normal(drift, vol, n)))
+        dv = px * (0.006 if t == "JEPI" else 0.0012) * (t != "KRW=X")
+        ix = pd.date_range(end="2026-12-01", periods=n, freq="MS")
+        back = np.cumprod(np.append(1, (1 - dv[1:] / px[:-1])[::-1]))[::-1]
+        inl[t] = etf.pack(pd.DataFrame({"Close": px, "Adj Close": px * back, "Dividends": dv}, index=ix))
+    d["etf_inline"] = inl
+    fees = {t: {"fin": {"netExpenseRatio": round(float(r2.uniform(0.03, 1)), 2)}} for t in etf.names(cfg)}
+    d["etf"] = etf.table(cfg, frames, uni, fees, inl.get)
     d["insider"] = {"buys": [{"date": "2026-12-11", "ticker": "SAMPLE", "company": "Sample Corp", "insider": "Jane Doe",
                               "title": "CEO", "price": "$12.30", "value": "+$1,230,000", "own_chg": "+8%", "cluster": True}],
                     "sells": [], "failed": ["매도"]}  # 수집 실패 화면도 확인

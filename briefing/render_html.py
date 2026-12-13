@@ -8,6 +8,7 @@ import re
 from datetime import date
 
 from .app_js import JS
+from .etf_js import JS_ETF
 from .breaking import leads
 from .glossary import CATEGORIES, all_terms
 from .screener import SCREENS
@@ -360,10 +361,37 @@ def panel_discover():
 def panel_stock(d):
     big = sorted((r for r in d.get("uni_rows", []) if not r.get("etf") and r.get("c")), key=lambda r: -r["c"])[:10]
     chips = "".join(f'<button class="chip" data-go-stock="{e(r["t"])}">{e(r["t"])}</button>' for r in big)
-    return (f'<div class="card"><div class="search">{SEARCH_SVG}<input id="sq" type="search" placeholder="종목 찾기 (예: NVDA, Tesla, 코카콜라는 KO)" autocomplete="off" aria-label="종목 검색"></div>'
+    return (STOCK_SEG.format("true", "false") + f'<div class="card"><div class="search">{SEARCH_SVG}<input id="sq" type="search" placeholder="종목 찾기 (예: NVDA, Tesla, 코카콜라는 KO)" autocomplete="off" aria-label="종목 검색"></div>'
             f'<div class="suggest" id="sq-box" hidden></div><div class="chips" style="margin-bottom:0">{chips}</div>'
             '<p class="note">S&P500·나스닥100·다우·주요 ETF·인기 종목 약 650개 안에서 찾아요. 회사 소개, 돈 버는 방법, 재무지표, 실적 발표일, 공시, 뉴스를 한 화면에 모았어요.</p></div>'
             '<div id="stock-body"></div>')
+
+
+STOCK_SEG = ('<div class="seg wide e-top"><button onclick="openTab(\'stock\',true)" aria-pressed="{0}">종목 찾기</button>'
+             '<button onclick="openTab(\'etf\',true)" aria-pressed="{1}">ETF 투자</button></div>')
+
+
+def panel_etf(d):
+    """적립식 계산기 + 대표 ETF 목록. 틀만 여기서 만들고 계산과 그리기는 etf_js.py가 함."""
+    cats = (d.get("etf") or {}).get("cats") or []
+    chips = lambda a: "".join(f'<button class="chip" data-{a}="{e(c["k"])}" aria-pressed="false">{e(c["k"])}</button>' for c in cats)  # noqa: E731
+    yrs = "".join(f'<option value="{v}">{t}</option>' for v, t in (("1", "1년"), ("3", "3년"), ("5", "5년"), ("10", "10년"), ("20", "20년"), ("x", "직접 입력")))
+    return (STOCK_SEG.format("false", "true") + '<div class="e-grid"><div class="card e-in"><h2>적립식 계산기</h2>'
+            '<div class="e-lab"><span>무엇을 · 최대 3개 비교</span><span id="e-cnt"></span></div><div class="e-sel" id="e-sel"></div><p class="e-info" id="e-msg" role="status"></p>'
+            f'<div class="e-pick" id="e-pick" hidden><div class="search">{SEARCH_SVG}<input id="e-q" type="search" placeholder="티커나 이름 (예: 테슬라, JEPI)" autocomplete="off" aria-label="담을 종목 검색"></div>'
+            f'<div class="chips e-cats">{chips("ecat")}</div><p class="sub" id="e-note"></p><p class="e-warn" id="e-warn" hidden></p><div class="e-items" id="e-items"></div></div>'
+            '<div class="e-row"><label><span>매달</span><span class="e-box"><input id="e-amt" type="number" inputmode="numeric" min="1" step="1" aria-label="매달 넣는 금액 (만 원)">만 원</span></label>'
+            f'<label><span>기간</span><select id="e-yrs" class="e-box">{yrs}</select></label>'
+            '<label id="e-cusw" hidden><span>몇 년</span><span class="e-box"><input id="e-cus" type="number" inputmode="numeric" min="1" max="40" step="1" aria-label="기간 (년)">년</span></label></div>'
+            '<div class="seg wide"><button data-ecur="krw" aria-pressed="true">환율 포함</button><button data-ecur="usd" aria-pressed="false">달러 기준</button></div>'
+            '<label class="toggle"><input type="checkbox" id="e-reinv">배당 재투자 (끄면 배당을 현금으로 모아요)</label>'
+            '</div><div id="e-out"></div></div>'
+            f'<div class="card"><h2>대표 ETF</h2><div class="chips">{chips("elc")}</div><p class="sub" id="el-note"></p><p class="e-warn" id="el-warn" hidden></p>'
+            '<div class="chips e-sort">' + "".join(f'<button class="chip" data-els="{k}"></button>' for k in ("y1", "off", "er")) + '</div><div id="el-list"></div>'
+            '<p class="note">1년 수익률과 12개월 적립은 달러 기준이고 배당을 다시 투자한 값이에요. 고점 대비는 52주 최고가와 마지막 종가를 비교해요. 12개월 적립은 최근 12개월 동안 매달 같은 금액을 넣었을 때의 수익률이에요. 보수는 1년 동안 떼어 가는 비용이에요.</p></div>'
+            '<div class="card"><p class="note e-disc"><b>지난 기록으로 계산한 참고용이며 투자 권유가 아니에요. 세금과 수수료는 빠져 있어요.</b><br>'
+            '매달 마지막 거래일 종가에 샀다고 보고, 이번 달 값으로 평가했어요. "환율 포함"은 그때그때 환율로 환전해 사고 지금 환율로 되돌린 값, "달러 기준"은 환율이 내내 그대로였다고 본 값이에요. '
+            '원/달러 환율 기록은 2003년 12월부터 있어요. 출처: 야후파이낸스 월간 가격.</p></div>')
 
 
 def panel_calendar(d):
@@ -617,6 +645,7 @@ def compact_opt(opts, only=None):
 
 TABS = [("market", "시장", "M3 12l3-3 4 4 7-8 4 4"), ("heatmap", "히트맵", "M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"),
         ("rank", "순위", "M5 20V10M12 20V4M19 20v-7"), ("themes", "주도테마", "M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-6 1-10z"), ("stock", "종목", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"),
+        ("etf", "ETF 투자", "M4 19h16M5 15l4-4 4 3 6-8M15 6h4v4"),
         ("discover", "발굴", "M12 3l2.5 6H21l-5 4 2 7-6-4-6 4 2-7-5-4h6.5z"), ("options", "옵션", "M4 18c4 0 4-12 8-12s4 12 8 12"),
         ("calendar", "일정", "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5"), ("news", "뉴스·연준", "M5 5h14v14H5zM8 9h8M8 13h8M8 17h5"),
         ("flows", "공시·수급", "M7 4h7l4 4v12H7zM14 4v4h4"), ("portfolio", "내 포트폴리오", "M12 3a9 9 0 1 0 9 9h-9z M14 3.2A9 9 0 0 1 20.8 10H14z"),
@@ -629,7 +658,7 @@ def fold_notes(page: str) -> str:
     """긴 안내 글은 접어 두어 화면을 깔끔하게. 투자 주의 문구는 항상 보이게 둠."""
     def fold(m):
         plain = re.sub(r"<[^>]+>", "", m[1])
-        if len(plain) < 45 or any(w in plain for w in ("추천이 아니", "매매 신호", "주의:", "한 번 더 확인")):
+        if len(plain) < 45 or any(w in plain for w in ("추천이 아니", "투자 권유가 아니", "매매 신호", "주의:", "한 번 더 확인")):
             return m[0]
         return f'<details class="hint"><summary>이 자료 설명</summary><p class="note">{m[1]}</p></details>'
     return re.sub(r'<p class="note">(.*?)</p>', fold, page, flags=re.S)
@@ -643,13 +672,13 @@ def index_tiles(d) -> str:
 
 
 def one_minute(d) -> str:
-    """시장 탭 맨 위 '1분 미장': 헤드라인 + 이유 3줄 + 주요 지수 4개. AI 이유가 3개보다 적으면 계산으로 만든 요약으로 채움."""
+    """시장 탭 맨 위 '오늘의 한 줄': 헤드라인 + 이유 3줄 + 주요 지수 4개. AI 이유가 3개보다 적으면 계산으로 만든 요약으로 채움."""
     st = d.get("story") or {}
     why = [with_refs(r, d.get("news", [])) for r in st.get("reasons", [])] + [e(x) for x in d.get("digest", [])]
     by = {q["ticker"]: q for q in d.get("us", [])}
     ix = [by[t] for t in ("^GSPC", "^IXIC", "^DJI", "^RUT") if t in by]
     tiles = "".join(f'<div><span class="n">{e(q["name"])}</span><b>{num(q["price"])}</b>{pill(q["chg_pct"])}</div>' for q in ix)
-    return (f'<div class="card m1"><h2>⏱ 1분 미장</h2><p class="m1-h">{e(st.get("headline") or "오늘의 미국증시")}</p>'
+    return (f'<div class="card m1"><h2>오늘의 한 줄</h2><p class="m1-h">{e(st.get("headline") or "오늘의 미국증시")}</p>'
             + (f'<ul class="reasons">{"".join(f"<li>{x}</li>" for x in why[:3])}</ul>' if why else "")
             + (f'<div class="m1-ix">{tiles}</div>' if tiles else "") + '</div>')
 
@@ -714,6 +743,8 @@ def render_page(d: dict, variant: str = "A", archive: bool = False) -> str:
             f'<script type="application/json" id="fx-data">{jdump(next((q["price"] for q in d.get("macro_q", []) if q["ticker"] == "KRW=X"), None))}</script>'
             f'<script type="application/json" id="th-data">{jdump(_round_deep(d.get("themes") or []))}</script>'
             f'<script type="application/json" id="tn-data">{jdump(_round_deep(d.get("theme_news") or {}))}</script>'
+            f'<script type="application/json" id="etf-data">{jdump(d.get("etf") or {})}</script>'
+            f'<script type="application/json" id="etfin-data">{jdump(d.get("etf_inline") or {})}</script>'
             f'<script type="application/json" id="news-data">{jdump(news)}</script>'
             f'<script type="application/json" id="fil-data">{jdump(fil)}</script>'
             f'<script type="application/json" id="forms-data">{jdump(forms)}</script>'
@@ -726,6 +757,7 @@ def render_page(d: dict, variant: str = "A", archive: bool = False) -> str:
               f'<section class="panel" id="p-themes">{panel_themes(d)}</section>'
               f'<section class="panel" id="p-portfolio">{panel_portfolio()}</section>'
               f'<section class="panel" id="p-stock">{panel_stock(d)}</section>'
+              f'<section class="panel" id="p-etf">{panel_etf(d)}</section>'
               f'<section class="panel" id="p-discover">{panel_discover()}</section>'
               f'<section class="panel" id="p-options">{panel_options(d)}</section>'
               f'<section class="panel" id="p-calendar">{panel_calendar(d)}</section>'
@@ -765,7 +797,7 @@ def render_page(d: dict, variant: str = "A", archive: bool = False) -> str:
                 f'<div class="tape">{tape}</div>{breadth(d)}{demo}</section>'
                 f'<main class="wrap">{panels}</main><footer class="wrap">{foot}{disc}</footer>'
                 f'{bottom_nav(B_NAV)}{search_box}'
-                f'{sheet}{data}<script>{JS}</script></body></html>')
+                f'{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script></body></html>')
     tab_html = "".join(f'<button class="tab" data-tab="{k}" aria-selected="false">{v}</button>' for k, v, _ in TABS)
     return (head + '<meta name="theme-color" content="#edf0f4" media="(prefers-color-scheme: light)">'
             '<meta name="theme-color" content="#0d1320" media="(prefers-color-scheme: dark)">'
@@ -776,4 +808,4 @@ def render_page(d: dict, variant: str = "A", archive: bool = False) -> str:
             f'{past}<section class="hero wrap">{one_minute(d)}<div class="date"><span>{nice_date(d.get("market_date"))} 뉴욕 마감</span><span>{e(d.get("generated_kst", "")[11:])} 업데이트</span>{holiday}</div>'
             f'<h1 class="headline">{e(headline)}</h1><div class="tape">{tape}</div>{breadth(d)}{demo}</section>'
             f'<main class="wrap">{panels}</main><footer class="wrap">{foot}<p class="note"><a href="{base}b.html">어두운 화면(B안)으로 보기</a></p>{disc}</footer>'
-            f'{bottom_nav(A_NAV)}{search_box}{sheet}{data}<script>{JS}</script></body></html>')
+            f'{bottom_nav(A_NAV)}{search_box}{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script></body></html>')

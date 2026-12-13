@@ -28,6 +28,7 @@ function openTab(name,push){
   const mm=$('#more-menu');if(mm)mm.hidden=true;
   if($('#more-btn'))$('#more-btn').setAttribute('aria-selected',!$('.bnav [data-tab="'+name+'"]'));
   if(name==='heatmap')drawHeat();
+  if(name==='etf'&&window.etfStart)etfStart();
 }
 // B안: 더보기 메뉴, 통합 검색
 if($('#more-btn')){$('#more-btn').onclick=e=>{e.stopPropagation();$('#more-menu').hidden=!$('#more-menu').hidden;};
@@ -314,7 +315,7 @@ async function renderStock(t){const r=U[t];const box=$('#stock-body');if(!r){box
    ${pos!=null?`<div class="range"><i style="left:${pos}%"></i></div><div class="scale"><span>52주 최저 ${num(lo)}</span><span>최고 ${num(hi)}</span></div>`:''}
    <div class="fin" style="margin-top:10px">${finRow('1주',null,pill(r.w,1))}${finRow('1달',null,pill(r.m1,1))}${finRow('3달',null,pill(r.m3,1))}${finRow('올해',null,pill(r.ytd,1))}
    ${finRow('거래대금','거래량 · 거래대금',money(r.dv))}${finRow('RSI','RSI (상대강도지수)',r.rsi?r.rsi.toFixed(0):'-')}${finRow('20일선',null,ma(20))}${finRow('50일선',null,ma(50))}${finRow('200일선',null,ma(200))}</div>
-   <div class="links" style="margin-top:12px">${o?`<button class="primary" data-act="opt" data-sym="${t}">옵션 보기</button>`:''}<button data-act="addpf" data-sym="${t}">내 포트폴리오에 추가</button><a href="https://finviz.com/quote.ashx?t=${t}" target="_blank" rel="noopener">차트 (finviz)</a>
+   <div class="links" style="margin-top:12px">${o?`<button class="primary" data-act="opt" data-sym="${t}">옵션 보기</button>`:''}<button data-act="addpf" data-sym="${t}">내 포트폴리오에 추가</button><button data-act="etfcalc" data-sym="${t}">적립식으로 계산</button><a href="https://finviz.com/quote.ashx?t=${t}" target="_blank" rel="noopener">차트 (finviz)</a>
    <a href="https://stockanalysis.com/${etf?'etf':'stocks'}/${t.toLowerCase()}/" target="_blank" rel="noopener">재무제표 원본</a><a href="https://www.tradingview.com/symbols/${t}/" target="_blank" rel="noopener">트레이딩뷰</a>
    ${s.website?`<a href="${esc(s.website)}" target="_blank" rel="noopener">회사 홈페이지</a>`:''}</div></div>`;
   if(s.px)h+=`<div class="card"><h2>1년 주가</h2>${chartPrice(s.px)}<h3>기간별 수익률 (S&P500과 비교)</h3>${chartReturns(r)}</div>`;
