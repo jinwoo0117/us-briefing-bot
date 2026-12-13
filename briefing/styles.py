@@ -349,7 +349,7 @@ details.th summary::-webkit-details-marker{display:none}
 #stock-body>.card{break-inside:avoid}
 
 /* 휴대폰: 아래 메뉴만큼 자리 비우기 */
-footer{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+footer.wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 @media (max-width:639px){#hm-secs .chip{display:none}#hm-secs .sel{display:block;width:100%;padding:10px 12px;font-size:16px}
 #p-heatmap .card:first-child{padding:12px 8px}#p-heatmap .hint{padding:0 8px}}
 @media (min-width:640px){

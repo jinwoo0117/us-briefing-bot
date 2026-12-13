@@ -6,6 +6,7 @@ import os
 import requests
 
 from .breaking import leads
+from .util import DISCLAIMER
 
 UP, DOWN = "🔺", "🔻"
 
@@ -134,6 +135,7 @@ def build_message(d: dict) -> str:
                  f"<a href=\"{_e(url)}#discover\">종목발굴</a> · <a href=\"{_e(url)}#calendar\">일정</a> · <a href=\"{_e(url)}b.html\">B안</a>")
     if d.get("problems"):
         L.append(f"\n<i>일부 자료 수집 실패 {len(d['problems'])}건 (대시보드 맨 아래 참고)</i>")
+    L.append(f"\n<i>※ {DISCLAIMER}</i>")
     return "\n".join(L)
 
 

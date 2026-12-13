@@ -12,6 +12,7 @@ from .breaking import leads
 from .glossary import CATEGORIES, all_terms
 from .screener import SCREENS
 from .styles import CSS
+from .util import DISCLAIMER
 
 GL = all_terms()
 GL_ID = {g["t"]: g["id"] for g in GL}
@@ -668,6 +669,7 @@ def render_page(d: dict, variant: str = "A") -> str:
             '위키백과(지수 구성종목), openinsider, 각 언론사 RSS, NYSE(휴장일).</p>' +
             (f'<details class="more"><summary>수집하지 못한 자료 {len(probs)}건</summary><ul class="note">' +
              "".join(f"<li>{e(p)}</li>" for p in probs) + "</ul></details>" if probs else '<p class="note">모든 자료를 정상으로 가져왔어요.</p>'))
+    disc = f'<p class="note"><b>{DISCLAIMER}</b></p>'
     scr = {"list": [{"key": k, "label": lab, "desc": desc} for k, lab, desc in SCREENS], "res": d.get("screens") or {}}
     news = [{k: n.get(k) for k in ("i", "ko", "title", "source", "link", "time", "cat", "imp", "why", "top", "brk", "also", "more", "dup_of") if n.get(k) is not None} for n in d.get("news", [])]
     fa = d.get("filings_all") or {"8-K": d.get("filings", [])}
@@ -728,7 +730,7 @@ def render_page(d: dict, variant: str = "A") -> str:
                 f'<div class="ai"><div class="ai-head"><span class="ai-dot"></span>AI 브리핑</div><h1 class="headline">{e(headline)}</h1>'
                 f'<p class="ai-lead">{lead}</p>{f"<ul class=ai-watch>{watch}</ul>" if watch else ""}</div>'
                 f'<div class="tape">{tape}</div>{breadth(d)}{demo}</section>'
-                f'<main class="wrap">{panels}</main><footer class="wrap">{foot}</footer>'
+                f'<main class="wrap">{panels}</main><footer class="wrap">{foot}{disc}</footer>'
                 f'{bottom_nav(B_NAV)}{search_box}'
                 f'{sheet}{data}<script>{JS}</script></body></html>')
     tab_html = "".join(f'<button class="tab" data-tab="{k}" aria-selected="false">{v}</button>' for k, v, _ in TABS)
@@ -740,5 +742,5 @@ def render_page(d: dict, variant: str = "A") -> str:
             f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{_icon("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4")}<span>검색</span></button></div></header>'
             f'<section class="hero wrap">{one_minute(d)}<div class="date"><span>{nice_date(d.get("market_date"))} 뉴욕 마감</span><span>{e(d.get("generated_kst", "")[11:])} 업데이트</span>{holiday}</div>'
             f'<h1 class="headline">{e(headline)}</h1><div class="tape">{tape}</div>{breadth(d)}{demo}</section>'
-            f'<main class="wrap">{panels}</main><footer class="wrap">{foot}<p class="note"><a href="b.html">어두운 화면(B안)으로 보기</a></p></footer>'
+            f'<main class="wrap">{panels}</main><footer class="wrap">{foot}<p class="note"><a href="b.html">어두운 화면(B안)으로 보기</a></p>{disc}</footer>'
             f'{bottom_nav(A_NAV)}{search_box}{sheet}{data}<script>{JS}</script></body></html>')
