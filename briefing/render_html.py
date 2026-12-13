@@ -628,6 +628,18 @@ def index_tiles(d) -> str:
     return "".join(f'<div class="tk"><div class="n">{e(q["name"])}</div><div class="v">{num(q["price"])}</div>{pill(q["chg_pct"])}</div>' for q in qs)
 
 
+def one_minute(d) -> str:
+    """시장 탭 맨 위 '1분 미장': 헤드라인 + 이유 3줄 + 주요 지수 4개. AI 이유가 3개보다 적으면 계산으로 만든 요약으로 채움."""
+    st = d.get("story") or {}
+    why = [with_refs(r, d.get("news", [])) for r in st.get("reasons", [])] + [e(x) for x in d.get("digest", [])]
+    by = {q["ticker"]: q for q in d.get("us", [])}
+    ix = [by[t] for t in ("^GSPC", "^IXIC", "^DJI", "^RUT") if t in by]
+    tiles = "".join(f'<div><span class="n">{e(q["name"])}</span><b>{num(q["price"])}</b>{pill(q["chg_pct"])}</div>' for q in ix)
+    return (f'<div class="card m1"><h2>⏱ 1분 미장</h2><p class="m1-h">{e(st.get("headline") or "오늘의 미국증시")}</p>'
+            + (f'<ul class="reasons">{"".join(f"<li>{x}</li>" for x in why[:3])}</ul>' if why else "")
+            + (f'<div class="m1-ix">{tiles}</div>' if tiles else "") + '</div>')
+
+
 def breadth(d) -> str:
     """S&P500 안에서 오른 종목과 내린 종목 수."""
     rows = [r["ch"] for r in d.get("uni_rows", []) if "SPY" in r.get("g", []) and r.get("ch") is not None]
@@ -712,7 +724,7 @@ def render_page(d: dict, variant: str = "A") -> str:
                 '<header class="appbar"><div class="wrap"><div class="brand"><span class="logo"></span>미국증시 브리핑</div>'
                 f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{_icon("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4")}<span>종목·용어·뉴스 검색</span></button>'
                 '<a class="switch" href="index.html">A안</a></div></header>'
-                f'<section class="hero wrap"><div class="date"><span>{nice_date(d.get("market_date"))} 뉴욕 마감</span><span>{e(d.get("generated_kst", "")[11:])} 업데이트</span>{holiday}</div>'
+                f'<section class="hero wrap">{one_minute(d)}<div class="date"><span>{nice_date(d.get("market_date"))} 뉴욕 마감</span><span>{e(d.get("generated_kst", "")[11:])} 업데이트</span>{holiday}</div>'
                 f'<div class="ai"><div class="ai-head"><span class="ai-dot"></span>AI 브리핑</div><h1 class="headline">{e(headline)}</h1>'
                 f'<p class="ai-lead">{lead}</p>{f"<ul class=ai-watch>{watch}</ul>" if watch else ""}</div>'
                 f'<div class="tape">{tape}</div>{breadth(d)}{demo}</section>'
@@ -726,7 +738,7 @@ def render_page(d: dict, variant: str = "A") -> str:
             '<header class="appbar"><div class="wrap"><button class="brand" onclick="openTab(\'market\',true)">미국증시 브리핑</button>'
             f'<nav class="tabs" aria-label="구역">{tab_html}</nav>'
             f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{_icon("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4")}<span>검색</span></button></div></header>'
-            f'<section class="hero wrap"><div class="date"><span>{nice_date(d.get("market_date"))} 뉴욕 마감</span><span>{e(d.get("generated_kst", "")[11:])} 업데이트</span>{holiday}</div>'
+            f'<section class="hero wrap">{one_minute(d)}<div class="date"><span>{nice_date(d.get("market_date"))} 뉴욕 마감</span><span>{e(d.get("generated_kst", "")[11:])} 업데이트</span>{holiday}</div>'
             f'<h1 class="headline">{e(headline)}</h1><div class="tape">{tape}</div>{breadth(d)}{demo}</section>'
             f'<main class="wrap">{panels}</main><footer class="wrap">{foot}<p class="note"><a href="b.html">어두운 화면(B안)으로 보기</a></p></footer>'
             f'{bottom_nav(A_NAV)}{search_box}{sheet}{data}<script>{JS}</script></body></html>')

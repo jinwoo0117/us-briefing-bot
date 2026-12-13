@@ -298,6 +298,15 @@ body:not([data-tab=market]) .hero{display:none}
 .hint .note{margin:6px 0 0;font-size:13.5px}
 .row .nm{overflow-wrap:anywhere}
 
+/* 1분 미장 */
+.m1{margin-bottom:20px}
+.m1-h{margin:0 0 4px;font-size:18px;font-weight:700;line-height:1.45;text-wrap:balance}
+.m1 .reasons li{word-break:keep-all;line-height:1.55}
+.m1-ix{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.m1-ix>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;background:var(--sunk);border-radius:12px;padding:10px 12px;min-width:0}
+.m1-ix .n{flex-basis:100%;font-size:13px;color:var(--ink2)}
+@media(min-width:760px){.m1-ix{grid-template-columns:repeat(4,1fr)}}
+
 /* 주도테마 */
 details.th summary{flex-wrap:nowrap;align-items:flex-start;gap:8px;list-style:none}
 details.th summary::-webkit-details-marker{display:none}
