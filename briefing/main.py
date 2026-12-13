@@ -12,7 +12,7 @@ import sys
 import json as _json
 from datetime import timedelta
 
-from . import (breaking, calendar_events, caps, congress, digest, options_store, feeds, fundamentals, insider, llm, macro, market, moneyflow, options,
+from . import (breaking, calendar_events, caps, congress, digest, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
                prices, screener, sec, themes, universe)
 from .render_html import render_page, write_manifests
 from .telegram import build_message, send_telegram
@@ -268,6 +268,7 @@ def main():
             json.dumps({k: d.get(k) for k in ("generated_kst", "market_date", "problems")}, ensure_ascii=False, indent=1),
             encoding="utf-8")
         save_state(state)
+        safe("짧은 리포트용 자료", lite.save, d)
     print("완료. 문제", len(PROBLEMS), "건")
 
 
