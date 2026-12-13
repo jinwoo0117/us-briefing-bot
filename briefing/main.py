@@ -164,6 +164,7 @@ def collect(cfg: dict, state: dict) -> dict:
     upcoming = "\n".join(f"{e['d']} {e['title']} {e.get('time') or ''}" for e in d["events"]
                           if e["d"] >= ny_today.isoformat() and e["imp"] >= 2)[:1500]
     story = safe("AI 시장 요약", llm.market_story, numbers_text(d) + "\n" + "\n".join(d["digest"]), heads, d["fed"], cfg, upcoming) or {}
+    story["reasons"] = [tidy_refs(x) for x in story.get("reasons") or []]
     story = keep_story(story, d.get("market_date"))
     why = {}
     for n in story.get("news", []):
@@ -206,6 +207,12 @@ def theme_news(cfg: dict, d: dict, day: str) -> dict:
     ths = cfg.get("themes") or {}
     counts = themes.count_news(ths, cfg.get("theme_keywords"), {r["t"]: r["n"] for r in d["uni_rows"]}, d["news"])
     return themes.trend(themes.save_news(day, counts, len(d["news"])), ths, day)
+
+
+def tidy_refs(text) -> str:
+    """AI가 근거 번호를 [뉴스 헤드라인 53], [38, 51]처럼 다르게 써도 [53], [38][51]로 맞춤 (그래야 기사 링크가 됨)."""
+    return re.sub(r"\[(?:[가-힣]+\s*)*#?(\d+(?:\s*,\s*(?:[가-힣]+\s*)*#?\d+)*)\]",
+                  lambda m: "".join(f"[{n}]" for n in re.findall(r"\d+", m[1])), str(text))
 
 
 def keep_story(story: dict, market_date) -> dict:
