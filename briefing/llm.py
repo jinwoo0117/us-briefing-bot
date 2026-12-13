@@ -156,6 +156,7 @@ def market_story(numbers: str, headlines: list[dict], fed: list[dict], cfg: dict
     fd = "\n".join(f"[F{i}] ({f['kind']}) {f['title']} — {f['summary'][:300]}" for i, f in enumerate(fed)) or "없음"
     prompt = f"""당신은 한국 개인투자자를 위한 미국증시 마감 브리핑 작성자입니다.
 투자자는 영어 원문을 읽기 어려워합니다. 아래 '숫자'와 '헤드라인'만 근거로 쓰고, 없는 사실은 지어내지 마세요.
+금리는 주가보다 하루쯤 늦은 값일 수 있으니, 숫자 옆의 기준 날짜가 다르면 '(12-10 기준)'처럼 날짜를 함께 쓰세요.
 근거가 부족하면 '뚜렷한 단일 원인은 확인되지 않음'이라고 쓰세요. 매수·매도 추천은 하지 마세요.
 
 [오늘 숫자]

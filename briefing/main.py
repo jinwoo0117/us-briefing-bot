@@ -33,7 +33,11 @@ def numbers_text(d: dict) -> str:
     lines = []
     for group in ("us", "futures", "macro_q"):
         for q in d.get(group) or []:
+            if q["ticker"] in ("^TNX", "^TYX"):
+                continue  # 금리는 아래에서 FRED 값으로 넣음
             lines.append(f"{q['name']}: {q['price']:,.2f} ({q['chg_pct']:+.2f}%)")
+    for r in d.get("rates") or []:
+        lines.append(f"{r['name']}: {r['value']:.2f}%" + (f" (전 거래일보다 {r['bp']:+.0f}bp)" if r["bp"] is not None else "") + f" [{r['date'][5:]} 기준]")
     if d.get("vix"):
         lines.append(f"VIX: {d['vix']['price']:.2f} ({d['vix']['chg_pct']:+.2f}%)")
     if d.get("fg"):
@@ -118,6 +122,7 @@ def collect(cfg: dict, state: dict) -> dict:
     # 4) 연준·경제지표·공시
     d["fed"] = safe("연준", macro.fed_news, default=[])
     d["fred"] = safe("FRED 지표", macro.fred_latest, cfg["fred_series"], default=[])
+    d["rates"] = macro.rates(d["fred"], d["macro_q"])
     econ = safe("발표 일정", macro.release_calendar, cfg["calendar_keywords"], 45, 7, default=[]) or []
     d["calendar"] = [c for c in econ if ny_today.isoformat() <= c["date"] <= (ny_today + timedelta(days=7)).isoformat()]
     d["events"] = safe("일정", calendar_events.build, ny_today - timedelta(days=7), ny_today + timedelta(days=45), econ,

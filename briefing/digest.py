@@ -32,11 +32,9 @@ def build(d: dict) -> list[str]:
         out.append(f"거래대금 1위: {top['t']} ${top['dv'] / 1e9:,.1f}B ({_p(top['ch'])})")
     mq = {q["ticker"]: q for q in d.get("macro_q", [])}
     bits = []
-    for t, n in (("^TNX", "10년물"), ("^TYX", "30년물")):
-        if t in mq:
-            q = mq[t]
-            prev = q["price"] / (1 + q["chg_pct"] / 100)
-            bits.append(f"{n} {q['price']:.2f}% ({(q['price'] - prev) * 100:+.0f}bp)")
+    for r in d.get("rates") or []:
+        if r["id"] != "DGS2":
+            bits.append(f"{r['short']} {r['value']:.2f}%" + (f" ({r['bp']:+.0f}bp, " if r["bp"] is not None else " (") + f"{r['date'][5:]} 기준)")
     for t, n in (("DX-Y.NYB", "달러"), ("CL=F", "유가"), ("GC=F", "금")):
         if t in mq:
             bits.append(f"{n} {_p(mq[t]['chg_pct'])}")

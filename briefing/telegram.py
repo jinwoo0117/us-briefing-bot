@@ -47,8 +47,10 @@ def build_message(d: dict) -> str:
     if extra:
         L.append("😨 " + " · ".join(extra))
     mq = {q["ticker"]: q for q in d.get("macro_q", [])}
-    parts = [f"{label} {mq[t]['price']:,.2f}({mq[t]['chg_pct']:+.1f}%)"
-             for t, label in (("^TNX", "10년물"), ("DX-Y.NYB", "달러"), ("KRW=X", "환율"), ("CL=F", "유가"), ("GC=F", "금")) if t in mq]
+    parts = [f"{r['short']} {r['value']:.2f}%" + (f"({r['bp']:+.0f}bp, " if r["bp"] is not None else "(") + f"{r['src']} {r['date'][5:]})"
+             for r in d.get("rates", []) if r["id"] == "DGS10"]
+    parts += [f"{label} {mq[t]['price']:,.2f}({mq[t]['chg_pct']:+.1f}%)"
+             for t, label in (("DX-Y.NYB", "달러"), ("KRW=X", "환율"), ("CL=F", "유가"), ("GC=F", "금")) if t in mq]
     if parts:
         L.append("💵 " + " · ".join(parts))
     secs = sorted(d.get("sectors", []), key=lambda s: -s["chg_pct"])

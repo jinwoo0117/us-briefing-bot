@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from . import calendar_events, digest, moneyflow, options, prices, screener
+from . import calendar_events, digest, macro, moneyflow, options, prices, screener
 
 SECTORS = ["기술", "커뮤니케이션", "경기소비재", "금융", "헬스케어", "산업재", "에너지", "소재", "유틸리티", "부동산", "필수소비재"]
 
@@ -125,6 +125,7 @@ def demo_data(cfg):
                   "top": i < 4} for i in range(46)]
     d["fred"] = [{"id": k, "name": n, "value": float(rng.uniform(3.5, 4.8)), "prev": float(rng.uniform(3.5, 4.8)), "date": "2026-12-10"}
                  for k, n in list(cfg["fred_series"].items())[:7]]
+    d["rates"] = macro.rates(d["fred"], d["macro_q"])
     d["calendar"] = [{"date": "2026-12-16", "name": "CPI 소비자물가"}, {"date": "2026-12-17", "name": "소매판매"}]
     items = [["실적 발표"], ["임원·이사 변동"], ["기타 중요 사항"], ["공정공시(Reg FD)"], ["주주총회 결과"], ["중요 계약 체결"]]
     tick = [t for t in uni if not uni[t]["etf"]]

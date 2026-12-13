@@ -63,6 +63,27 @@ def fred_latest(series: dict) -> list[dict]:
     return out
 
 
+# 화면에 보일 금리: (FRED 기호, 이름, 짧은 이름, 야후 기호)
+RATES = [("DGS2", "미국 2년물 금리", "2년물", None), ("DGS10", "미국 10년물 금리", "10년물", "^TNX"), ("DGS30", "미국 30년물 금리", "30년물", "^TYX")]
+
+
+def rates(fred: list[dict], macro_q: list[dict]) -> list[dict]:
+    """금리는 어디서나 같은 값을 쓰도록 여기서 한 번만 정함. FRED(공식 값) 우선, 없으면 야후.
+    bp는 바로 앞 거래일과의 차이, src·date는 화면에 적을 출처와 기준 날짜."""
+    fr, yq = {r.get("id"): r for r in fred or []}, {q["ticker"]: q for q in macro_q or []}
+    out = []
+    for sid, name, short, yt in RATES:
+        if sid in fr:
+            r = fr[sid]
+            bp = (r["value"] - r["prev"]) * 100 if r.get("prev") is not None else None
+            out.append({"id": sid, "name": name, "short": short, "value": r["value"], "bp": bp, "src": "FRED", "date": str(r["date"])})
+        elif yt in yq:
+            q = yq[yt]
+            prev = q["price"] / (1 + q["chg_pct"] / 100)
+            out.append({"id": sid, "name": name, "short": short, "value": q["price"], "bp": (q["price"] - prev) * 100, "src": "야후", "date": str(q["date"])})
+    return out
+
+
 def release_calendar(keywords: dict, days=7, back=0) -> list[dict]:
     """앞으로 days일(그리고 지난 back일) 안의 주요 지표 발표 일정."""
     start = now_utc().date() - timedelta(days=back)

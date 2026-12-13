@@ -210,27 +210,23 @@ def panel_market(d):
     fut = ('<div class="card"><h2>지수 선물</h2><div class="rows">' +
              "".join(row(q["name"], num(q["price"]), q["chg_pct"], "선물") for q in d.get("futures", [])) +
              '</div><p class="note">선물은 거의 24시간 거래돼서 이 페이지를 만든 시점의 값이에요.</p></div>')
-    # 금리: 2년(FRED) · 10년 · 30년(야후)
-    rates = []
-    fred = {r.get("id"): r for r in d.get("fred", [])}
-    if "DGS2" in fred and fred["DGS2"].get("prev") is not None:
-        r2 = fred["DGS2"]
-        rates.append(rate_row("미국 2년물 금리", r2["value"], (r2["value"] - r2["prev"]) * 100, "2년물 국채금리", f"FRED {str(r2['date'])[5:]} 기준"))
-    mq = {q["ticker"]: q for q in d.get("macro_q", [])}
-    for t, nm, term in (("^TNX", "미국 10년물 금리", "10년물 국채금리"), ("^TYX", "미국 30년물 금리", "국채")):
-        if t in mq:
-            q = mq[t]
-            prev = q["price"] / (1 + q["chg_pct"] / 100)
-            rates.append(rate_row(nm, q["price"], (q["price"] - prev) * 100, term))
-    if "DGS2" in fred and "^TNX" in mq:
-        spread = mq["^TNX"]["price"] - fred["DGS2"]["value"]
-        rates.append(f'<div class="row"><div class="nm">{T("장단기 금리차")} (10년-2년)</div><div class="vl">{spread:+.2f}%p</div>'
+    # 금리: FRED 값 우선 (경제지표 표와 같은 값). 출처와 기준 날짜를 함께 적음
+    rs = d.get("rates") or []
+    rterm = {"DGS2": "2년물 국채금리", "DGS10": "10년물 국채금리", "DGS30": "국채"}
+    rates = [rate_row(r["name"], r["value"], r["bp"], rterm[r["id"]], f'{r["src"]} {r["date"][5:]} 기준') for r in rs]
+    by = {r["id"]: r for r in rs}
+    if "DGS2" in by and "DGS10" in by:
+        spread = by["DGS10"]["value"] - by["DGS2"]["value"]
+        when = " / ".join(dict.fromkeys(f'{by[k]["src"]} {by[k]["date"][5:]} 기준' for k in ("DGS10", "DGS2")))
+        rates.append(f'<div class="row"><div class="nm">{T("장단기 금리차")} (10년-2년)<div class="sm">{when}</div></div><div class="vl">{spread:+.2f}%p</div>'
                      f'<span class="pill {"down" if spread < 0 else "flat"}">{"역전" if spread < 0 else "정상"}</span></div>')
+    if not rates:
+        rates = [none_or_fail(d, "FRED 지표", "자료가 없어요.")]
     terms = {"DX-Y.NYB": "달러인덱스 (DXY)", "KRW=X": "원/달러 환율", "CL=F": "WTI 유가", "GC=F": "금"}
     others = "".join(row(q["name"], num(q["price"]), q["chg_pct"], terms.get(q["ticker"])) for q in d.get("macro_q", [])
                      if q["ticker"] not in ("^TNX", "^TYX"))
     S.append(f'<div class="card"><h2>금리</h2><div class="rows">{"".join(rates)}</div>'
-             '<p class="note">금리 변화는 bp(0.01%p) 단위예요. 2년물은 연준 금리 기대를, 10·30년물은 경기·물가·재정 기대를 반영해요.</p></div>'
+             '<p class="note">금리 변화는 bp(0.01%p) 단위로, 기준 날짜와 그 전 거래일을 비교한 값이에요. FRED(세인트루이스 연은) 공식 값을 먼저 쓰고, 못 받았을 때만 야후 값을 써요. FRED는 하루쯤 늦게 올라와서 주가와 기준 날짜가 다를 수 있어요. 2년물은 연준 금리 기대를, 10·30년물은 경기·물가·재정 기대를 반영해요.</p></div>'
              f'<div class="card"><h2>달러 · 원자재</h2><div class="rows">{others}</div></div>')
     rows = [{"label": x["name"], "value": x["chg_pct"],
              "tip": f'{x["name"]} ({x["etf"]}) {x["chg_pct"]:+.2f}%\n대장주: ' + ", ".join(f'{l["ticker"]} {l["chg_pct"]:+.1f}%' for l in x["leaders"])}
@@ -382,9 +378,9 @@ def panel_news(d):
     fred_terms = {"DFF": "기준금리 (연방기금금리)", "DGS2": "2년물 국채금리", "DGS10": "10년물 국채금리", "T10Y2Y": "장단기 금리차",
                   "CPIAUCSL": "CPI (소비자물가지수)", "UNRATE": "실업률", "ICSA": "신규 실업수당 청구건수"}
     fr = "".join(f'<tr><td>{T(r["name"], fred_terms.get(r.get("id")))}</td><td class="r"><b>{num(r["value"])}</b></td>'
-                 f'<td class="r sm">{num(r["prev"])}</td><td class="r sm">{e(str(r["date"])[5:])}</td></tr>' for r in d.get("fred", []))
-    P.append(f'<div class="card"><h2>경제지표</h2><div class="scroll"><table class="tbl"><tr><th>지표</th><th class="r">최근</th><th class="r">직전</th><th class="r">기준일</th></tr>{fr}</table></div>'
-             '<p class="note">출처: FRED (세인트루이스 연은)</p></div>')
+                 f'<td class="r sm">{num(r["prev"])}</td><td class="r sm" style="white-space:nowrap">FRED<br>{e(str(r["date"])[5:])}</td></tr>' for r in d.get("fred", []))
+    P.append(f'<div class="card"><h2>경제지표</h2><div class="scroll"><table class="tbl"><tr><th>지표</th><th class="r">최근</th><th class="r">직전</th><th class="r">출처·기준일</th></tr>{fr}</table></div>'
+             '<p class="note">출처: FRED (세인트루이스 연은). 시장 탭의 금리도 같은 값이에요.</p></div>')
     cal = "".join(f'<div class="row"><div class="nm">{e(c["name"])}</div><div class="sm">{nice_date(c["date"])}</div></div>' for c in d.get("calendar", []))
     P.append(f'<div class="card"><h2>앞으로 7일 발표 일정</h2>{cal or none_or_fail(d, "발표 일정", "큰 지표 발표가 없어요.")}'
              f'<p class="note">{T("FOMC", "FOMC (연방공개시장위원회)")} 일정은 <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">연준 공식 달력</a>에서 확인하세요.</p></div>')
