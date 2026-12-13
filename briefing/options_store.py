@@ -4,6 +4,7 @@
 - 확장 종목: 시가총액 큰 주식·주요 ETF·인기 종목 중 '가장 오래전에 계산한 것'부터 하루 ROTATE_PER_DAY개씩, 만기 3개
   → 며칠이면 수백 종목이 채워지고, 각 종목은 며칠마다 새로 계산돼요 (화면에 기준일 표시)
 - 목록에 없는 종목은 GitHub Actions의 '옵션 즉시 계산'으로 바로 만들 수 있어요 (briefing/options_now.py)
+  → 한 번 만들면 docs/options/index.json에 등록되고, 그다음부터는 확장 종목과 함께 자동으로 갱신돼요
 """
 import json
 from datetime import date
@@ -14,6 +15,7 @@ from .util import PROBLEMS, ROOT, safe
 OUT = ROOT / "docs" / "options"
 ROTATE_PER_DAY = 80
 EXT_MIN_CAP = 3e10
+TRIED = ROOT / "state" / "options_tried.json"  # 계산에 실패한 종목: 마지막으로 시도한 날
 
 
 def compact(o: dict, asof: str) -> dict:
@@ -51,6 +53,13 @@ def save(sym: str, comp: dict, index: dict, out_dir=None):
     (d / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+def candidates(core: list[str], uni: dict, caps: dict, index: dict, tried: dict) -> list[str]:
+    """순환 계산 순서: 오래된 것부터. 실패한 종목은 시도한 날을 기준으로 줄을 서서 맨 앞을 막지 않음."""
+    ext = {t for t in uni if uni[t].get("etf") or (caps.get(t) or 0) >= EXT_MIN_CAP or "EXTRA" in uni[t].get("g", [])}
+    ext |= set(index)  # '옵션 즉시 계산'으로 한 번이라도 등록된 종목
+    return sorted(ext - set(core), key=lambda t: (max(index.get(t, "0000"), tried.get(t, "0000")), -(caps.get(t) or 0), t))
+
+
 def run(core: list[str], uni: dict, caps: dict, met: dict, ny_today: date) -> dict:
     """핵심 + 순환 계산. 반환: {티커: 원본 분석 결과} (오늘 계산한 것만)."""
     index = load_index()
@@ -61,20 +70,24 @@ def run(core: list[str], uni: dict, caps: dict, met: dict, ny_today: date) -> di
         if o:
             done[sym] = o
             save(sym, compact(o, today), index)
-    ext = [t for t in uni if t not in core and (uni[t].get("etf") or (caps.get(t) or 0) >= EXT_MIN_CAP
-                                               or "EXTRA" in uni[t].get("g", []))]
-    ext.sort(key=lambda t: (index.get(t, "0000"), -(caps.get(t) or 0)))
+    try:
+        tried = json.loads(TRIED.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        tried = {}
+    ext = candidates(core, uni, caps, index, tried)
     fails = 0
     for sym in ext[:ROTATE_PER_DAY]:
         try:
             o = options.analyze(sym, ny_today, met.get(sym, {}).get("p"), 3)
             save(sym, compact(o, today), index)
             done[sym] = o
+            tried.pop(sym, None)
             fails = 0
         except Exception as e:  # noqa: BLE001
             fails += 1
-            index.setdefault(sym, "0000")  # 옵션이 없는 종목은 뒤로 미룸
+            tried[sym] = today  # 옵션이 없는 종목은 뒤로 미룸
             if fails >= 8:
                 PROBLEMS.append(f"옵션 순환 계산: 연속 실패로 중단 ({str(e)[:60]})")
                 break
+    TRIED.write_text(json.dumps(tried, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return done
