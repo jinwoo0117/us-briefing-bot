@@ -230,6 +230,19 @@ function renderTh(){const box=$('#th-list');if(!box)return;const open=new Set([.
 $$('[data-ths]').forEach(b=>b.onclick=()=>{thKey=b.dataset.ths;$$('[data-ths]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTh();});
 renderTh();
 
+// 테마별 기사 수: 작은 막대그래프를 같은 눈금으로 나란히
+{const TN=J('tn-data'),box=$('#tn-list');
+if(box&&TN.rows){const W=300,H=40,n=TN.dates.length,bw=W/n,mx=Math.max(5,...TN.rows.flatMap(r=>r.v.map(x=>x||0)));
+  const dm=i=>`${+TN.dates[i].slice(5,7)}/${+TN.dates[i].slice(8)}`;
+  const base=r=>{let i=n-1;while(i>=0&&r.v[i]==null)i--;return [i,`${r.v[i]}건`,`${dm(i)} · 평균 ${r.avg.toFixed(1)}건`];};
+  box.innerHTML=TN.rows.map((r,k)=>{const [,a,b]=base(r);return `<div class="tn" data-k="${k}"><div class="tn-n"><b>${esc(r.name)}</b><span class="sm">${b}</span></div>
+   <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(r.name)} 기사 수: ${r.v.map((v,i)=>v==null?'':`${dm(i)} ${v}건`).filter(Boolean).join(', ')}"><line x1="0" x2="${W}" y1="${H-.5}" y2="${H-.5}" stroke="var(--line)"/>${r.v.map((v,i)=>v?`<rect x="${i*bw+1}" y="${H-1-v/mx*(H-4)}" width="${bw-2}" height="${v/mx*(H-4)}" rx="1.5" data-i="${i}"/>`:'').join('')}</svg><span class="tn-v">${a}</span></div>`;}).join('')+`<div class="tn tn-ax"><span class="tn-n"></span><span class="tn-d"><span>${dm(0)}</span><span>${dm(n-1)}</span></span><span class="tn-v"></span></div>`;
+  $$('.tn[data-k]').forEach(el=>{const r=TN.rows[+el.dataset.k],sv=el.querySelector('svg'),nm=el.querySelector('.sm'),vl=el.querySelector('.tn-v');
+    const show=e=>{const q=sv.getBoundingClientRect(),i=Math.min(n-1,Math.max(0,Math.floor((e.clientX-q.left)/q.width*n)));
+      nm.textContent=dm(i)+(r.v[i]==null?' · 기록 없음':'');vl.textContent=r.v[i]==null?'-':r.v[i]+'건';sv.querySelectorAll('rect').forEach(x=>x.classList.toggle('on',+x.dataset.i===i));};
+    const back=()=>{const [,a,b]=base(r);nm.textContent=b;vl.textContent=a;sv.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));};
+    sv.addEventListener('pointerdown',show);sv.addEventListener('pointermove',show);sv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')back();});});}}
+
 // ── 뉴스 ──
 let ncat='전체',nImp=false,nBrk=false;
 // 묶인 기사는 대표만 보이고, 속보가 맨 위 (나머지는 최신순 그대로)

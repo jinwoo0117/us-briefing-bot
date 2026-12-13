@@ -74,6 +74,23 @@ themes:
   "전기차·자율주행": [TSLA, RIVN, LCID, GM, UBER, MBLY, AUR]
   "태양광·청정에너지": [FSLR, NXT, ENPH, RUN, BE]
 
+# 뉴스 관심도를 셀 때 쓰는 테마별 영어 주제어. 위 종목의 회사 이름과 티커는 자동으로 함께 찾음
+# 앞부분만 맞아도 셈 (chip → chips, chipmaker)
+theme_keywords:
+  "AI 반도체": [semiconductor, chip, GPU, HBM, "memory price", foundry]
+  "AI 서버·데이터센터": ["data center", "data centre", "AI server", hyperscaler, "AI infrastructure", "AI capex"]
+  "AI 소프트웨어": ["AI software", "enterprise software", "software stock", SaaS, "AI agent"]
+  "전력·원전": [nuclear, uranium, "power grid", "electricity demand", utilities, reactor]
+  "양자컴퓨터": ["quantum comput", "quantum stock", qubit]
+  "우주": ["space stock", "space compan", satellite, "rocket launch", NASA, "space economy"]
+  "로봇·자동화": [robot, humanoid, "warehouse automation"]
+  "비만치료제": [obesity, "weight-loss", "weight loss", GLP-1, Wegovy, Zepbound, Ozempic, Mounjaro]
+  "비트코인·가상자산": [bitcoin, crypto, stablecoin, ethereum, blockchain]
+  "사이버보안": [cybersecurity, "cyber attack", cyberattack, ransomware, "data breach"]
+  "방산": [defense stock, "defense contractor", Pentagon, missile, drone, "military spending"]
+  "전기차·자율주행": ["electric vehicle", "EV maker", "EV sales", robotaxi, "self-driving", "autonomous driving", Waymo]
+  "태양광·청정에너지": [solar, "clean energy", "renewable energy", "fuel cell", "wind power"]
+
 # 중요 공시(8-K)는 아래 섹터 대장주 55개를 확인합니다. 더 볼 종목이 있으면 여기에 추가
 filings_extra: []
 

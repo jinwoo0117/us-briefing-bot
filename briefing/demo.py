@@ -95,6 +95,12 @@ def demo_data(cfg):
     caps = {t: float(rng.lognormal(24.5, 1.1)) for t in uni if not uni[t]["etf"]}
     d["uni_rows"] = [{"t": t, **u, "c": caps.get(t), **met[t]} for t, u in uni.items()]
     d["themes"] = themes.build(cfg["themes"], d["uni_rows"])
+    hist = {}
+    for i in range(26):  # 추이 그래프 확인용 가짜 기록 (주말은 비움)
+        day = date(2026, 12, 11) - timedelta(days=i)
+        if day.weekday() < 5:
+            hist[day.isoformat()] = {k: int(rng.poisson(1 + (j * 5) % 9)) for j, k in enumerate(cfg["themes"])}
+    d["theme_news"] = themes.trend(hist, cfg["themes"], "2026-12-11")
     d["insider"] = {"buys": [{"date": "2026-12-11", "ticker": "SAMPLE", "company": "Sample Corp", "insider": "Jane Doe",
                               "title": "CEO", "price": "$12.30", "value": "+$1,230,000", "own_chg": "+8%", "cluster": True}],
                     "sells": [], "failed": ["매도"]}  # 수집 실패 화면도 확인

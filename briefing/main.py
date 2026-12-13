@@ -176,6 +176,7 @@ def collect(cfg: dict, state: dict) -> dict:
         n["why"] = why.get(i, "")
         n["top"] = i in why
     breaking.mark(d["news"], now_utc())
+    d["theme_news"] = safe("뉴스 관심도", theme_news, cfg, d, ny_today.isoformat(), default={}) or {}
     fed_map = {f"F{i}": f for i, f in enumerate(d["fed"])}
     fed_out = []
     for f in story.get("fed", []):
@@ -198,6 +199,13 @@ def collect(cfg: dict, state: dict) -> dict:
     d["failed"] = sorted(FAILED)
     safe("회사 소개", fundamentals.profiles, d["_fund"], uni, cap)
     return d
+
+
+def theme_news(cfg: dict, d: dict, day: str) -> dict:
+    """테마별 기사 수를 오늘 기록에 더하고 최근 30일 추이를 돌려줍니다."""
+    ths = cfg.get("themes") or {}
+    counts = themes.count_news(ths, cfg.get("theme_keywords"), {r["t"]: r["n"] for r in d["uni_rows"]}, d["news"])
+    return themes.trend(themes.save_news(day, counts, len(d["news"])), ths, day)
 
 
 def keep_story(story: dict, market_date) -> dict:

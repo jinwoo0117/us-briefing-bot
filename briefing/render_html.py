@@ -267,13 +267,25 @@ def themes_card(d, n=3) -> str:
             '<button class="more-btn" onclick="openTab(\'themes\',true)">테마 전체 보기</button></div>')
 
 
+def theme_news_card(d) -> str:
+    """테마별 최근 30일 기사 수. 테마마다 작은 막대그래프 하나씩, 모두 같은 눈금."""
+    tn = d.get("theme_news") or {}
+    if not tn.get("rows"):
+        return ""
+    n_days = max(sum(v is not None for v in r["v"]) for r in tn["rows"])
+    young = f' 지금까지 {n_days}일치가 쌓였어요. 날마다 막대가 하나씩 늘어나요.' if n_days < 20 else ""
+    return (f'<div class="card"><h2>뉴스 관심도</h2><p class="sub">테마별 기사 수, 최근 30일이에요. 막대를 누르면 그날 기사 수가 나와요.{young}</p>'
+            '<div id="tn-list"></div><p class="note">대시보드가 모은 영어 뉴스 제목에 테마의 회사 이름이나 주제어(config.yaml의 theme_keywords)가 들어간 기사를 세었어요. '
+            '한 기사가 여러 테마에 들어갈 수 있어요. 막대 높이는 모든 테마가 같은 눈금이에요. 브리핑이 없는 주말·휴일은 비어 있어요.</p></div>')
+
+
 def panel_themes(d):
     if not d.get("themes"):
         return f'<div class="card"><h2>주도테마</h2>{none_or_fail(d, "주도테마", "자료가 없어요.")}</div>'
     seg = "".join(f'<button data-ths="{k}" aria-pressed="{str(i == 0).lower()}">{v}</button>'
                   for i, (k, v) in enumerate((("ch", "1일 수익률"), ("w", "1주 수익률"), ("dv", "거래대금"))))
     return (f'<div class="card"><h2>주도테마</h2><div class="seg wide">{seg}</div><p class="sub">테마를 누르면 종목별 수익률과 거래대금이 펼쳐져요.</p>'
-            f'<div id="th-list"></div><p class="note">{THEME_NOTE}</p></div>')
+            f'<div id="th-list"></div><p class="note">{THEME_NOTE}</p></div>' + theme_news_card(d))
 
 
 def panel_rank(d):
@@ -691,6 +703,7 @@ def render_page(d: dict, variant: str = "A", archive: bool = False) -> str:
             f'<script type="application/json" id="cg-data">{jdump(d.get("congress", []))}</script>'
             f'<script type="application/json" id="fx-data">{jdump(next((q["price"] for q in d.get("macro_q", []) if q["ticker"] == "KRW=X"), None))}</script>'
             f'<script type="application/json" id="th-data">{jdump(_round_deep(d.get("themes") or []))}</script>'
+            f'<script type="application/json" id="tn-data">{jdump(_round_deep(d.get("theme_news") or {}))}</script>'
             f'<script type="application/json" id="news-data">{jdump(news)}</script>'
             f'<script type="application/json" id="fil-data">{jdump(fil)}</script>'
             f'<script type="application/json" id="forms-data">{jdump(forms)}</script>'
