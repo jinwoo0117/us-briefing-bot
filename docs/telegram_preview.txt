@@ -1,72 +1,75 @@
-<b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-11 장)
-⚠️ 오늘은 미국 휴장일이라 마지막 거래일 기준입니다.
+<b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-14 장)
 
-<b>📌 기술주 반등 속 나스닥 1.09% 상승, 유가 급락</b>
-• 트럼프 대통령이 단기 지출 법안에 서명하며 정부 셧다운 위기가 공식적으로 해소되었어요 [40][53]
-• 반도체 지수(SOXX +3.89%)와 대형 기술주가 강한 매수세 속에 반등을 주도했어요 [56]
-• 국제 유가가 5.75% 급락하며 에너지 섹터가 4.81% 밀려 다우 지수에 부담을 주었어요 [25]
+<b>📌 기술주 불안과 연준 긴축 우려에 3대 지수 1%대 하락</b>
+• 빅테크 기업들의 해킹과 서비스 중단 사태가 발생하며 기술주 전반에 매도세가 번졌어요. [47]
+• 연준의 추가 금리 인상 우려가 달러 강세와 함께 증시 전반에 부담을 줬어요. [50]
+• 보잉의 엔진 수리 관련 현금 흐름 문제와 엔비디아의 매도세가 다우 하락을 이끌었어요. [49], [51]
 
 <b>지수</b>
-🔺 S&amp;P 500 7,066.17 (+0.28%)
-🔺 나스닥 23,587.96 (+1.09%)
-🔻 다우 48,993.88 (-0.31%)
-🔻 러셀2000 2,646.16 (-0.26%)
-🔺 반도체(SOXX) 133.75 (+3.89%)
-😨 VIX 23.2 (-11.4%) · 공포탐욕 24 극단적 공포
-💵 10년물 4.93%(+1bp, FRED 12-10) · 달러 105.51(-0.2%) · 환율 1,323.70(-0.2%) · 유가 77.20(-5.8%) · 금 3,743.70(-0.1%)
-🏭 강한 섹터 커뮤니케이션 +1.3% / 약한 섹터 에너지 -4.8%
+🔻 S&amp;P 500 6,984.58 (-1.15%)
+🔻 나스닥 23,308.75 (-1.18%)
+🔻 다우 48,499.55 (-1.01%)
+🔻 러셀2000 2,620.58 (-0.97%)
+🔻 반도체(SOXX) 129.36 (-3.28%)
+😨 VIX 24.6 (+5.8%) · 공포탐욕 24 극단적 공포
+💵 10년물 4.88%(-5bp, FRED 12-11) · 달러 105.90(+0.4%) · 환율 1,324.04(-0.1%) · 유가 77.31(+0.1%) · 금 3,686.50(-1.5%)
+🏭 강한 섹터 유틸리티 +0.8% / 약한 섹터 커뮤니케이션 -1.9%
 
 <b>💰 거래대금 상위</b>
-🔺 NVDA $34.8B (+1.6%)
-🔺 MU $32.8B (+6.6%)
-🔺 SPCX $31.9B (+4.0%)
-🔺 AVGO $20.9B (+8.7%)
-🔺 META $15.3B (+5.9%)
+🔻 MU $30.7B (-2.3%)
+🔻 NVDA $26.0B (-3.1%)
+🔺 SPCX $16.0B (+1.5%)
+🔻 AAPL $15.4B (-1.8%)
+🔺 TSLA $15.4B (+3.8%)
 
 <b>🔥 주도테마</b> (종목 평균)
-1. AI 반도체 +3.9%, 1주 -3.4% · 대장주 NVDA +1.6%
-2. 전기차·자율주행 +3.1%, 1주 -4.3% · 대장주 TSLA +0.4%
-3. 태양광·청정에너지 +1.1%, 1주 -7.0% · 대장주 BE -2.4%
+1. 전력·원전 +1.7%, 1주 -3.0% · 대장주 GEV +2.7%
+2. AI 소프트웨어 +0.6%, 1주 -2.2% · 대장주 MSFT -2.7%
+3. 태양광·청정에너지 +0.3%, 1주 -3.3% · 대장주 BE +0.4%
 
 <b>🔎 종목발굴</b>
-• 거래량 급증: SHOP, FER, CIEN, SPCX, FDXF
-• 골든크로스: IBM, HD, RBLX, RTX, CMG
-🎲 SPY 감마 마이너스·전환점 721 · 콜월 750 · 풋월 680 · 예상폭 ±1.2%
-🎲 QQQ 감마 마이너스·전환점 657 · 콜월 700 · 풋월 580 · 예상폭 ±1.6%
+• 거래량 급증: PFG, SKYD, LSCC, EIX
+• 골든크로스: CMG, IBM, HD, RTX, KMI
+• 임원 매수: ECX
+🎲 SPY 감마 마이너스·전환점 715 · 콜월 750 · 풋월 680 · 예상폭 ±1.2%
+🎲 QQQ 감마 마이너스·전환점 654 · 콜월 700 · 풋월 580 · 예상폭 ±1.6%
 
-<b>📰 주요 뉴스</b> (전체 82건은 대시보드)
-• <a href="https://247wallst.com/investing/2026/12/12/oil-sinks-and-exxon-mobil-falls-5-a-68-year-old-who-bought-2000-shares-the-day-the-dow-replaced-it-with-salesforce-lost-17000-and-is-still-up-225000/?.tsrc=rss">유가 급락에 엑슨모빌(XOM) 5% 하락… 다우 지수가 세일즈포스로 교체하던 날 2,000주 매수한 68세 투자자, 하루 1.7만 달러 잃었지만 여전히 22.5만 달러 수익 중</a>
-• <a href="https://seekingalpha.com/news/4681916-pepsico-board-evaluating-replacements-for-ceo-ramon-laguarta---wsj?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">펩시코(PEP) 이사회, 라몬 라구아르타 CEO 후임 인선 검토 착수 - WSJ</a> (외 1곳)
-• <a href="https://www.cnbc.com/2026/12/12/trump-signs-funding-bill-to-avoid-government-shutdown.html">트럼프, 연방정부 셧다운 막기 위한 임시 지출법안 서명</a> (외 1곳)
-• <a href="https://www.cnbc.com/2026/12/12/trump-expected-to-sign-vietnam-trade-deal-meet-xi-at-g20-summit.html">트럼프, G20 정상회의서 베트남 무역협정 서명 및 시진핑 중국 주석 회동 예정</a> (외 1곳)
-• <a href="https://finance.yahoo.com/m/c098a5d0-5f18-3ad3-9746-2afd63666f0d/dow-jones-futures%3A-market.html?.tsrc=rss">다우 선물: 오라클(ORCL)·마이크론(MU) 실적 앞두고 시장 타격… 앤스로픽·메타(META) 중심 강세주 7선</a>
-• <a href="https://www.cnbc.com/investingclub/2026/12/12/ai-financing-fears-and-a-hawkish-fed-hammer-stocks-heres-what-were-buying-and-selling.html">AI 자금 조달 우려와 매파적 연준에 증시 급락… 지금 매수·매도해야 할 종목들</a>
+<b>📰 주요 뉴스</b> (전체 86건은 대시보드)
+🚨[속보] <a href="https://www.fool.com/coverage/stock-market-today/2026/12/14/stock-market-today-dec-14-s-and-p-500-sinks-1-as-oracle-earnings-raise-the-stakes-for-micron-and-the-ai-trade/?.tsrc=rss">12월 14일 증시: S&amp;P 500 1% 하락… 오라클 실적 여파에 마이크론(MU) 및 AI 주도주 부담 가중</a>
+🚨[속보] <a href="https://www.investing.com/news/stock-market-news/india-us-likely-to-sign-trade-deal-on-monday-afternoon-ani-reports-5085641">트럼프, 수개월간의 협상 끝에 인도와 무역협정 체결할 것이라 발표</a>
+🚨[속보] <a href="https://www.fool.com/coverage/stock-market-today/2026/12/14/stock-market-today-dec-14-oracle-s-ai-revenue-surges-146-but-massive-spending-raises-questions/?.tsrc=rss">[12월 14일 증시] 오라클(ORCL) AI 매출 146% 급증, 그러나 막대한 지출에 의구심 제기</a>
+🚨[속보] <a href="https://www.marketwatch.com/story/oracles-shares-jump-after-earnings-beat-and-new-cloud-deals-4f4eb981?mod=mw_rss_topstories">오라클(ORCL), 깜짝 실적과 신규 클라우드 계약 소식에 주가 급등</a>
+• <a href="https://seekingalpha.com/news/4682381-gold-price-extends-retreat-on-strong-dollar-outlook-for-more-fed-rate-hikes?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">금값, 달러 강세 및 연준 추가 금리 인상 전망에 하락세 지속</a> (외 1곳)
+• <a href="https://www.nasdaq.com/articles/cloudflare-announces-86-bln-deal-leading-ai-company-lifts-revenue-eps-outlook">클라우드플레어(NET), 선도적 AI 기업과 86억 달러 규모 계약 발표… 매출·EPS 전망치 상향</a> (외 1곳)
+• <a href="https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-drop-hacking-214705431.html?.tsrc=rss">[속보] 해킹 및 서비스 장애 사태가 빅테크 강타하며 미국 주요 지수 하락</a>
 
-<b>📑 중요 공시</b> (전체 8-K 27건)
-• WELL: 기타 중요 사항
-• PFG: 기타 중요 사항
-• BWIN: 임원·이사 변동
-• FWRG: 임원·이사 변동
-• WHK: 중요 계약 체결
-• ISTR: 임원·이사 변동, 항목 5.04
+<b>📑 중요 공시</b> (전체 8-K 218건)
+• JNJ: 임원·이사 변동
+• KO: 임원·이사 변동
+• ORCL: 실적 발표, 기타 중요 사항
+• PM: 임원·이사 변동
+• NET: 중요 계약 체결, 공정공시(Reg FD), 기타 중요 사항
+• EQIX: 기타 중요 사항
 
 <b>🕵️ 임원 큰 매수</b>
-• SKYD +$11,000,056 (Dir)
-• SUPA +$2,500,000 (10%)
-• TEAM +$1,756,069 (CEO, Co-Founder, 10%)
+• SKYD +$4,161,592 (Dir)
+• LENZ +$2,517,172 (10%)
+• LOGC +$2,025,626 (Dir)
 
 <b>🗓 다가오는 일정</b>
-• 12/14 ORCL 실적
 • 12/15 PPI 생산자물가 (한국 12/15 22:30)
 • 12/16 소매판매 (한국 12/16 22:30)
 • 12/17 MU 실적
 • 12/17 ACN 실적
 • 12/17 CTAS 실적
 • 12/17 NKE 실적
-👀 12월 14일 오라클(ORCL) 실적 발표
-👀 12월 15일 미국 생산자물가지수(PPI) 발표
-👀 WTI 유가 77달러선 지지 여부 및 반도체주 흐름
+• 12/18 쿼드러플 위칭 (선물·옵션 동시 만기)
+👀 12월 15일 발표되는 미국 생산자물가지수(PPI)
+👀 12월 16일 발표되는 미국 소매판매 지표
+👀 12월 17일 예정된 마이크론(MU) 실적 발표
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
+
+<i>일부 자료 수집 실패 5건 (대시보드 맨 아래 참고)</i>
 
 <i>※ 이 자료는 투자 권유가 아니라 정보 제공용이에요. 투자 판단과 책임은 본인에게 있어요.</i>
