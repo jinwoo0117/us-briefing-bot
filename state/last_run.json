@@ -1,11 +1,5 @@
 {
- "generated_kst": "2026-12-15 07:51",
- "market_date": "2026-12-14",
- "problems": [
-  "뉴스 CNBC 톱뉴스: 403 Client Error: Forbidden for url: https://www.cnbc.com/id/100003114/device/rss/rss.html",
-  "뉴스 CNBC 경제: 403 Client Error: Forbidden for url: https://www.cnbc.com/id/20910258/device/rss/rss.html",
-  "뉴스 CNBC 금융: 403 Client Error: Forbidden for url: https://www.cnbc.com/id/10000664/device/rss/rss.html",
-  "뉴스 CNBC 기업실적: 403 Client Error: Forbidden for url: https://www.cnbc.com/id/15839135/device/rss/rss.html",
-  "뉴스 CNBC 테크: 403 Client Error: Forbidden for url: https://www.cnbc.com/id/19854910/device/rss/rss.html"
- ]
+ "generated_kst": "2026-12-16 07:51",
+ "market_date": "2026-12-15",
+ "problems": []
 }
