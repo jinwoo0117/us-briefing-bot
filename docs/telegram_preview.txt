@@ -1,75 +1,77 @@
-<b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-15 장)
+<b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-16 장)
 
-<b>📌 인플레 우려와 기술주 급락에 3대 지수 일제히 하락</b>
-• 근원 생산자물가 지표 불안 등 끈질긴 인플레이션 우려가 연준의 추가 금리 인상 공포를 자극했어요. [10][31][78]
-• 엔비디아가 52주 신저가를 기록하는 등 AI 및 기술주 전반에 대한 불안감이 커지며 지수를 끌어내렸어요. [17][25][31]
-• 원유 공급 과잉 우려가 지속되며 유가가 1.81% 하락하고 에너지 섹터 약세를 유발했어요. [67]
+<b>📌 기술주 반등과 대형 딜 소식에 3대 지수 상승 마감</b>
+• 애플의 마이크론 85억 달러 계약 및 스페이스X-브로드컴 협력 등 기술 딜이 AI 우려를 완화했어요. [7], [72], [29]
+• 반도체 및 메가캡 기술주의 강한 반등이 지수 전체의 상승을 견인했어요. [15], [25], [55]
+• 중동 리스크와 미국 원유 재고 감소 소식에 유가가 상승하며 에너지주가 올랐어요. [70], [71]
 
 <b>지수</b>
-🔻 S&amp;P 500 6,893.46 (-1.30%)
-🔻 나스닥 23,106.43 (-0.87%)
-🔻 다우 47,713.51 (-1.62%)
-🔻 러셀2000 2,585.55 (-1.34%)
-🔻 반도체(SOXX) 128.40 (-0.74%)
-😨 VIX 25.4 (+3.2%) · 공포탐욕 22 극단적 공포
-💵 10년물 4.86%(-2bp, FRED 12-14) · 달러 105.80(-0.1%) · 환율 1,340.01(+1.3%) · 유가 76.12(-1.8%) · 금 3,724.90(+1.0%)
-🏭 강한 섹터 부동산 -0.1% / 약한 섹터 에너지 -2.3%
+🔺 S&amp;P 500 6,974.08 (+1.17%)
+🔺 나스닥 23,448.50 (+1.48%)
+🔺 다우 47,916.42 (+0.43%)
+🔺 러셀2000 2,606.77 (+0.82%)
+🔺 반도체(SOXX) 136.84 (+6.57%)
+😨 VIX 23.8 (-6.4%) · 공포탐욕 23 극단적 공포
+💵 10년물 4.84%(-2bp, FRED 12-15) · 달러 106.59(+0.8%) · 환율 1,354.91(+2.4%) · 유가 78.72(+3.5%) · 금 3,676.50(-1.6%)
+🏭 강한 섹터 기술 +3.0% / 약한 섹터 경기소비재 -0.3%
 
 <b>💰 거래대금 상위</b>
-🔻 NVDA $35.3B (-3.6%)
-🔺 MU $31.0B (+0.5%)
-🔺 SPCX $15.6B (+1.6%)
-🔻 AAPL $13.0B (-1.5%)
-🔻 MSFT $12.9B (-1.4%)
+🔺 NVDA $37.6B (+3.4%)
+🔺 MU $34.0B (+7.9%)
+🔻 AAPL $17.7B (-0.3%)
+🔻 SPCX $17.3B (-1.4%)
+🔺 AMD $13.6B (+9.3%)
 
 <b>🔥 주도테마</b> (종목 평균)
-1. 사이버보안 +4.5%, 1주 -8.3% · 대장주 PANW +2.2%
-2. 양자컴퓨터 +2.9%, 1주 -4.3% · 대장주 IBM -1.9%
-3. AI 서버·데이터센터 +1.4%, 1주 -5.0% · 대장주 ORCL +9.9%
+1. AI 서버·데이터센터 +9.2%, 1주 +0.1% · 대장주 ORCL +3.8%
+2. AI 반도체 +6.9%, 1주 +3.4% · 대장주 NVDA +3.4%
+3. 태양광·청정에너지 +4.0%, 1주 -1.2% · 대장주 BE +7.8%
 
 <b>🔎 종목발굴</b>
-• 거래량 급증: ORCL, NET
-• 골든크로스: IBM, HD, RTX, XEL, CMG
-• 임원 매수: TEAM
-🎲 SPY 감마 마이너스·전환점 710 · 콜월 750 · 풋월 700 · 예상폭 ±1.2%
-🎲 QQQ 감마 마이너스·전환점 649 · 콜월 700 · 풋월 550 · 예상폭 ±1.5%
+• 신고가: LSCC
+• 거래량 급증: JBL, NDSN, TRMB, HAL, FDS
+• 골든크로스: HD, IBM, RTX, XEL, DUK
+• 임원 매수: PROK, SIF, TEAM, TFIN
+🎲 SPY 감마 마이너스·전환점 705 · 콜월 750 · 풋월 700 · 예상폭 ±1.1%
+🎲 QQQ 감마 마이너스·전환점 647 · 콜월 700 · 풋월 550 · 예상폭 ±1.4%
 
-<b>📰 주요 뉴스</b> (전체 133건은 대시보드)
-🚨[속보] <a href="https://www.fool.com/coverage/stock-market-today/2026/12/15/stock-market-today-dec-15-oracle-s-surge-isn-t-enough-to-overcome-sticky-inflation-data/?.tsrc=rss">12월 15일 미국 증시: 오라클(ORCL) 급등에도 꺾이지 않는 인플레이션 지표 부담에 증시 하락</a>
-🚨[속보] <a href="https://nypost.com/2026/12/15/business/dow-turns-red-for-2026-as-ai-anxieties-hammer-stock-market/?.tsrc=rss">AI 거품 및 불안감에 증시 강타… 다우 지수, 2026년 상승분 반납하며 마이너스 전환</a> (외 1곳)
-🚨[속보] <a href="https://www.marketwatch.com/story/nvidias-stock-has-officially-shed-50-in-less-than-50-trading-days-we-think-it-will-be-hard-for-a-while-781ee437?mod=mw_rss_topstories">엔비디아(NVDA) 주가, 50거래일도 안 돼 반토막: &#x27;당분간 힘든 시기 이어질 것&#x27;</a>
-🚨[속보] <a href="https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-drop-amid-221133616.html?.tsrc=rss">[속보] 핵심 생산자물가(PPI) 급등에 미 증시 전 업종 약세… 엔비디아(NVDA) 52주 신저가</a>
-🚨[속보] <a href="https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html">미국 11월 생산자물가(PPI) 0.1% 하락, 그러나 근원 PPI는 0.4% 상승</a>
-• <a href="https://www.fool.com/coverage/stock-market-today/2026/12/15/stock-market-today-dec-15-oracle-jumps-on-strong-fiscal-q2-results-and-raised-guidance/?.tsrc=rss">12월 15일 미국 증시: 오라클(ORCL), 2분기 호실적 및 실적 전망치 상향에 주가 급등</a>
-• <a href="https://www.wsj.com/finance/commodities-futures/oil-treads-water-as-supply-expectations-vie-with-war-risk-ce2c8c28?mod=rss_markets_main">원유 선물, 공급 과잉 전망에 하락세 지속</a>
+<b>📰 주요 뉴스</b> (전체 140건은 대시보드)
+🚨[속보] <a href="https://www.cnbc.com/2026/12/16/samsung-texas-chip-fab-expansion.html">삼성전자, 텍사스 투자액 1,330억 달러로 확대… 반도체 공장 3곳 추가 건설 예정</a>
+🚨[속보] <a href="https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-advance-chipmakers-215733546.html?.tsrc=rss">[속보] 미 증시, 국채 금리 상승과 달러 강세 속 반도체주 반등으로 상승</a>
+🚨[속보] <a href="https://finance.yahoo.com/m/e984e570-ded6-3ce1-bf95-659486a14b54/stock-market-today%3A-dow-snaps.html?.tsrc=rss">오늘의 증시: 다우 지수 5일 연속 하락세 마감… 가상화폐 및 주택건설주 부진</a>
+🚨[속보] <a href="https://finance.yahoo.com/markets/stocks/articles/dow-ends-5-day-losing-214227913.html?.tsrc=rss">[마감] 기술주 주도 뉴욕증시 반등… 다우지수 5일 연속 하락 끊었다</a>
+🚨[속보] <a href="https://www.marketwatch.com/story/for-the-first-time-since-1941-the-s-p-500-is-on-pace-to-book-losses-in-each-of-the-final-four-months-of-a-year-55e93c38?mod=mw_rss_topstories">S&amp;P 500 지수, 1941년 이후 처음으로 연말 4개월 연속 하락 기록할 위기</a>
+• <a href="https://www.investing.com/news/stock-market-news/spacex-partners-with-broadcom-to-develop-custom-ai-chip-reuters-reports-5091145">스페이스X, 브로드컴(AVGO)과 맞춤형 AI 칩 개발 협력… 로이터 보도</a>
+• <a href="https://www.marketwatch.com/story/microns-earnings-report-is-expected-to-show-major-growth-but-wall-street-is-jittery-beea1707?mod=mw_rss_topstories">마이크론(MU) 실적 발표 대형 성장 기대… 그러나 불안해하는 월가</a>
 
 <b>🏦 연준</b>
-• 규제 및 감독 현대화 협의 보고서 가상 아웃리치 행사 개회사
+• 보우먼 이사, 미국 경제의 교차 기류와 통화정책 전망 연설
+• 보우먼 이사, 금융안정위원회(FSB) 행사의 기조연설
 
-<b>📑 중요 공시</b> (전체 8-K 425건)
+<b>📑 중요 공시</b> (전체 8-K 388건)
 • JPM: 기타 중요 사항
-• JNJ: 임원·이사 변동
-• KO: 임원·이사 변동
-• ORCL: 실적 발표, 기타 중요 사항
-• PM: 임원·이사 변동
+• APP: 중요 계약 체결, 공정공시(Reg FD)
 • LOW: 임원·이사 변동, 항목 5.04
+• TT: 임원·이사 변동, 공정공시(Reg FD)
+• BAM: 기타 중요 사항
+• EOG: 임원·이사 변동
 
 <b>🕵️ 임원 큰 매수</b>
-• PROK +$28,749,998 (Dir, 10%)
-• HOOD +$14,941,777 (Dir)
-• SKYD +$4,161,592 (Dir)
+• FLG +$50,081,935 (Dir, 10%)
+• RBCAA +$46,345,351 (Exec CHAIR, CEO, 10%)
+• PROK +$28,749,998 (Dir, 10%) 👥
 
 <b>🗓 다가오는 일정</b>
-• 12/16 소매판매 (한국 12/16 22:30)
 • 12/17 MU 실적
 • 12/17 ACN 실적
 • 12/17 CTAS 실적
 • 12/17 NKE 실적
 • 12/18 쿼드러플 위칭 (선물·옵션 동시 만기)
 • 12/18 CCL 실적
-👀 미국 11월 PPI(생산자물가지수) 발표와 도매 물가 추이
-👀 미국 11월 소매판매 발표를 통한 소비 경기 둔화 여부 점검
-👀 12월 17일 예정된 마이크론 테크놀로지(MU) 실적 발표
+• 12/22 PAYX 실적
+👀 마이크론(MU) 및 액센추어(ACN) 실적 발표
+👀 12월 18일 쿼드러플 위칭(선물·옵션 동시 만기)
+👀 12월 23일 미국 PCE 물가지수 및 GDP 발표
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
 
