@@ -1,54 +1,54 @@
 <b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-18 장)
 
-<b>📌 다우·S&amp;P·나스닥 상승 속 마이크론 급락과 반도체 약세</b>
-• 마이크론이 실적 발표 후 급락하며 반도체 주가 전반에 하락 압력을 가했습니다. [38], [41], [69]
-• 뉴욕연은 총재가 AI발 인플레이션으로 인해 더 높은 금리가 필요할 수 있다고 언급했습니다. [40]
-• 더든 레스토랑은 우버이츠 파트너십과 올리브가든 실적 반등 소식에 상승했습니다. [39]
+<b>📌 마이크론 급락에도 뉴욕증시 일제히 반등</b>
+• 마이크론 실적 여파로 반도체주가 하락했으나 시장 전반은 강한 반등세를 보였습니다 [1][29]
+• 시스코와 포티넷 등 사이버보안주의 동반 급등세가 증시를 견인했습니다 [10][33]
+• 연말 휴장 주간을 앞두고 국채 금리가 상승세를 보였습니다 [14]
 
 <b>지수</b>
-🔺 S&amp;P 500 7,245.32 (+0.68%)
-🔺 나스닥 24,574.86 (+0.63%)
-🔺 다우 49,429.62 (+0.93%)
-🔺 러셀2000 2,682.05 (+0.53%)
-🔻 반도체(SOXX) 144.57 (-2.83%)
-😨 VIX 19.4 (-5.0%) · 공포탐욕 40 공포
-📊 200일선 위 48%(50일선 40%) · 신고가 2·신저가 0 · AAII 낙관 39%/비관 40%
-💵 10년물 4.90%(+6bp, FRED 12-16) · 달러 106.39(+0.3%) · 환율 1,343.78(-0.7%) · 유가 81.15(-0.4%) · 금 3,649.80(-2.3%)
-🏭 강한 섹터 커뮤니케이션 +1.9% / 약한 섹터 헬스케어 -0.1%
+🔺 S&amp;P 500 7,283.24 (+1.20%)
+🔺 나스닥 24,683.29 (+1.08%)
+🔺 다우 49,661.65 (+1.40%)
+🔺 러셀2000 2,690.44 (+0.85%)
+🔻 반도체(SOXX) 145.90 (-1.94%)
+😨 VIX 18.6 (-8.8%) · 공포탐욕 41 공포
+📊 200일선 위 51%(50일선 44%) · 신고가 4·신저가 0 · AAII 낙관 39%/비관 40%
+💵 10년물 4.90%(+6bp, FRED 12-16) · 달러 106.36(+0.3%) · 환율 1,343.00(-0.8%) · 유가 81.16(-0.4%) · 금 3,654.70(-2.1%)
+🏭 강한 섹터 커뮤니케이션 +2.4% / 약한 섹터 헬스케어 +0.4%
 
 <b>💰 거래대금 상위</b>
-🔻 MU $15.4B (-9.6%)
-🔻 NVDA $11.7B (-1.1%)
-🔺 AAPL $6.3B (+1.7%)
-🔺 TSLA $5.7B (+3.3%)
-🔻 SPCX $4.7B (-1.6%)
+🔻 MU $20.7B (-9.6%)
+🔻 NVDA $15.2B (-0.5%)
+🔺 AAPL $8.1B (+2.2%)
+🔺 TSLA $7.2B (+3.8%)
+🔻 SPCX $6.1B (-1.2%)
 
 <b>🔥 주도테마</b> (종목 평균)
-1. 양자컴퓨터 +7.7%, 1주 +16.9% · 대장주 IBM +3.5%
-2. 사이버보안 +7.4%, 1주 +15.9% · 대장주 PANW +7.1%
-3. AI 소프트웨어 +3.0%, 1주 +7.8% · 대장주 MSFT +2.1%
+1. 사이버보안 +7.2%, 1주 +15.6% · 대장주 PANW +7.4%
+2. 양자컴퓨터 +6.2%, 1주 +15.2% · 대장주 IBM +4.4%
+3. 전기차·자율주행 +2.7%, 1주 +2.7% · 대장주 TSLA +3.8%
 
 <b>🔎 종목발굴</b>
-• 신고가: PANW, ANET, LSCC, S
+• 신고가: PANW, CSCO, ANET, LSCC, DRI
 • 골든크로스: NXPI, SO, CVNA, XEL, GD
-🎲 SPY 감마 플러스·전환점 719 · 콜월 750 · 풋월 680 · 예상폭 ±1.0%
-🎲 QQQ 감마 플러스·전환점 663 · 콜월 700 · 풋월 610 · 예상폭 ±1.4%
+🎲 SPY 감마 플러스·전환점 722 · 콜월 750 · 풋월 680 · 예상폭 ±0.9%
+🎲 QQQ 감마 플러스·전환점 666 · 콜월 700 · 풋월 610 · 예상폭 ±0.5%
 
-<b>📰 주요 뉴스</b> (전체 127건은 대시보드)
-🚨[속보] <a href="https://www.cnbc.com/2026/12/18/an-eerie-similarity-to-1929-emerges-as-markets-head-toward-record-breaking-options-expiry.html">사상 최대 규모의 옵션 만기일 앞두고 1929년 대공황과의 섬뜩한 유사점 부각</a>
-🚨[속보] <a href="https://247wallst.com/investing/2026/12/18/sp-500-today-what-investors-need-to-know-at-the-stock-markets-open/?.tsrc=rss">오늘의 S&amp;P 500: 장 시작 전 투자자가 알아야 할 핵심 포인트</a>
-🚨[속보] <a href="https://247wallst.com/investing/2026/12/18/stock-market-today-dow-sp-500-and-nasdaq-in-focus-at-the-opening-bell-11/?.tsrc=rss">오늘의 증시: 개장 직전 다우, S&amp;P 500, 나스닥 지수 핵심 정리</a>
-🚨[속보] <a href="https://finance.yahoo.com/video/market-rundown-coke-pays-berkshire-anthropic-stock-leaps-and-micron-disappoints-145914327.html?.tsrc=rss">증시 요약: 코카콜라의 버크셔 배당 지급, 앤스로픽 주가 급등, 마이크론 실망스러운 소식</a>
-🚨[속보] <a href="https://www.cnbc.com/2026/12/17/micron-mu-q1-earnings-report-2027.html">마이크론은 수익이 4배 이상 증가하면서 수익을 앞질렀습니다. 주가는 여전히 하락</a>
-• <a href="https://seekingalpha.com/news/4684480-carmax-contiunes-gains-following-q3-earnings-and-revenue-beats?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">카맥스(KMX), 3분기 매출·순이익 시장 예상 상회하며 상승세 지속</a>
-• <a href="https://www.investing.com/news/stock-market-news/why-is-palantir-stock-surging-today-93CH-5095303">팔란티어(PLTR) 주가는 왜 오늘 급등하고 있을까?</a>
+<b>📰 주요 뉴스</b> (전체 129건은 대시보드)
+🚨[속보] <a href="https://www.investing.com/news/stock-market-news/us-stock-futures-fall-micron-slides-past-upbeat-earnings-5093970">마이크론(MU)의 하락에도 불구하고 월스트리트 상승세 지속</a>
+🚨[속보] <a href="https://www.investing.com/news/stock-market-news/from-ai-euphoria-to-anxiety-nvidias-turbulent-2026-in-five-charts-5094837">AI 열풍에서 불안감으로: 5개의 차트로 보는 엔비디아(NVDA)의 격동적인 2026년</a>
+🚨[속보] <a href="https://www.cnbc.com/2026/12/18/google-gemini-helium-ai-model.html">구글(GOOGL), 코딩 비용 절감 가능한 &#x27;제미나이 헬륨&#x27; AI 모델 출시</a>
+🚨[속보] <a href="https://www.wsj.com/finance/jgbs-fall-ahead-of-boj-meeting-outcome-dff7ba24?mod=rss_markets_main">단축된 연휴 주간 앞두고 미국 국채 금리 상승</a>
+🚨[속보] <a href="https://finance.yahoo.com/m/e59a8876-2c8b-3a89-9a89-6b9aafa56101/stock-market-stages-powerful.html?.tsrc=rss">주식 시장의 강력한 반등; 오라클, 마이크론, 테슬라에 주목: 주간 리뷰</a>
+• <a href="https://seekingalpha.com/news/4684495-norwegian-cruise-line-holdings-climbs-nearly-6-alongside-cruise-peers?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">노르웨이 크루즈 라인 홀딩스(NCLH), 크루즈 업종 동반 상승과 함께 6% 가까이 급등</a>
+• <a href="https://seekingalpha.com/news/4684486-fortinet-climbs-8-percent-as-cybersecurity-peers-gain-extending-one-month-rally?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">포티넷(FTNT), 사이버 보안주 동반 상승세 속 8% 급등하며 한 달간의 상승세 연장</a>
 
 <b>🏦 연준</b>
-• 은행 규제 고정 달러 임계값 개정안 의견 수렴
-• Heritage State Bank 전 직원 대상 제재 조치
-• Peoples-Marion Bancorp 제재 종료
+• 연준 이사회, 은행 규정 내 20여 개 고정 금액 기준치 개정안 의견 수렴
+• 연준 이사회, 헤리티지 스테이트 뱅크 전 직원에 대한 제재 조치 발표
+• 연준 이사회, 피플스-매리언 뱅코프 및 피플스 뱅크에 대한 집행 조치 종료
 
-<b>📑 중요 공시</b> (전체 8-K 275건)
+<b>📑 중요 공시</b> (전체 8-K 280건)
 • MU: 실적 발표
 • KLAC: 임원·이사 변동
 • ACN: 실적 발표
@@ -69,12 +69,12 @@
 • 12/25 미국 증시 휴장 (크리스마스)
 • 12/30 FOMC 의사록 공개 (한국 12/31 04:00)
 • 01/01 미국 증시 휴장 (새해 첫날)
-👀 2026-12-18 쿼드러플 위칭 및 CCL 실적 발표
-👀 2026-12-23 PCE 물가·개인소득 및 GDP 발표
-👀 역대 최대 7.6조 달러 규모 옵션 만기 영향 지켜보기
+👀 2026-12-18 쿼드러플 위칭(선물·옵션 동시 만기)
+👀 2026-12-18 카니발(CCL) 실적 발표
+👀 2026-12-23 PCE 물가 및 3분기 GDP 발표
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#sentiment">심리·수급</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
 
-<i>일부 자료 수집 실패 2건 (대시보드 맨 아래 참고)</i>
+<i>일부 자료 수집 실패 1건 (대시보드 맨 아래 참고)</i>
 
 <i>※ 이 자료는 투자 권유가 아니라 정보 제공용이에요. 투자 판단과 책임은 본인에게 있어요.</i>
