@@ -1,24 +1,6 @@
 {
  "sent": [
   {
-   "id": "https://www.cnbc.com/2026/12/14/openai-rolls-out-skydive-lets-users-control-computer-by-talking-to-it.html",
-   "title": "OpenAI rolls out AI that lets users control a computer by talking to it",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-14T19:55:47+00:00"
-  },
-  {
-   "id": "https://www.cnbc.com/2026/12/14/google-gemini-ai-agent-redesign.html",
-   "title": "Google overhauls its Gemini AI agent to better compete with Muse and Dots",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-14T19:55:47+00:00"
-  },
-  {
-   "id": "https://www.marketwatch.com/story/senators-push-for-an-immediate-halt-of-nvidia-ai-chip-sales-to-china-and-southeast-asia-66c2ec36?mod=mw_rss_topstories",
-   "title": "Senators push for an immediate halt of Nvidia AI chip sales to China and Southeast Asia",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-14T19:55:47+00:00"
-  },
-  {
    "id": "https://www.cnbc.com/2026/12/14/oracle-orcl-q2-earnings-report-2027.html",
    "title": "Oracle stock pops on earnings beat and 80% jump in cloud revenue",
    "kind": "대형주 실적",
@@ -479,6 +461,12 @@
    "title": "Update: US Equity Indexes Rise as Consumer Discretionary, Industrials Extend Stock Rally",
    "kind": "1시간 이내 주요 뉴스",
    "t": "2026-12-18T19:45:13+00:00"
+  },
+  {
+   "id": "https://www.investing.com/news/stock-market-news/equities-climb-in-broad-rally-but-micron-warning-weighs-on-semis-5095535",
+   "title": "Equities climb in broad rally but Micron warning weighs on semis",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-18T20:37:55+00:00"
   }
  ]
 }
