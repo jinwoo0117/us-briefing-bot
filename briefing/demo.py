@@ -259,6 +259,12 @@ def demo_data(cfg):
         ("Philly Fed Manufacturing Index", "2026-12-17T08:30:00-05:00", "Medium", "3.1", "-5.5")]])
     econ_fc.attach(d["events"], d["econ_fc"])
     d["_est"] = {t: dict(f["est"]) for t, f in fund.items() if f.get("est")}
+    d["_season"] = {}
+    for i, t in enumerate(stocks_only):
+        e0 = round(float(rng.uniform(0.3, 5)), 2)
+        a = round(e0 * float(rng.normal(1.04, 0.06)), 2)
+        d["_season"][t] = {"last": {"d": (date(2026, 12, 11) - timedelta(days=int(rng.integers(0, 80)))).isoformat(), "when": "장 후", "est": e0, "act": a,
+                                    "sp": round((a / e0 - 1) * 100, 2)}}
     for i, t in enumerate(list(d["_est"])[:7]):  # 몇 곳은 방금 발표한 것처럼
         d["_est"][t]["earn"] = f"2026-12-{9 + i % 3:02d}"
     for ev in d["events"]:

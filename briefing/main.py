@@ -149,6 +149,12 @@ def collect(cfg: dict, state: dict) -> dict:
     # 실적 예상치 (곧 발표하는 회사만): 종목 화면 파일과 일정에 붙임
     est = safe("실적 예상치", estimates.refresh, d["_fund"], ny_today, default={}) or {}
     d["_est"] = est
+    # 실적 달력: 지난 분기 전체 결과(예상 vs 실제)와 3주 안 발표 예정 (한 번에 100개씩)
+    d["_season"] = safe("실적 달력", estimates.season, set(uni), ny_today, default={}) or {}
+    for ev in d["events"]:
+        nx = (d["_season"].get(ev.get("t")) or {}).get("next") or {}
+        if ev["type"] == "earn" and not ev.get("x") and nx.get("d") == ev["d"] and nx.get("est") is not None:
+            ev["x"] = {"eps": nx["est"]}
     for ev in d["events"]:
         if ev["type"] == "earn" and ev.get("t") in est and est[ev["t"]].get("earn") == ev["d"]:
             ev["x"] = estimates.short(est[ev["t"]])

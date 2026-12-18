@@ -211,6 +211,11 @@ details.fund:last-of-type{border-bottom:0}
 .ed-d{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:34px;height:84px;font-size:11px;color:var(--ink2);text-decoration:none}
 .ed-d b{color:var(--ink);font-size:12px}.ed-c{width:18px;background:var(--accent);border-radius:4px 4px 0 0;opacity:.8}
 .ed-t td{font-size:13px}.ed-t tr.clickable{cursor:pointer}
+.ern-sum{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;font-size:15px}.ern-sum b{font-size:20px}
+.ern-bar{height:10px;border-radius:5px;background:var(--down);overflow:hidden;margin:8px 0 4px}.ern-bar i{display:block;height:100%;background:var(--up)}
+.sec-l{display:grid;gap:5px}.sec-r{display:grid;grid-template-columns:minmax(0,7em) 1fr 3em 3em;gap:8px;align-items:center;font-size:13px}
+.sec-r>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sec-b{height:10px;background:var(--track);border-radius:5px;overflow:hidden}
+.sec-b i{display:block;height:100%;background:var(--up);opacity:.85}.sec-r b{text-align:right}
 .ev .tm2{margin-left:auto;font-size:12.5px;color:var(--ink2);white-space:nowrap}
 .ev.imp3 .tt{font-weight:800}
 .t-fed{background:#7c5cff}.t-econ{background:#f2a600}.t-earn{background:#00b894}.t-holiday{background:#ec4647}.t-opex{background:#257de0}.t-etc{background:#9aa3b2}

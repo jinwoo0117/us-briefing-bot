@@ -641,6 +641,7 @@ def panel_earnings(d):
     est = d.get("_est") or {}
     fund = d.get("_fund") or d.get("stock_inline") or {}
     names = {r["t"]: (r.get("n") or "", r.get("c") or 0) for r in d.get("uni_rows", [])}
+    sectors = {r["t"]: r.get("s") for r in d.get("uni_rows", [])}
     today = d.get("market_date") or ""
     epsf = lambda v: "-" if v is None else ("-$" if v < 0 else "$") + f"{abs(v):.2f}"  # noqa: E731
 
@@ -671,17 +672,58 @@ def panel_earnings(d):
         if sp is None and last["est"]:
             sp = (last["act"] / last["est"] - 1) * 100 * (1 if last["est"] > 0 else -1)
         rows.append((t, ed, last, sp or 0))
-    if rows:
-        m = max(min(max(abs(r[3]) for r in rows), 50), 5)
-        bars = "".join(
+    def sp_rows(rs):
+        m = max(min(max([abs(r[3]) for r in rs] or [5]), 50), 5)
+        return "".join(
             f'<div class="sp-row" data-go-stock="{e(t)}"><div class="sp-n"><b>{e(t)}</b> <span class="mini">{e(names.get(t, ("",))[0][:18])}</span></div>'
             f'<div class="sp-bar"><i class="{"u" if sp >= 0 else "d"}" style="width:{min(abs(sp), m) / m * 50:.1f}%"></i></div>'
             f'<div class="sp-v {"up" if sp >= 0 else "down"}">{sp:+.1f}%</div>'
-            f'<div class="sp-s mini">{e(ed[5:].replace("-", "/"))} · 실제 {epsf(last["act"])} / 예상 {epsf(last["est"])}</div></div>' for t, ed, last, sp in rows[:30])
-        recent_html = (f'<div class="sp-lg mini"><span>◀ 예상 못 미침</span><span>예상 넘음 ▶</span></div>{bars}')
+            f'<div class="sp-s mini">{e(ed[5:].replace("-", "/"))} · 실제 {epsf(last["act"])} / 예상 {epsf(last["est"])}</div></div>' for t, ed, last, sp in rs)
+
+    # 실적 달력(d["_season"])이 있으면 지난 분기 전체 결과를 씀
+    sea = d.get("_season") or {}
+    srows = []
+    for t, v in sea.items():
+        la = v.get("last")
+        if la and la.get("est") is not None and la.get("act") is not None:
+            sp = la["sp"] if la.get("sp") is not None else ((la["act"] / la["est"] - 1) * 100 * (1 if la["est"] > 0 else -1) if la["est"] else 0)
+            srows.append((t, la["d"], la, sp))
+    if srows:
+        beat = sum(1 for r in srows if r[2]["act"] >= r[2]["est"])
+        n = len(srows)
+        avg = sorted(r[3] for r in srows)[n // 2]
+        sec = {}
+        for r in srows:
+            sec.setdefault(sectors.get(r[0]) or "기타", []).append(r[2]["act"] >= r[2]["est"])
+        sec_html = "".join(
+            f'<div class="sec-r"><span>{e(k)}</span><div class="sec-b"><i style="width:{sum(v) / len(v) * 100:.0f}%"></i></div><b>{sum(v) / len(v) * 100:.0f}%</b><span class="mini">{len(v)}곳</span></div>'
+            for k, v in sorted(sec.items(), key=lambda kv: -sum(kv[1]) / len(kv[1])) if len(v) >= 3)
+        recent2 = sorted(srows, key=lambda r: r[1], reverse=True)[:15]
+        big = sorted(srows, key=lambda r: -names.get(r[0], ("", 0))[1])[:20]
+        allr = "".join(f'<tr data-go-stock="{e(t)}" class="clickable"><td><b>{e(t)}</b></td><td class="sm">{e(ed[5:].replace("-", "/"))}</td>'
+                       f'<td class="r">{epsf(la["est"])}</td><td class="r">{epsf(la["act"])}</td><td class="r {"up" if sp >= 0 else "down"}">{sp:+.1f}%</td></tr>'
+                       for t, ed, la, sp in sorted(srows, key=lambda r: -names.get(r[0], ("", 0))[1]))
+        recent_html = (f'<div class="ern-sum"><div><b class="up">{beat}곳</b> 예상 넘음 <span class="mini">({beat / n * 100:.0f}%)</span></div>'
+                       f'<div><b class="down">{n - beat}곳</b> 못 미침</div><div><span class="mini">서프라이즈 중간값</span> <b>{avg:+.1f}%</b></div></div>'
+                       f'<div class="ern-bar"><i style="width:{beat / n * 100:.1f}%"></i></div>'
+                       f'<h3>업종별 예상 넘은 비율</h3><div class="sec-l">{sec_html}</div>'
+                       f'<h3>최근 발표한 회사</h3><div class="sp-lg mini"><span>◀ 예상 못 미침</span><span>예상 넘음 ▶</span></div>{sp_rows(recent2)}'
+                       f'<h3>큰 회사 20곳</h3>{sp_rows(big)}'
+                       f'<details class="more"><summary>전체 {n}곳 보기 (시가총액 순)</summary><div class="scroll"><table class="tbl ed-t">'
+                       f'<tr><th>회사</th><th>발표일</th><th class="r">예상 EPS</th><th class="r">실제 EPS</th><th class="r">서프라이즈</th></tr>{allr}</table></div></details>')
+        recent_title = f'지난 분기 실적 결과 <span>최근 3달 · {n}곳</span>'
+    elif rows:
+        recent_html = f'<div class="sp-lg mini"><span>◀ 예상 못 미침</span><span>예상 넘음 ▶</span></div>{sp_rows(rows[:30])}'
+        recent_title = '실적 발표 결과 <span>최근 3일</span>'
     else:
         recent_html = '<p class="empty">최근 3일 안에 실적을 발표한 큰 회사가 없거나, 아직 결과가 들어오지 않았어요.</p>'
-    # 다가오는 실적: 날짜별, 시가총액 큰 순서
+        recent_title = '실적 발표 결과 <span>최근 3일</span>'
+    # 다가오는 실적: 날짜별, 시가총액 큰 순서 (자세한 예상치가 없는 회사는 실적 달력의 예상 EPS만)
+    have = {t for _, t, _ in upcoming}
+    for t, v in (d.get("_season") or {}).items():
+        nx = v.get("next")
+        if nx and nx["d"] > today and t not in have:
+            upcoming.append((nx["d"], t, {"eps": {"avg": nx.get("est")}, "_when": nx.get("when")}))
     by = {}
     for ed, t, x in upcoming:
         by.setdefault(ed, []).append((t, x))
@@ -699,7 +741,7 @@ def panel_earnings(d):
             ch = (tr["now"] / tr["d30"] - 1) * 100 if tr.get("d30") else None
             trs = (f'<span class="{"up" if ch > 0.5 else "down" if ch < -0.5 else "mini"}">{"▲" if ch > 0.5 else "▼" if ch < -0.5 else "="} {ch:+.1f}%</span>'
                    if ch is not None else '<span class="mini">-</span>')
-            when = (fund.get(t) or {}).get("earn_when") or ""
+            when = (fund.get(t) or {}).get("earn_when") or x.get("_when") or ""
             rng = f'<br><span class="mini">{epsf(ep["lo"])}~{epsf(ep.get("hi"))}</span>' if ep.get("lo") is not None else ""
             return (f'<tr data-go-stock="{e(t)}" class="clickable"><td style="white-space:nowrap"><b>{e(t)}</b><br><span class="mini">{e(when)}</span></td>'
                     f'<td class="r"><b>{epsf(ep.get("avg"))}</b>{rng}</td>'
@@ -709,7 +751,7 @@ def panel_earnings(d):
         more = (f'<details class="more"><summary>그 밖의 {len(rest)}곳</summary><div class="scroll"><table class="tbl ed-t">{head}{"".join(map(row, rest))}</table></div></details>' if rest else "")
         days.append(f'<h3 id="ed-{k}">{nice_date(k)}</h3><div class="scroll"><table class="tbl ed-t">{head}{"".join(map(row, top))}</table></div>{more}')
     up_html = strip + ("".join(days) or '<p class="empty">2주 안에 실적을 발표할 회사 자료가 아직 없어요.</p>')
-    return ('<div class="card"><h2>실적 발표 결과 <span>최근 3일</span></h2>' + recent_html +
+    return (f'<div class="card"><h2>{recent_title}</h2>' + recent_html +
             '<p class="note">막대는 실제 EPS가 애널리스트 평균 예상보다 몇 % 높거나 낮았는지예요(서프라이즈). 회사를 누르면 종목 화면에서 예상 vs 실제 그래프를 볼 수 있어요. '
             '예상을 넘어도 앞으로의 전망(가이던스)이 나쁘면 주가가 내릴 수 있어요.</p></div>'
             '<div class="card"><h2>다가오는 실적 <span>2주 · 미국 날짜</span></h2>' + up_html +
