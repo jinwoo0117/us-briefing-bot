@@ -258,6 +258,9 @@ def demo_data(cfg):
         ("Retail Sales m/m", "2026-12-17T08:30:00-05:00", "High", "0.5%", "0.4%"), ("Unemployment Claims", "2026-12-17T08:30:00-05:00", "High", "225K", "242K"),
         ("Philly Fed Manufacturing Index", "2026-12-17T08:30:00-05:00", "Medium", "3.1", "-5.5")]])
     econ_fc.attach(d["events"], d["econ_fc"])
+    d["_est"] = {t: dict(f["est"]) for t, f in fund.items() if f.get("est")}
+    for i, t in enumerate(list(d["_est"])[:7]):  # 몇 곳은 방금 발표한 것처럼
+        d["_est"][t]["earn"] = f"2026-12-{9 + i % 3:02d}"
     for ev in d["events"]:
         if ev["type"] == "earn" and fund.get(ev.get("t"), {}).get("est"):
             ev["x"] = estimates.short(fund[ev["t"]]["est"])
