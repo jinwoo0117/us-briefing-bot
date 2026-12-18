@@ -264,7 +264,7 @@ def demo_data(cfg):
         e0 = round(float(rng.uniform(0.3, 5)), 2)
         a = round(e0 * float(rng.normal(1.04, 0.06)), 2)
         d["_season"][t] = {"last": {"d": (date(2026, 12, 11) - timedelta(days=int(rng.integers(0, 80)))).isoformat(), "when": "장 후", "est": e0, "act": a,
-                                    "sp": round((a / e0 - 1) * 100, 2)}}
+                                    "sp": round((a / e0 - 1) * 100, 2), "rx": round(float(rng.normal(0.5, 6)) + (a / e0 - 1) * 40, 2)}}
     for i, t in enumerate(list(d["_est"])[:7]):  # 몇 곳은 방금 발표한 것처럼
         d["_est"][t]["earn"] = f"2026-12-{9 + i % 3:02d}"
     for ev in d["events"]:

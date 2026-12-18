@@ -698,19 +698,53 @@ def panel_earnings(d):
         sec_html = "".join(
             f'<div class="sec-r"><span>{e(k)}</span><div class="sec-b"><i style="width:{sum(v) / len(v) * 100:.0f}%"></i></div><b>{sum(v) / len(v) * 100:.0f}%</b><span class="mini">{len(v)}곳</span></div>'
             for k, v in sorted(sec.items(), key=lambda kv: -sum(kv[1]) / len(kv[1])) if len(v) >= 3)
-        recent2 = sorted(srows, key=lambda r: r[1], reverse=True)[:15]
-        big = sorted(srows, key=lambda r: -names.get(r[0], ("", 0))[1])[:20]
+        # 4칸 지도: 가로 = EPS 서프라이즈, 세로 = 다음 날 주가 반응, 점 크기 = 시가총액
+        pts = [r for r in srows if r[2].get("rx") is not None]
+        W, H, L, B, XM, YM = 360, 300, 8, 8, 30.0, 15.0
+        px = lambda v: L + (max(-XM, min(XM, v)) + XM) / (2 * XM) * (W - 2 * L)  # noqa: E731
+        py = lambda v: B + (YM - max(-YM, min(YM, v))) / (2 * YM) * (H - 2 * B)  # noqa: E731
+        q = {"ru": 0, "rd": 0, "lu": 0, "ld": 0}
+        dots_svg = []
+        caps = [names.get(r[0], ("", 0))[1] or 0 for r in pts]
+        cmax = max(caps or [1]) or 1
+        for (t, ed, la, sp), cap in sorted(zip(pts, caps), key=lambda z: -z[1]):
+            rx = la["rx"]
+            q[("r" if sp >= 0 else "l") + ("u" if rx >= 0 else "d")] += 1
+            rad = 3 + 11 * (cap / cmax) ** 0.5
+            info = json.dumps([t, names.get(t, ("",))[0], ed[5:].replace("-", "/"), epsf(la["est"]), epsf(la["act"]), round(sp, 2), rx], ensure_ascii=False)
+            dots_svg.append(f'<circle data-sc="{e(info)}" cx="{px(sp):.1f}" cy="{py(rx):.1f}" r="{rad:.1f}" class="{"u" if rx >= 0 else "d"}"><title>{e(t)} 서프라이즈 {sp:+.1f}% · 주가 {rx:+.1f}%</title></circle>')
+        lab = lambda x, y, anc, txt, n: f'<text x="{x}" y="{y}" text-anchor="{anc}" class="ql">{txt} <tspan class="qn">{n}곳</tspan></text>'  # noqa: E731
+        grid = (f'<rect x="{W / 2}" y="0" width="{W / 2}" height="{H / 2}" class="qa"/><rect x="0" y="{H / 2}" width="{W / 2}" height="{H / 2}" class="qb"/>'
+                f'<line x1="{W / 2}" x2="{W / 2}" y1="0" y2="{H}" class="ax"/><line x1="0" x2="{W}" y1="{H / 2}" y2="{H / 2}" class="ax"/>'
+                )
+        labels = (lab(W - 6, 16, "end", "실적 좋고 주가 오름", q["ru"]) + lab(W - 6, H - 8, "end", "실적 좋은데 주가 내림", q["rd"])
+                + lab(6, 16, "start", "실적 나쁜데 주가 오름", q["lu"]) + lab(6, H - 8, "start", "실적 나쁘고 주가 내림", q["ld"]))
+        scatter = (f'<h3>실적과 주가 반응 4칸 지도</h3><div class="sc-wrap"><svg id="sc-map" viewBox="0 0 {W} {H}" role="img" aria-label="실적 서프라이즈와 다음 날 주가 반응">{grid}{"".join(dots_svg)}{labels}</svg>'
+                   f'<div class="sc-ax mini"><span>◀ 예상 못 미침</span><span>EPS 서프라이즈</span><span>예상 넘음 ▶</span></div></div>'
+                   f'<div id="sc-info" class="sc-info" hidden></div>'
+                   '<p class="note">점 하나가 회사 하나예요. 오른쪽일수록 실적이 예상보다 좋았고, 위쪽일수록 발표 다음 날 주가가 올랐어요. 점이 클수록 큰 회사예요. '
+                   '점을 누르면 숫자가 보여요. 가로는 ±30%, 세로는 ±15%에서 잘라서 그 밖의 회사는 가장자리에 놓였어요. '
+                   '"실적 좋은데 주가 내림" 칸이 많으면 시장이 이미 좋은 실적을 기대하고 있었다는 뜻일 때가 많아요.</p>') if pts else ""
+        def top_rows(rs):
+            return "".join(f'<div class="tp-r" data-go-stock="{e(t)}"><span class="tp-n"><b>{e(t)}</b> <span class="mini">{e(names.get(t, ("",))[0])}</span></span>'
+                           f'<b class="{"up" if sp >= 0 else "down"}">{sp:+.1f}%</b>'
+                           f'<span class="mini">{"주가 " + format(la["rx"], "+.1f") + "%" if la.get("rx") is not None else ""}</span></div>' for t, ed, la, sp in rs)
+        ordered = sorted(srows, key=lambda r: r[3])
+        tops = (f'<div class="tp2"><div><h3>예상을 가장 크게 넘은 5곳</h3>{top_rows(ordered[::-1][:5])}</div>'
+                f'<div><h3>예상에 가장 크게 못 미친 5곳</h3>{top_rows(ordered[:5])}</div></div>')
         allr = "".join(f'<tr data-go-stock="{e(t)}" class="clickable"><td><b>{e(t)}</b></td><td class="sm">{e(ed[5:].replace("-", "/"))}</td>'
-                       f'<td class="r">{epsf(la["est"])}</td><td class="r">{epsf(la["act"])}</td><td class="r {"up" if sp >= 0 else "down"}">{sp:+.1f}%</td></tr>'
+                       f'<td class="r">{epsf(la["est"])}</td><td class="r">{epsf(la["act"])}</td><td class="r {"up" if sp >= 0 else "down"}">{sp:+.1f}%</td>'
+                       f'<td class="r {"up" if (la.get("rx") or 0) >= 0 else "down"}">{format(la["rx"], "+.1f") + "%" if la.get("rx") is not None else "-"}</td></tr>'
                        for t, ed, la, sp in sorted(srows, key=lambda r: -names.get(r[0], ("", 0))[1]))
+        rxs = sorted(r[2]["rx"] for r in pts)
         recent_html = (f'<div class="ern-sum"><div><b class="up">{beat}곳</b> 예상 넘음 <span class="mini">({beat / n * 100:.0f}%)</span></div>'
-                       f'<div><b class="down">{n - beat}곳</b> 못 미침</div><div><span class="mini">서프라이즈 중간값</span> <b>{avg:+.1f}%</b></div></div>'
+                       f'<div><b class="down">{n - beat}곳</b> 못 미침</div><div><span class="mini">서프라이즈 중간값</span> <b>{avg:+.1f}%</b></div>'
+                       + (f'<div><span class="mini">다음 날 주가 중간값</span> <b>{rxs[len(rxs) // 2]:+.1f}%</b></div>' if rxs else "") + '</div>'
                        f'<div class="ern-bar"><i style="width:{beat / n * 100:.1f}%"></i></div>'
+                       f'{scatter}{tops}'
                        f'<h3>업종별 예상 넘은 비율</h3><div class="sec-l">{sec_html}</div>'
-                       f'<h3>최근 발표한 회사</h3><div class="sp-lg mini"><span>◀ 예상 못 미침</span><span>예상 넘음 ▶</span></div>{sp_rows(recent2)}'
-                       f'<h3>큰 회사 20곳</h3>{sp_rows(big)}'
                        f'<details class="more"><summary>전체 {n}곳 보기 (시가총액 순)</summary><div class="scroll"><table class="tbl ed-t">'
-                       f'<tr><th>회사</th><th>발표일</th><th class="r">예상 EPS</th><th class="r">실제 EPS</th><th class="r">서프라이즈</th></tr>{allr}</table></div></details>')
+                       f'<tr><th>회사</th><th>발표일</th><th class="r">예상 EPS</th><th class="r">실제 EPS</th><th class="r">서프라이즈</th><th class="r">다음 날 주가</th></tr>{allr}</table></div></details>')
         recent_title = f'지난 분기 실적 결과 <span>최근 3달 · {n}곳</span>'
     elif rows:
         recent_html = f'<div class="sp-lg mini"><span>◀ 예상 못 미침</span><span>예상 넘음 ▶</span></div>{sp_rows(rows[:30])}'

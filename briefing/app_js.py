@@ -226,6 +226,13 @@ function searchBox(input,box,onPick,pool){input.addEventListener('input',()=>{co
   box.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;box.hidden=true;input.value='';onPick(b.dataset.pick);});}
 searchBox($('#sq'),$('#sq-box'),t=>renderStock(t),()=>UNI);
 $$('[data-go-stock]').forEach(b=>b.onclick=()=>renderStock(b.dataset.goStock));
+// 실적 화면: 회사 누르면 종목 화면으로, 4칸 지도의 점 누르면 숫자 보여 주기
+$$('#p-earnings [data-go-stock]').forEach(b=>b.onclick=()=>{openTab('stock',true);renderStock(b.dataset.goStock);});
+(()=>{const sc=$('#sc-map'),box=$('#sc-info');if(!sc||!box)return;
+  sc.addEventListener('click',ev=>{const c=ev.target.closest('[data-sc]');if(!c)return;const [t,n,d,es,ac,sp,rx]=JSON.parse(c.dataset.sc);
+    $$('#sc-map circle.on').forEach(x=>x.classList.remove('on'));c.classList.add('on');
+    box.innerHTML=`<b>${esc(t)}</b> <span class="mini">${esc(n)}</span><br>${esc(d)} 발표 · 예상 EPS ${esc(es)} → 실제 <b>${esc(ac)}</b> <span class="${sp>=0?'up':'down'}">(${sp>=0?'+':''}${sp.toFixed(1)}%)</span> · 다음 날 주가 <b class="${rx>=0?'up':'down'}">${rx>=0?'+':''}${rx.toFixed(1)}%</b> <button class="lk" data-go="${esc(t)}">종목 보기 ›</button>`;
+    box.hidden=false;const g=box.querySelector('[data-go]');g.onclick=()=>{openTab('stock',true);renderStock(t);};});})();
 
 // ── 종목발굴 ──
 let scr=SCR.list[0].key;
