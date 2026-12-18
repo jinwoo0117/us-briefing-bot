@@ -144,10 +144,13 @@ def season(uni: set, today: date, back=95, ahead=21) -> dict:
         if sym not in uni:
             continue
         try:
-            d = pd.Timestamp(r["Event Start Date"]).tz_convert(NY).date().isoformat()
+            ts = pd.Timestamp(r["Event Start Date"]).tz_convert(NY)
         except Exception:  # noqa: BLE001
             continue
-        x = {"d": d, "when": WHEN.get(r.get("Timing"), ""), "est": _num(r.get("EPS Estimate")),
+        d = ts.date().isoformat()
+        # 'TAS'(시간 미정)이면 발표 시각으로 장 전·장 후를 가늠함
+        when = WHEN.get(r.get("Timing")) or ("장 전" if ts.hour < 9 or (ts.hour == 9 and ts.minute < 30) else "장 후" if ts.hour >= 16 else "")
+        x = {"d": d, "when": when, "est": _num(r.get("EPS Estimate")),
              "act": _num(r.get("Reported EPS")), "sp": _num(r.get("Surprise(%)"))}
         o = out.setdefault(sym, {})
         if x["act"] is not None:
@@ -158,3 +161,22 @@ def season(uni: set, today: date, back=95, ahead=21) -> dict:
     out = {k: v for k, v in out.items() if v}
     SEASON_FILE.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return out
+
+
+def reaction(season_: dict, series: dict) -> None:
+    """발표 뒤 첫 거래일 주가 반응(%)을 last["rx"]에 넣음. 장 전 발표는 그날 종가/전날 종가, 장 후(또는 모름)는 다음 날 종가/그날 종가."""
+    for t, v in season_.items():
+        la, sr = v.get("last"), series.get(t)
+        if not la or not sr:
+            continue
+        ds, cs = sr["d"], sr["c"]
+        try:
+            i = next(k for k, x in enumerate(ds) if x >= la["d"])
+        except StopIteration:
+            continue
+        if la.get("when") == "장 전" and ds[i] == la["d"]:
+            a, b = i - 1, i
+        else:
+            a, b = (i, i + 1) if ds[i] == la["d"] else (i - 1, i)
+        if a >= 0 and b < len(cs) and cs[a]:
+            la["rx"] = round((cs[b] / cs[a] - 1) * 100, 2)

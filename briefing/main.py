@@ -151,6 +151,7 @@ def collect(cfg: dict, state: dict) -> dict:
     d["_est"] = est
     # 실적 달력: 지난 분기 전체 결과(예상 vs 실제)와 3주 안 발표 예정 (한 번에 100개씩)
     d["_season"] = safe("실적 달력", estimates.season, set(uni), ny_today, default={}) or {}
+    estimates.reaction(d["_season"], d.get("_series") or {})
     for ev in d["events"]:
         nx = (d["_season"].get(ev.get("t")) or {}).get("next") or {}
         if ev["type"] == "earn" and not ev.get("x") and nx.get("d") == ev["d"] and nx.get("est") is not None:
