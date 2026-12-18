@@ -707,23 +707,36 @@ def panel_earnings(d):
         dots_svg = []
         caps = [names.get(r[0], ("", 0))[1] or 0 for r in pts]
         cmax = max(caps or [1]) or 1
+        big_set = {t for (t, *_), c in sorted(zip(pts, caps), key=lambda z: -z[1])[:25]}  # 큰 회사 25곳은 로고로
+        logos = []
         for (t, ed, la, sp), cap in sorted(zip(pts, caps), key=lambda z: -z[1]):
             rx = la["rx"]
-            q[("r" if sp >= 0 else "l") + ("u" if rx >= 0 else "d")] += 1
+            qk = ("r" if sp >= 0 else "l") + ("u" if rx >= 0 else "d")
+            q[qk] += 1
             rad = 3 + 11 * (cap / cmax) ** 0.5
-            info = json.dumps([t, names.get(t, ("",))[0], ed[5:].replace("-", "/"), epsf(la["est"]), epsf(la["act"]), round(sp, 2), rx], ensure_ascii=False)
-            dots_svg.append(f'<circle data-sc="{e(info)}" cx="{px(sp):.1f}" cy="{py(rx):.1f}" r="{rad:.1f}" class="{"u" if rx >= 0 else "d"}"><title>{e(t)} 서프라이즈 {sp:+.1f}% · 주가 {rx:+.1f}%</title></circle>')
+            info = json.dumps([t, names.get(t, ("",))[0], ed[5:].replace("-", "/"), epsf(la["est"]), epsf(la["act"]), round(sp, 2), rx, qk, cap], ensure_ascii=False)
+            cx, cy = px(sp), py(rx)
+            dots_svg.append(f'<circle data-sc="{e(info)}" data-t="{e(t)}" cx="{cx:.1f}" cy="{cy:.1f}" r="{rad:.1f}" class="{"u" if rx >= 0 else "d"}"><title>{e(t)} 서프라이즈 {sp:+.1f}% · 주가 {rx:+.1f}%</title></circle>')
+            if t in big_set:
+                rr = max(rad, 9)
+                logos.append(f'<g class="lg" data-t="{e(t)}"><circle cx="{cx:.1f}" cy="{cy:.1f}" r="{rr:.1f}" class="lg-bg"/>'
+                             f'<text x="{cx:.1f}" y="{cy + 3:.1f}" text-anchor="middle" class="lg-t">{e(t[:4])}</text>'
+                             f'<image href="https://financialmodelingprep.com/image-stock/{e(t.replace(".", "-"))}.png" x="{cx - rr * .72:.1f}" y="{cy - rr * .72:.1f}" '
+                             f'width="{rr * 1.44:.1f}" height="{rr * 1.44:.1f}" preserveAspectRatio="xMidYMid meet" onerror="this.remove()"/></g>')
         lab = lambda x, y, anc, txt, n: f'<text x="{x}" y="{y}" text-anchor="{anc}" class="ql">{txt} <tspan class="qn">{n}곳</tspan></text>'  # noqa: E731
-        grid = (f'<rect x="{W / 2}" y="0" width="{W / 2}" height="{H / 2}" class="qa"/><rect x="0" y="{H / 2}" width="{W / 2}" height="{H / 2}" class="qb"/>'
+        grid = (f'<rect x="{W / 2}" y="0" width="{W / 2}" height="{H / 2}" class="qa" data-q="ru"/><rect x="0" y="{H / 2}" width="{W / 2}" height="{H / 2}" class="qb" data-q="ld"/>'
+                f'<rect x="0" y="0" width="{W / 2}" height="{H / 2}" class="qc" data-q="lu"/><rect x="{W / 2}" y="{H / 2}" width="{W / 2}" height="{H / 2}" class="qc" data-q="rd"/>'
                 f'<line x1="{W / 2}" x2="{W / 2}" y1="0" y2="{H}" class="ax"/><line x1="0" x2="{W}" y1="{H / 2}" y2="{H / 2}" class="ax"/>'
                 )
         labels = (lab(W - 6, 16, "end", "실적 좋고 주가 오름", q["ru"]) + lab(W - 6, H - 8, "end", "실적 좋은데 주가 내림", q["rd"])
                 + lab(6, 16, "start", "실적 나쁜데 주가 오름", q["lu"]) + lab(6, H - 8, "start", "실적 나쁘고 주가 내림", q["ld"]))
-        scatter = (f'<h3>실적과 주가 반응 4칸 지도</h3><div class="sc-wrap"><svg id="sc-map" viewBox="0 0 {W} {H}" role="img" aria-label="실적 서프라이즈와 다음 날 주가 반응">{grid}{"".join(dots_svg)}{labels}</svg>'
+        scatter = (f'<h3>실적과 주가 반응 4칸 지도</h3><div class="sc-wrap"><div class="sc-tools"><input id="sc-q" type="search" placeholder="티커로 찾기 (예: NVDA)" autocomplete="off" aria-label="지도에서 회사 찾기">'
+                   f'<label class="mini"><input type="checkbox" id="sc-pf"> 내 포트폴리오 표시</label></div>'
+                   f'<svg id="sc-map" viewBox="0 0 {W} {H}" role="img" aria-label="실적 서프라이즈와 다음 날 주가 반응">{grid}{"".join(dots_svg)}{"".join(logos)}{labels}</svg>'
                    f'<div class="sc-ax mini"><span>◀ 예상 못 미침</span><span>EPS 서프라이즈</span><span>예상 넘음 ▶</span></div></div>'
-                   f'<div id="sc-info" class="sc-info" hidden></div>'
+                   f'<div id="sc-info" class="sc-info" hidden></div><div id="sc-list" hidden></div>'
                    '<p class="note">점 하나가 회사 하나예요. 오른쪽일수록 실적이 예상보다 좋았고, 위쪽일수록 발표 다음 날 주가가 올랐어요. 점이 클수록 큰 회사예요. '
-                   '점을 누르면 숫자가 보여요. 가로는 ±30%, 세로는 ±15%에서 잘라서 그 밖의 회사는 가장자리에 놓였어요. '
+                   '점을 누르면 숫자가, 빈 칸을 누르면 그 칸의 회사 목록이 보여요. 큰 회사 25곳은 로고로 보여요. 위 칸에 티커를 치면 그 회사가 강조돼요. 가로는 ±30%, 세로는 ±15%에서 잘라서 그 밖의 회사는 가장자리에 놓였어요. '
                    '"실적 좋은데 주가 내림" 칸이 많으면 시장이 이미 좋은 실적을 기대하고 있었다는 뜻일 때가 많아요.</p>') if pts else ""
         def top_rows(rs):
             return "".join(f'<div class="tp-r" data-go-stock="{e(t)}"><span class="tp-n"><b>{e(t)}</b> <span class="mini">{e(names.get(t, ("",))[0])}</span></span>'
