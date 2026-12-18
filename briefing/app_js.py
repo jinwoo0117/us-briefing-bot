@@ -228,11 +228,26 @@ searchBox($('#sq'),$('#sq-box'),t=>renderStock(t),()=>UNI);
 $$('[data-go-stock]').forEach(b=>b.onclick=()=>renderStock(b.dataset.goStock));
 // 실적 화면: 회사 누르면 종목 화면으로, 4칸 지도의 점 누르면 숫자 보여 주기
 $$('#p-earnings [data-go-stock]').forEach(b=>b.onclick=()=>{openTab('stock',true);renderStock(b.dataset.goStock);});
-(()=>{const sc=$('#sc-map'),box=$('#sc-info');if(!sc||!box)return;
-  sc.addEventListener('click',ev=>{const c=ev.target.closest('[data-sc]');if(!c)return;const [t,n,d,es,ac,sp,rx]=JSON.parse(c.dataset.sc);
-    $$('#sc-map circle.on').forEach(x=>x.classList.remove('on'));c.classList.add('on');
-    box.innerHTML=`<b>${esc(t)}</b> <span class="mini">${esc(n)}</span><br>${esc(d)} 발표 · 예상 EPS ${esc(es)} → 실제 <b>${esc(ac)}</b> <span class="${sp>=0?'up':'down'}">(${sp>=0?'+':''}${sp.toFixed(1)}%)</span> · 다음 날 주가 <b class="${rx>=0?'up':'down'}">${rx>=0?'+':''}${rx.toFixed(1)}%</b> <button class="lk" data-go="${esc(t)}">종목 보기 ›</button>`;
-    box.hidden=false;const g=box.querySelector('[data-go]');g.onclick=()=>{openTab('stock',true);renderStock(t);};});})();
+(()=>{const sc=$('#sc-map'),box=$('#sc-info'),lst=$('#sc-list');if(!sc||!box)return;
+  const rows=$$('#sc-map circle[data-sc]').map(c=>JSON.parse(c.dataset.sc));
+  const QN={ru:'실적 좋고 주가 오름',rd:'실적 좋은데 주가 내림',lu:'실적 나쁜데 주가 오름',ld:'실적 나쁘고 주가 내림'};
+  const pc=v=>`<span class="${v>=0?'up':'down'}">${v>=0?'+':''}${v.toFixed(1)}%</span>`;
+  const show=r=>{const [t,n,d,es,ac,sp,rx]=r;
+    box.innerHTML=`<b>${esc(t)}</b> <span class="mini">${esc(n)}</span><br>${esc(d)} 발표 · 예상 EPS ${esc(es)} → 실제 <b>${esc(ac)}</b> (${pc(sp)}) · 다음 날 주가 <b>${pc(rx)}</b> <button class="lk" data-go="${esc(t)}">종목 보기 ›</button>`;
+    box.hidden=false;box.querySelector('[data-go]').onclick=()=>{openTab('stock',true);renderStock(t);};};
+  const mark=ts=>{const on=new Set(ts);sc.classList.toggle('dim',on.size>0);
+    $$('#sc-map [data-t]').forEach(x=>x.classList.toggle('hl',on.has(x.dataset.t)));};
+  const pfT=()=>{try{return (JSON.parse(localStorage.getItem('us-briefing-portfolio-v1')||'{}').h||[]).map(h=>h.t);}catch(e){return [];}};
+  const q=$('#sc-q'),pf=$('#sc-pf');
+  const upd=()=>{const v=(q.value||'').trim().toUpperCase();const ts=[];if(v)rows.forEach(r=>{if(r[0]===v||(v.length>1&&r[0].startsWith(v)))ts.push(r[0]);});
+    if(pf.checked)ts.push(...pfT());mark(ts);const hit=rows.find(r=>r[0]===v);if(hit)show(hit);};
+  q.addEventListener('input',upd);pf.addEventListener('change',upd);
+  sc.addEventListener('click',ev=>{const c=ev.target.closest('[data-t]');
+    if(c){const r=rows.find(r=>r[0]===c.dataset.t);if(r){mark([r[0]]);show(r);}return;}
+    const qd=ev.target.closest('[data-q]');if(!qd)return;const k=qd.dataset.q;
+    const rs=rows.filter(r=>r[7]===k).sort((a,b)=>b[8]-a[8]);mark(rs.map(r=>r[0]));
+    lst.innerHTML=`<h3>${QN[k]} <span class="mini">${rs.length}곳 · 시가총액 순</span></h3><div class="sc-l">${rs.slice(0,40).map(r=>`<button class="sc-c" data-go="${esc(r[0])}"><b>${esc(r[0])}</b> <span class="mini">${esc(r[1])}</span><span>실적 ${pc(r[5])} · 주가 ${pc(r[6])}</span></button>`).join('')}</div>${rs.length>40?`<p class="mini">큰 회사 40곳만 보여요. 나머지는 아래 "전체 보기" 표에서 볼 수 있어요.</p>`:''}`;
+    lst.hidden=false;$$('#sc-list [data-go]').forEach(b=>b.onclick=()=>{openTab('stock',true);renderStock(b.dataset.go);});});})();
 
 // ── 종목발굴 ──
 let scr=SCR.list[0].key;
