@@ -1,12 +1,6 @@
 {
  "sent": [
   {
-   "id": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-retreat-midday-180156281.html?.tsrc=rss",
-   "title": "Update: US Equity Indexes Retreat in Midday Trading",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-14T18:21:24+00:00"
-  },
-  {
    "id": "https://www.cnbc.com/2026/12/14/openai-rolls-out-skydive-lets-users-control-computer-by-talking-to-it.html",
    "title": "OpenAI rolls out AI that lets users control a computer by talking to it",
    "kind": "1시간 이내 주요 뉴스",
@@ -455,6 +449,24 @@
    "title": "Brent oil holds near $90 as Iranian tanker attacks spread beyond Strait of Hormuz",
    "kind": "1시간 이내 주요 뉴스",
    "t": "2026-12-18T17:38:11+00:00"
+  },
+  {
+   "id": "https://finance.yahoo.com/markets/stocks/articles/wall-street-advances-intraday-following-183625905.html?.tsrc=rss",
+   "title": "Wall Street Advances Intraday Following Strong Consumer Sentiment Report",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-18T18:48:51+00:00"
+  },
+  {
+   "id": "https://finance.yahoo.com/m/acf2efb4-8ba2-3f9e-9ab0-fc3070256a92/stock-market-today%3A-dow-jumps.html?.tsrc=rss",
+   "title": "Stock Market Today: Dow Jumps 600 Points As Cisco Hits All-Time High; Tesla Makes Bullish Move (Live Coverage)",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-18T18:48:51+00:00"
+  },
+  {
+   "id": "https://www.fool.com/investing/2026/12/18/the-stock-market-in-2027-every-sub-5-gain-for-the-s-and-p-500-since-1965-was-followed-by-a-double-digit-year/?.tsrc=rss",
+   "title": "The Stock Market in 2027: Every Sub-5% Gain for the S&P 500 Since 1965 Was Followed by a Double-Digit Year",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-18T18:48:51+00:00"
   }
  ]
 }
