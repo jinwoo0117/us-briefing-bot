@@ -1,0 +1,117 @@
+"""실적 예상치(컨센서스): 곧 실적을 발표하는 회사의 예상 EPS·매출, 예상치 변화, 지난 4분기 서프라이즈.
+
+야후파이낸스(yfinance) 무료 자료예요. 요청이 많으면 막힐 수 있어서
+'앞으로 DAYS_AHEAD일 안에 발표하는 회사'와 '최근 DAYS_BACK일 안에 발표한 회사'만, 하루 MAX_PER_DAY개까지 받아요.
+받은 값은 state/estimates.json에 두고 하루 한 번만 새로 받아요.
+"""
+import json
+import math
+import time
+from datetime import date, timedelta
+
+import yfinance as yf
+
+from .util import ROOT
+
+FILE = ROOT / "state" / "estimates.json"
+DAYS_AHEAD = 14
+DAYS_BACK = 3
+MAX_PER_DAY = 150
+
+
+def _num(v):
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return None if math.isnan(f) or math.isinf(f) else f
+
+
+def _row(df, key):
+    """yfinance 표에서 한 줄(예: '0q' = 이번 분기)을 dict로."""
+    try:
+        if df is None or df.empty or key not in df.index:
+            return {}
+        return {k: _num(v) for k, v in df.loc[key].items()}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def fetch_one(sym: str) -> dict:
+    t = yf.Ticker(sym)
+    out = {}
+    e = _row(t.earnings_estimate, "0q")
+    if e.get("avg") is not None:
+        out["eps"] = {"avg": e.get("avg"), "lo": e.get("low"), "hi": e.get("high"), "n": e.get("numberOfAnalysts"),
+                      "ya": e.get("yearAgoEps"), "g": e.get("growth")}
+    r = _row(t.revenue_estimate, "0q")
+    if r.get("avg") is not None:
+        out["rev"] = {"avg": r.get("avg"), "lo": r.get("low"), "hi": r.get("high"), "n": r.get("numberOfAnalysts"),
+                      "ya": r.get("yearAgoRevenue"), "g": r.get("growth")}
+    tr = _row(t.eps_trend, "0q")
+    if tr.get("current") is not None and tr.get("30daysAgo"):
+        out["trend"] = {"now": tr["current"], "d30": tr["30daysAgo"], "d90": tr.get("90daysAgo")}
+    try:
+        h = t.earnings_history
+        if h is not None and not h.empty:
+            out["hist"] = [{"q": str(idx)[:10], "act": _num(x.get("epsActual")), "est": _num(x.get("epsEstimate")),
+                            "sp": _num(x.get("surprisePercent"))} for idx, x in h.tail(4).iterrows()]
+            for x in out["hist"]:
+                if x["sp"] is not None and abs(x["sp"]) <= 5:  # yfinance는 0.05처럼 비율로 줌 → %로
+                    x["sp"] = round(x["sp"] * 100, 1)
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def refresh(fund_cache: dict, today: date) -> dict:
+    """곧 발표하거나 막 발표한 회사의 예상치를 받아 {티커: {...}} 로 돌려줌 (저장된 것 포함)."""
+    try:
+        cache = json.loads(FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cache = {}
+    lo, hi = today - timedelta(days=DAYS_BACK), today + timedelta(days=DAYS_AHEAD)
+    want = []
+    for t, c in fund_cache.items():
+        try:
+            d = date.fromisoformat(c.get("earn") or "")
+        except ValueError:
+            continue
+        if lo <= d <= hi:
+            want.append((d, t))
+    want.sort()
+    done, fails = 0, 0
+    for d, t in want:
+        if done >= MAX_PER_DAY or fails >= 8:
+            break
+        old = cache.get(t) or {}
+        if old.get("upd") == today.isoformat() and old.get("earn") == d.isoformat():
+            continue
+        try:
+            x = fetch_one(t)
+            fails = 0
+        except Exception:  # noqa: BLE001
+            fails += 1
+            continue
+        done += 1
+        if x:
+            cache[t] = {**x, "upd": today.isoformat(), "earn": d.isoformat()}
+        time.sleep(0.4)
+    # 발표가 60일 넘게 지난 것은 지움
+    keep = (today - timedelta(days=60)).isoformat()
+    cache = {t: v for t, v in cache.items() if (v.get("earn") or "") >= keep}
+    FILE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return cache
+
+
+def short(x: dict) -> dict:
+    """일정 화면에 붙일 짧은 요약: 예상 EPS·매출, 지난 4분기 중 예상보다 잘 나온 횟수."""
+    out = {}
+    if x.get("eps"):
+        out["eps"] = x["eps"]["avg"]
+    if x.get("rev"):
+        out["rev"] = x["rev"]["avg"]
+    hist = [h for h in x.get("hist") or [] if h.get("act") is not None and h.get("est") is not None]
+    if hist:
+        out["beat"] = f'{sum(1 for h in hist if h["act"] >= h["est"])}/{len(hist)}'
+    return out

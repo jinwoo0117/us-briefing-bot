@@ -29,6 +29,7 @@ python3 -m briefing.options_now TSLA,AMD         # 옵션 즉시 계산 → docs
 - 화면은 디자인 하나(D안, 밝은 화면). 메뉴 5개와 그 안의 화면 묶음은 `render_html.py`의 `GROUPS`. 예전 `b.html`은 `index.html`로 넘겨 주기만 함 (`MOVED`)
 - 메뉴 (2026-12-18 정리): 시장(오늘 시장·히트맵·테마·섹터·심리·수급) / 종목(종목 찾기·순위·발굴·옵션) / 큰손(공시·임원 매매·의원·대통령·13F) / 뉴스·일정(뉴스·연준·경제지표·일정·대가 칼럼) / 도구(내 포트폴리오·ETF 적립식·포지션 계산기·용어사전). 화면 하나 = `panel_이름` 함수 하나 + `<section id="p-이름">`. 예전 주소는 `TAB_ALIAS`로 넘김 (`#flows` → 공시)
 - 심리·수급 자료는 `sentiment.py`: 시장 폭(`state/breadth.json`에 매일 쌓음), AAII(aaii.com 결과 표, `state/aaii.json`), COT(CFTC 공개 API), 섹터 로테이션. 계절성·상관관계·포지션 계산기 화면 동작은 `tools_js.py`(`JS_TOOLS`)
+- 실적 예상치: `estimates.py`가 14일 안에 발표하거나 3일 안에 발표한 회사의 예상 EPS·매출·예상치 변화·지난 4분기 서프라이즈를 야후에서 받아 `state/estimates.json`에 둠(하루 150개까지). 일정 화면(`ev.x`)과 종목 화면(`est`)에 보임
 - IV 순위: `options_store.py`가 옵션 계산 때마다 ATM IV를 `state/iv_hist.json`에 기록, 20일 넘게 쌓이면 순위를 보여 줌
 - 시장 탭의 지수 차트 자료는 `market.py`의 `index_charts`(5분봉 + 일봉), 그리기는 `app_js.py`의 `drawIx`
 - 개장 전 리포트(`premarket.py`)와 장중 속보(`alerts.py`)는 무거운 수집을 다시 하지 않고, 매일 브리핑이 남긴 `state/lite.json`(`lite.py`)을 읽음. 장 시간·휴장 계산도 `lite.py`

@@ -192,6 +192,7 @@ details.fund:last-of-type{border-bottom:0}
 .ev{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
 .ev .dot{width:9px;height:9px;border-radius:50%;margin-top:7px;flex:none}
 .ev .tt{font-weight:650}.ev .ss{font-size:12.5px;color:var(--ink2)}
+.ev .ss.est{color:var(--ink);font-size:12px}.est-h td,.est-h th{font-size:13px}
 .ev .tm2{margin-left:auto;font-size:12.5px;color:var(--ink2);white-space:nowrap}
 .ev.imp3 .tt{font-weight:800}
 .t-fed{background:#7c5cff}.t-econ{background:#f2a600}.t-earn{background:#00b894}.t-holiday{background:#ec4647}.t-opex{background:#257de0}.t-etc{background:#9aa3b2}
