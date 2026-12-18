@@ -142,6 +142,7 @@ def collect(cfg: dict, state: dict) -> dict:
     d["fred"] = safe("FRED 지표", macro.fred_latest, cfg["fred_series"], default=[])
     d["rates"] = macro.rates(d["fred"], d["macro_q"])
     econ = safe("발표 일정", macro.release_calendar, cfg["calendar_keywords"], CAL_DAYS + 7, 7, default=[]) or []
+    econ = calendar_events.fill_econ(econ, ny_today - timedelta(days=7), ny_today + timedelta(days=CAL_DAYS))  # FRED가 아직 내년 일정을 안 실었을 때
     d["calendar"] = [c for c in econ if ny_today.isoformat() <= c["date"] <= (ny_today + timedelta(days=7)).isoformat()]
     d["events"] = safe("일정", calendar_events.build, ny_today - timedelta(days=7), ny_today + timedelta(days=CAL_DAYS), econ,
                        d["_fund"], cap, {t: u["n"] for t, u in uni.items()}, default=[]) or []

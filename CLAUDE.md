@@ -54,7 +54,7 @@ python3 -m briefing.options_now TSLA,AMD         # 옵션 즉시 계산 → docs
 - 재무(`state/fundamentals.json`)는 하루 160종목씩 시가총액 큰 순서로 채움. 야후 요청 수를 늘리면 막힐 수 있음
 - 계절성은 `docs/etf/티커.json`(월간 수정주가)을 화면에서 바로 읽어 계산함. 이번 달은 안 끝났으니 뺌
 - AAII 사이트는 봇을 막을 때가 있음. 막히면 저장해 둔 지난 결과를 보여 주고 "지난번 결과" 안내가 붙음
-- FOMC·휴장일 목록(`calendar_events.py`)은 2027년까지만 있음. 2027년 말 전에 새로 채우기
+- FOMC·휴장일 목록과 경제지표 공식 일정(`calendar_events.py`의 `OFFICIAL_ECON`, FRED가 내년 일정을 늦게 실어서 채움)은 2027년까지만 있음. 2027년 말 전에 새로 채우기
 - 맥에는 `requests`가 없어서 `--demo`가 안 돌 수 있음 → `pip3 install -r requirements.txt`
 
 ## 진행 상황 (2026-12-13)
