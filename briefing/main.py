@@ -19,6 +19,9 @@ from .telegram import build_message, send_telegram
 from .util import FAILED, NY, PROBLEMS, ROOT, load_config, load_state, now_kst, now_utc, safe, save_state, tidy_problems
 
 
+CAL_DAYS = 90  # 일정 화면에 보여 줄 앞으로의 날 수 (FOMC·휴장일·실적·경제지표)
+
+
 def page_url() -> str:
     if os.environ.get("PAGE_URL"):
         return os.environ["PAGE_URL"]
@@ -138,9 +141,9 @@ def collect(cfg: dict, state: dict) -> dict:
     d["fed"] = safe("연준", macro.fed_news, default=[])
     d["fred"] = safe("FRED 지표", macro.fred_latest, cfg["fred_series"], default=[])
     d["rates"] = macro.rates(d["fred"], d["macro_q"])
-    econ = safe("발표 일정", macro.release_calendar, cfg["calendar_keywords"], 45, 7, default=[]) or []
+    econ = safe("발표 일정", macro.release_calendar, cfg["calendar_keywords"], CAL_DAYS + 7, 7, default=[]) or []
     d["calendar"] = [c for c in econ if ny_today.isoformat() <= c["date"] <= (ny_today + timedelta(days=7)).isoformat()]
-    d["events"] = safe("일정", calendar_events.build, ny_today - timedelta(days=7), ny_today + timedelta(days=45), econ,
+    d["events"] = safe("일정", calendar_events.build, ny_today - timedelta(days=7), ny_today + timedelta(days=CAL_DAYS), econ,
                        d["_fund"], cap, {t: u["n"] for t, u in uni.items()}, default=[]) or []
     d["filings_all"] = safe("SEC 공시", sec.latest_filings, default={}) or {}
     d["filings"] = d["filings_all"].get("8-K", [])

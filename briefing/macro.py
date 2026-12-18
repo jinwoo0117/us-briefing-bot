@@ -88,13 +88,20 @@ def release_calendar(keywords: dict, days=7, back=0) -> list[dict]:
     """앞으로 days일(그리고 지난 back일) 안의 주요 지표 발표 일정."""
     start = now_utc().date() - timedelta(days=back)
     end = start + timedelta(days=days)
-    r = http_get(f"{FRED}/releases/dates", params={
-        "api_key": _key(), "file_type": "json",
-        "realtime_start": start.isoformat(), "realtime_end": end.isoformat(),
-        "include_release_dates_with_no_data": "true", "sort_order": "asc", "limit": 1000,
-    })
+    # 하루에 발표가 수십 건이라 1000건씩 나눠 받음 (예전에는 첫 1000건만 받아서 3주 뒤 일정이 비었음)
+    rows = []
+    for page in range(12):
+        r = http_get(f"{FRED}/releases/dates", params={
+            "api_key": _key(), "file_type": "json",
+            "realtime_start": start.isoformat(), "realtime_end": end.isoformat(),
+            "include_release_dates_with_no_data": "true", "sort_order": "asc", "limit": 1000, "offset": page * 1000,
+        })
+        got = r.json().get("release_dates", [])
+        rows += got
+        if len(got) < 1000:
+            break
     seen, out = set(), []
-    for d in r.json().get("release_dates", []):
+    for d in rows:
         for en, ko in keywords.items():
             if en.lower() in d.get("release_name", "").lower() and (ko, d["date"]) not in seen:
                 seen.add((ko, d["date"]))
