@@ -10,8 +10,7 @@ from datetime import date, datetime, timedelta
 from .util import KST, NY, ROOT, http_get
 
 FILE = ROOT / "state" / "econ_fc.json"
-URLS = ["https://nfs.faireconomy.media/ff_calendar_thisweek.json",
-        "https://nfs.faireconomy.media/ff_calendar_nextweek.json"]
+URLS = ["https://nfs.faireconomy.media/ff_calendar_thisweek.json"]  # 다음 주 파일은 공개되지 않음 (404)
 
 # ForexFactory 지표 이름 → (한글 이름, 묶을 FRED 일정 이름). 앞에서부터 먼저 맞는 것을 씀
 NAMES = [
@@ -36,6 +35,7 @@ NAMES = [
     ("Prelim UoM Consumer Sentiment", "미시간대 소비자심리 (예비)", "미시간대 소비자심리"),
     ("Revised UoM Consumer Sentiment", "미시간대 소비자심리 (확정)", "미시간대 소비자심리"),
     ("Prelim UoM Inflation Expectations", "미시간대 기대인플레이션 (예비)", "미시간대 소비자심리"),
+    ("Revised UoM Inflation Expectations", "미시간대 기대인플레이션 (확정)", "미시간대 소비자심리"),
     ("ISM Manufacturing PMI", "ISM 제조업 지수", None), ("ISM Services PMI", "ISM 서비스업 지수", None),
     ("ADP Non-Farm Employment Change", "ADP 민간 고용", None), ("CB Consumer Confidence", "콘퍼런스보드 소비자신뢰", None),
     ("Federal Funds Rate", "기준금리 결정", None), ("Empire State Manufacturing Index", "뉴욕 제조업 지수", None),
