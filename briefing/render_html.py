@@ -584,26 +584,137 @@ def panel_news(d):
 
 
 def panel_fed(d):
-    """연준 발표·연설 + 경제지표 + 앞으로 7일 발표 일정."""
+    """경제·연준: 경제지표 예상치 + 앞으로 7일 발표 일정 | 최근 경제지표(FRED) + 연준 발표·연설."""
     st = d.get("story") or {}
-    P = ['<div class="split2"><div>']
     fed = []
     for f in st.get("fed", []):
         point = f'<div class="w">{e(f["point"])}</div>' if f.get("point") else ""
         fed.append(f'<li><div class="t"><span class="tag">{e(f.get("kind", ""))}</span>'
                    f'<a href="{e(f.get("link"))}" target="_blank" rel="noopener">{e(f.get("ko") or f.get("title"))}</a></div>{point}</li>')
-    P.append(f'<div class="card"><h2>{T("연준", "연준 (Fed)")} 발표 · 연설</h2><ul class="list">{"".join(fed) or none_or_fail(d, "연준", "최근 36시간 동안 새 성명이나 연설이 없어요.", "li")}</ul></div>')
     cal = "".join(f'<div class="row"><div class="nm">{e(c["name"])}</div><div class="sm">{nice_date(c["date"])}</div></div>' for c in d.get("calendar", []))
-    P.append(f'<div class="card"><h2>앞으로 7일 발표 일정</h2>{cal or none_or_fail(d, "발표 일정", "큰 지표 발표가 없어요.")}'
-             f'<p class="note">{T("FOMC", "FOMC (연방공개시장위원회)")} 일정은 <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">연준 공식 달력</a>에서 확인하세요. '
-             '더 자세한 경제 일정: <a href="https://www.econoday.com" target="_blank" rel="noopener">econoday</a></p></div></div><div>')
     fred_terms = {"DFF": "기준금리 (연방기금금리)", "DGS2": "2년물 국채금리", "DGS10": "10년물 국채금리", "T10Y2Y": "장단기 금리차",
                   "CPIAUCSL": "CPI (소비자물가지수)", "UNRATE": "실업률", "ICSA": "신규 실업수당 청구건수"}
     fr = "".join(f'<tr><td>{T(r["name"], fred_terms.get(r.get("id")))}</td><td class="r"><b>{num(r["value"])}</b></td>'
                  f'<td class="r sm">{num(r["prev"])}</td><td class="r sm" style="white-space:nowrap">FRED<br>{e(str(r["date"])[5:])}</td></tr>' for r in d.get("fred", []))
-    P.append(f'<div class="card"><h2>경제지표</h2><div class="scroll"><table class="tbl"><tr><th>지표</th><th class="r">최근</th><th class="r">직전</th><th class="r">출처·기준일</th></tr>{fr}</table></div>'
-             '<p class="note">출처: <a href="https://fred.stlouisfed.org" target="_blank" rel="noopener">FRED</a> (세인트루이스 연은). 시장 탭의 금리도 같은 값이에요.</p></div></div></div>')
-    return "".join(P)
+    return ('<div class="split2"><div>' + econ_fc_card(d) +
+            f'<div class="card"><h2>앞으로 7일 발표 일정</h2>{cal or none_or_fail(d, "발표 일정", "큰 지표 발표가 없어요.")}'
+            f'<p class="note">{T("FOMC", "FOMC (연방공개시장위원회)")} 일정은 <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">연준 공식 달력</a>에서 확인하세요. '
+            '더 자세한 경제 일정: <a href="https://www.econoday.com" target="_blank" rel="noopener">econoday</a></p></div></div><div>'
+            f'<div class="card"><h2>최근 경제지표</h2><div class="scroll"><table class="tbl"><tr><th>지표</th><th class="r">최근</th><th class="r">직전</th><th class="r">출처·기준일</th></tr>{fr}</table></div>'
+            '<p class="note">출처: <a href="https://fred.stlouisfed.org" target="_blank" rel="noopener">FRED</a> (세인트루이스 연은). 시장 탭의 금리도 같은 값이에요.</p></div>'
+            f'<div class="card"><h2>{T("연준", "연준 (Fed)")} 발표 · 연설</h2><ul class="list">{"".join(fed) or none_or_fail(d, "연준", "최근 36시간 동안 새 성명이나 연설이 없어요.", "li")}</ul></div>'
+            '</div></div>')
+
+
+def econ_fc_card(d):
+    """경제지표 예상치(컨센서스) 표: 예상이 이전보다 높은지 낮은지 화살표로."""
+    since = d.get("market_date") or ""
+    rows = [x for x in d.get("econ_fc", []) if x["d"] > since or x.get("act")][:30]
+    has_act = any(x.get("act") for x in rows)
+    if not rows:
+        return (f'<div class="card"><h2>경제지표 예상치</h2>{none_or_fail(d, "경제지표 예상치", "앞으로 남은 큰 지표 발표 예상치가 아직 없어요. 보통 그 주 월요일 전에 채워져요.")}</div>')
+
+    def arrow(a, b):
+        try:
+            fa, fb = float(a.rstrip("%KMB")), float(b.rstrip("%KMB"))
+        except (ValueError, AttributeError):
+            return ""
+        return '<span class="up">▲</span>' if fa > fb else '<span class="down">▼</span>' if fa < fb else '<span class="mini">=</span>'
+
+    tr, last = [], None
+    for x in rows:
+        when = e(x["time"].replace("한국 ", "").replace(" ", "<br>", 1) if x["time"] else nice_date(x["d"])).replace("&lt;br&gt;", "<br>") if (x["d"], x["time"]) != last else ""
+        last = (x["d"], x["time"])
+        act = f'<b>{e(x["act"])}</b>' if x.get("act") else '<span class="mini">-</span>'
+        tr.append(f'<tr class="{"hi" if x["imp"] >= 3 else ""}"><td class="sm" style="white-space:nowrap">{when}</td>'
+                  f'<td>{"<b>" if x["imp"] >= 3 else ""}{e(x["ko"])}{"</b>" if x["imp"] >= 3 else ""}</td>'
+                  f'<td class="r"><b>{e(x["fc"] or "-")}</b> {arrow(x["fc"], x["prev"])}</td><td class="r sm">{e(x["prev"] or "-")}</td>{f'<td class="r">{act}</td>' if has_act else ""}</tr>')
+    return ('<div class="card"><h2>경제지표 예상치 <span>한국 시간</span></h2><div class="scroll"><table class="tbl efc">'
+            f'<tr><th>언제</th><th>지표</th><th class="r">예상</th><th class="r">이전</th>{"<th class=r>실제</th>" if has_act else ""}</tr>' + "".join(tr) + '</table></div>'
+            '<p class="note"><b>예상</b>은 기관·이코노미스트 예상을 모은 값(컨센서스)이에요. ▲는 지난번보다 높게, ▼는 낮게 나올 거라는 뜻이에요. '
+            '시장은 실제 값이 예상과 얼마나 다른지에 크게 움직여요. 물가(CPI·PCE)는 예상보다 높으면, 고용은 예상보다 훨씬 강하면 금리 인하 기대가 줄어 주가에 부담이 될 때가 많아요. '
+            '굵은 글씨는 시장에 큰 영향을 주는 지표예요. 출처: ForexFactory 주간 일정</p></div>')
+
+
+def panel_earnings(d):
+    """실적: 최근 발표 결과(서프라이즈 막대) + 2주 안에 발표할 회사의 예상치. 자료는 estimates.py (d["_est"])."""
+    est = d.get("_est") or {}
+    fund = d.get("_fund") or d.get("stock_inline") or {}
+    names = {r["t"]: (r.get("n") or "", r.get("c") or 0) for r in d.get("uni_rows", [])}
+    today = d.get("market_date") or ""
+    epsf = lambda v: "-" if v is None else ("-$" if v < 0 else "$") + f"{abs(v):.2f}"  # noqa: E731
+
+    def dots(x):
+        h = [q for q in x.get("hist") or [] if q.get("act") is not None and q.get("est") is not None]
+        return "".join(f'<i class="{"u" if q["act"] >= q["est"] else "d"}"></i>' for q in h)
+
+    recent, upcoming = [], []
+    for t, x in est.items():
+        ed = x.get("earn") or ""
+        if not ed:
+            continue
+        (upcoming if ed > today else recent).append((ed, t, x))
+    # 최근 발표: 방금 발표한 분기(발표일 100일 안쪽에 끝난 분기)의 서프라이즈
+    rows = []
+    for ed, t, x in sorted(recent, reverse=True):
+        h = [q for q in x.get("hist") or [] if q.get("act") is not None and q.get("est") is not None]
+        if not h:
+            continue
+        last = h[-1]
+        try:
+            gap = (date.fromisoformat(ed) - date.fromisoformat(last["q"][:10])).days
+        except ValueError:
+            continue
+        if not 0 <= gap <= 100:
+            continue
+        sp = last.get("sp")
+        if sp is None and last["est"]:
+            sp = (last["act"] / last["est"] - 1) * 100 * (1 if last["est"] > 0 else -1)
+        rows.append((t, ed, last, sp or 0))
+    if rows:
+        m = max(min(max(abs(r[3]) for r in rows), 50), 5)
+        bars = "".join(
+            f'<div class="sp-row" data-go-stock="{e(t)}"><div class="sp-n"><b>{e(t)}</b> <span class="mini">{e(names.get(t, ("",))[0][:18])}</span></div>'
+            f'<div class="sp-bar"><i class="{"u" if sp >= 0 else "d"}" style="width:{min(abs(sp), m) / m * 50:.1f}%"></i></div>'
+            f'<div class="sp-v {"up" if sp >= 0 else "down"}">{sp:+.1f}%</div>'
+            f'<div class="sp-s mini">{e(ed[5:].replace("-", "/"))} · 실제 {epsf(last["act"])} / 예상 {epsf(last["est"])}</div></div>' for t, ed, last, sp in rows[:30])
+        recent_html = (f'<div class="sp-lg mini"><span>◀ 예상 못 미침</span><span>예상 넘음 ▶</span></div>{bars}')
+    else:
+        recent_html = '<p class="empty">최근 3일 안에 실적을 발표한 큰 회사가 없거나, 아직 결과가 들어오지 않았어요.</p>'
+    # 다가오는 실적: 날짜별, 시가총액 큰 순서
+    by = {}
+    for ed, t, x in upcoming:
+        by.setdefault(ed, []).append((t, x))
+    strip, days = "", []
+    if by:
+        mx = max(len(v) for v in by.values())
+        strip = '<div class="ed-strip">' + "".join(
+            f'<button type="button" class="ed-d" onclick="document.getElementById(\'ed-{k}\').scrollIntoView({{behavior:\'smooth\'}})"><span class="ed-c" style="height:{6 + len(v) / mx * 44:.0f}px"></span><b>{len(v)}</b><span>{int(k[5:7])}/{int(k[8:])}</span></button>'
+            for k, v in sorted(by.items())) + '</div>'
+    for k in sorted(by):
+        items = sorted(by[k], key=lambda tx: -names.get(tx[0], ("", 0))[1])
+        def row(tx):
+            t, x = tx
+            ep, rv, tr = x.get("eps") or {}, x.get("rev") or {}, x.get("trend") or {}
+            ch = (tr["now"] / tr["d30"] - 1) * 100 if tr.get("d30") else None
+            trs = (f'<span class="{"up" if ch > 0.5 else "down" if ch < -0.5 else "mini"}">{"▲" if ch > 0.5 else "▼" if ch < -0.5 else "="} {ch:+.1f}%</span>'
+                   if ch is not None else '<span class="mini">-</span>')
+            when = (fund.get(t) or {}).get("earn_when") or ""
+            rng = f'<br><span class="mini">{epsf(ep["lo"])}~{epsf(ep.get("hi"))}</span>' if ep.get("lo") is not None else ""
+            return (f'<tr data-go-stock="{e(t)}" class="clickable"><td style="white-space:nowrap"><b>{e(t)}</b><br><span class="mini">{e(when)}</span></td>'
+                    f'<td class="r"><b>{epsf(ep.get("avg"))}</b>{rng}</td>'
+                    f'<td class="r">{money(rv.get("avg")) if rv.get("avg") else "-"}</td><td class="r">{trs}</td><td class="r"><span class="bdots">{dots(x)}</span></td></tr>')
+        head = '<tr><th>회사</th><th class="r">예상 EPS</th><th class="r">예상 매출</th><th class="r">30일 변화</th><th class="r">지난 4번</th></tr>'
+        top, rest = items[:8], items[8:]
+        more = (f'<details class="more"><summary>그 밖의 {len(rest)}곳</summary><div class="scroll"><table class="tbl ed-t">{head}{"".join(map(row, rest))}</table></div></details>' if rest else "")
+        days.append(f'<h3 id="ed-{k}">{nice_date(k)}</h3><div class="scroll"><table class="tbl ed-t">{head}{"".join(map(row, top))}</table></div>{more}')
+    up_html = strip + ("".join(days) or '<p class="empty">2주 안에 실적을 발표할 회사 자료가 아직 없어요.</p>')
+    return ('<div class="card"><h2>실적 발표 결과 <span>최근 3일</span></h2>' + recent_html +
+            '<p class="note">막대는 실제 EPS가 애널리스트 평균 예상보다 몇 % 높거나 낮았는지예요(서프라이즈). 회사를 누르면 종목 화면에서 예상 vs 실제 그래프를 볼 수 있어요. '
+            '예상을 넘어도 앞으로의 전망(가이던스)이 나쁘면 주가가 내릴 수 있어요.</p></div>'
+            '<div class="card"><h2>다가오는 실적 <span>2주 · 미국 날짜</span></h2>' + up_html +
+            '<p class="note"><b>예상 EPS</b>는 애널리스트 예상 평균(아래 작은 글씨는 가장 낮은~높은 예상), <b>30일 변화</b>는 한 달 동안 예상치를 올렸는지(▲) 내렸는지(▼), '
+            '<b>지난 4번</b>은 최근 4분기 결과예요(빨강 = 예상 넘음, 파랑 = 못 미침, 왼쪽이 오래된 것). 출처: 야후파이낸스</p></div>')
 
 
 def panel_gurus(d):
@@ -926,11 +1037,11 @@ def compact_opt(opts, only=None):
 # 메뉴 5개: (이름, 아이콘, 안에 들어가는 화면들). 첫 번째 화면이 메뉴를 눌렀을 때 열림
 GROUPS = [("시장", "M3 12l3-3 4 4 7-8 4 4", [("market", "오늘 시장"), ("heatmap", "히트맵"), ("themes", "테마·섹터"), ("sentiment", "심리·수급")]),
           ("종목", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4", [("stock", "종목 찾기"), ("rank", "순위"), ("discover", "발굴"), ("options", "옵션")]),
-          ("큰손", "M4 20V10l8-6 8 6v10zM9 20v-6h6v6", [("filings", "공시"), ("insider", "임원 매매"), ("congress", "의원·대통령"), ("funds", "13F")]),
-          ("뉴스·일정", "M5 5h14v14H5zM8 9h8M8 13h8M8 17h5", [("news", "뉴스"), ("fed", "연준·경제지표"), ("calendar", "일정"), ("gurus", "대가 칼럼")]),
+          ("큰손", "M4 20V10l8-6 8 6v10zM9 20v-6h6v6", [("filings", "공시"), ("insider", "임원 매매"), ("congress", "의원·대통령"), ("funds", "투자 대가")]),
+          ("뉴스·일정", "M5 5h14v14H5zM8 9h8M8 13h8M8 17h5", [("news", "뉴스"), ("calendar", "일정"), ("earnings", "실적"), ("fed", "경제·연준")]),
           ("도구", "M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z", [("portfolio", "내 포트폴리오"), ("etf", "ETF 적립식"), ("sizer", "포지션 계산기"), ("glossary", "용어사전")])]
 # 예전 주소(#flows 등)로 들어와도 맞는 화면이 열리게 (app_js.py의 openTab이 씀)
-TAB_ALIAS = {"flows": "filings"}
+TAB_ALIAS = {"flows": "filings", "gurus": "funds"}  # 대가 칼럼은 투자 대가(13F) 화면 아래로 옮김
 
 MOVED = """<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>미국증시 브리핑</title><meta http-equiv="refresh" content="1;url=index.html"><script>location.replace('index.html'+location.hash)</script></head>
@@ -1027,10 +1138,10 @@ def render_page(d: dict, archive: bool = False) -> str:
               f'<section class="panel" id="p-filings">{panel_filings(d)}</section>'
               f'<section class="panel" id="p-insider">{panel_insider(d)}</section>'
               f'<section class="panel" id="p-congress">{panel_congress(d)}</section>'
-              f'<section class="panel" id="p-funds">{panel_funds(d)}</section>'
+              f'<section class="panel" id="p-funds">{panel_funds(d)}{panel_gurus(d)}</section>'
               f'<section class="panel" id="p-sentiment">{panel_sentiment(d)}</section>'
               f'<section class="panel" id="p-fed">{panel_fed(d)}</section>'
-              f'<section class="panel" id="p-gurus">{panel_gurus(d)}</section>'
+              f'<section class="panel" id="p-earnings">{panel_earnings(d)}</section>'
               f'<section class="panel" id="p-sizer">{panel_sizer()}</section>'
               f'<section class="panel" id="p-glossary">{panel_glossary()}</section>')
     panels = fold_notes(panels)

@@ -12,7 +12,7 @@ import sys
 import json as _json
 from datetime import timedelta
 
-from . import (breaking, calendar_events, caps, congress, digest, etf, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
+from . import (breaking, calendar_events, caps, congress, digest, econ_fc, estimates, etf, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
                prices, screener, sec, sentiment, themes, universe)
 from .render_html import MOVED, render_page, write_manifests
 from .telegram import build_message, send_telegram
@@ -145,6 +145,15 @@ def collect(cfg: dict, state: dict) -> dict:
     d["calendar"] = [c for c in econ if ny_today.isoformat() <= c["date"] <= (ny_today + timedelta(days=7)).isoformat()]
     d["events"] = safe("일정", calendar_events.build, ny_today - timedelta(days=7), ny_today + timedelta(days=CAL_DAYS), econ,
                        d["_fund"], cap, {t: u["n"] for t, u in uni.items()}, default=[]) or []
+    # 실적 예상치 (곧 발표하는 회사만): 종목 화면 파일과 일정에 붙임
+    est = safe("실적 예상치", estimates.refresh, d["_fund"], ny_today, default={}) or {}
+    d["_est"] = est
+    for ev in d["events"]:
+        if ev["type"] == "earn" and ev.get("t") in est and est[ev["t"]].get("earn") == ev["d"]:
+            ev["x"] = estimates.short(est[ev["t"]])
+    # 경제지표 예상치 (ForexFactory 주간 일정): 일정과 경제·연준 화면에 붙임
+    d["econ_fc"] = safe("경제지표 예상치", econ_fc.refresh, ny_today, default=[]) or []
+    econ_fc.attach(d["events"], d["econ_fc"])
     d["filings_all"] = safe("SEC 공시", sec.latest_filings, default={}) or {}
     d["filings"] = d["filings_all"].get("8-K", [])
 
@@ -271,7 +280,7 @@ def main():
     if d.get("_fund") or d.get("_series"):
         uni_s = {r["t"]: {"s": r["s"]} for r in d.get("uni_rows", [])}
         fundamentals.stock_files(d.get("_fund", {}), uni_s, out_dir / "stocks", d.get("_series"),
-                                 fundamentals.sector_medians(d.get("_fund", {}), uni_s))
+                                 fundamentals.sector_medians(d.get("_fund", {}), uni_s), d.get("_est"))
     if d.get("market_date"):  # 달력에서 열 수 있는 지난 브리핑 날짜 (오늘 것 포함)
         d["archive"] = sorted({p.stem for p in (out_dir / "archive").glob("20??-??-??.html")} | {d["market_date"]})
     (out_dir / "index.html").write_text(render_page(d), encoding="utf-8")

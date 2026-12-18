@@ -229,6 +229,12 @@ def demo_data(cfg):
         f["med"] = meds.get(uni[t]["s"], {})
         f["fin"]["targetLowPrice"] = met[t]["p"] * 0.8
         f["fin"]["targetHighPrice"] = met[t]["p"] * 1.45
+        e0 = round(float(rng.uniform(0.5, 4)), 2)
+        f["est"] = {"eps": {"avg": e0, "lo": round(e0 * 0.9, 2), "hi": round(e0 * 1.12, 2), "n": int(rng.integers(8, 40)), "ya": round(e0 * 0.8, 2), "g": 0.25},
+                    "rev": {"avg": base * 1.3, "lo": base * 1.25, "hi": base * 1.36, "n": 30, "ya": base * 1.1, "g": 0.18},
+                    "trend": {"now": e0, "d30": round(e0 * float(rng.uniform(0.96, 1.03)), 3), "d90": e0 * 0.95},
+                    "hist": [{"q": q, "est": round(e0 * (0.8 + 0.05 * i), 2), "act": round(e0 * (0.8 + 0.05 * i) * float(rng.uniform(0.95, 1.12)), 2), "sp": None}
+                             for i, q in enumerate(["2025-12-31", "2026-03-31", "2026-06-30", "2026-09-30"])], "earn": f["earn"]}
     d["stock_inline"] = fund
     d["opt_core"] = list(d["options"])
     d["opt_index"] = {k: "2026-12-11" for k in d["options"]}
@@ -244,6 +250,20 @@ def demo_data(cfg):
             {"date": "2026-12-23", "name": "PCE 물가·개인소득"}, {"date": "2027-01-08", "name": "고용보고서(비농업 고용)"}, {"date": "2026-12-17", "name": "신규 실업수당 청구"}]
     d["events"] = calendar_events.build(date(2026, 12, 4), date(2027, 1, 25), econ, fund,
                                         {t: r["c"] for t, r in zip(uni, d["uni_rows"]) if r.get("c")}, {t: u["n"] for t, u in uni.items()})
+    from . import econ_fc, estimates
+    d["econ_fc"] = econ_fc.parse([{"country": "USD", "impact": i, "title": t, "date": dt, "forecast": f, "previous": pv} for t, dt, i, f, pv in [
+        ("Empire State Manufacturing Index", "2026-12-15T08:30:00-05:00", "Medium", "4.5", "18.7"),
+        ("Core CPI m/m", "2026-12-16T08:30:00-05:00", "High", "0.3%", "0.2%"), ("CPI m/m", "2026-12-16T08:30:00-05:00", "High", "0.3%", "0.3%"),
+        ("CPI y/y", "2026-12-16T08:30:00-05:00", "High", "2.8%", "2.9%"), ("Core Retail Sales m/m", "2026-12-17T08:30:00-05:00", "High", "0.4%", "0.1%"),
+        ("Retail Sales m/m", "2026-12-17T08:30:00-05:00", "High", "0.5%", "0.4%"), ("Unemployment Claims", "2026-12-17T08:30:00-05:00", "High", "225K", "242K"),
+        ("Philly Fed Manufacturing Index", "2026-12-17T08:30:00-05:00", "Medium", "3.1", "-5.5")]])
+    econ_fc.attach(d["events"], d["econ_fc"])
+    d["_est"] = {t: dict(f["est"]) for t, f in fund.items() if f.get("est")}
+    for i, t in enumerate(list(d["_est"])[:7]):  # 몇 곳은 방금 발표한 것처럼
+        d["_est"][t]["earn"] = f"2026-12-{9 + i % 3:02d}"
+    for ev in d["events"]:
+        if ev["type"] == "earn" and fund.get(ev.get("t"), {}).get("est"):
+            ev["x"] = estimates.short(fund[ev["t"]]["est"])
     # 심리·수급 (가짜)
     from . import sentiment
     b = sentiment.breadth(d["uni_rows"], met, None)
