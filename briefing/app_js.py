@@ -20,6 +20,7 @@ const term=(label,name)=>glByName[name||label]?`<button class="tm" data-id="${gl
 
 // ── 탭 ──
 function openTab(name,push){
+  if(META.alias&&META.alias[name])name=META.alias[name];
   if(!$('#p-'+name))name='market';
   $$('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.group.split(' ').includes(name)));
   $$('.stab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
@@ -30,6 +31,7 @@ function openTab(name,push){
   if(name==='market'){drawMini();drawIx();}
   if(name==='heatmap')drawHeat();
   if(name==='etf'&&window.etfStart)etfStart();
+  if(name==='portfolio'&&window.renderCorr)renderCorr();
 }
 // 통합 검색
 if($('#cmd')){const cmd=$('#cmd'),cq=$('#cmd-q'),cr=$('#cmd-res');
@@ -250,13 +252,15 @@ function optBars(o,kind){const data=(kind==='gex'?o.gex:o.oi).slice().sort((a,b)
     s+=`<line x1="${lw}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${W}" y="${y-4}" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="end">현재가 ${num(o.spot)}</text>`;break;}}
   s+=`<text x="${cx-6}" y="${H-5}" font-size="11" fill="var(--ink2)" text-anchor="end">← ${kind==='gex'?'마이너스 감마':'풋'}</text><text x="${cx+6}" y="${H-5}" font-size="11" fill="var(--ink2)">${kind==='gex'?'플러스 감마':'콜'} →</text></svg>`;
   return `<div class="legend">${kind==='gex'?'<span><i style="background:var(--call)"></i>플러스 (변동성 억제)</span><span><i style="background:var(--put)"></i>마이너스 (변동성 확대)</span>':'<span><i style="background:var(--put)"></i>풋 미결제</span><span><i style="background:var(--call)"></i>콜 미결제</span>'}</div>`+s;}
+function ivRankKV(o){const r=o.iv_rank;if(r==null)return ['IV 순위','IV 랭크 · IV 퍼센타일','기록 중',`${o.iv_n||0}일 쌓임 (20일부터 계산)`];
+  return ['IV 순위','IV 랭크 · IV 퍼센타일',r+' / 100',(r>=70?'옵션이 비싼 편':r<=30?'옵션이 싼 편':'보통')+` · ${o.iv_n}일 중 ${num(o.iv_lo,0)}~${num(o.iv_hi,0)}%`];}
 async function showOpt(sym){const o=await getOpt(sym);if(!o){$('#opt-body').innerHTML=`<div class="card"><p class="empty">${esc(sym)} 옵션 자료를 불러오지 못했어요. 목록에 없는 종목이면 GitHub Actions의 "옵션 즉시 계산"으로 만들 수 있어요.</p></div>`;return;}
   $$('[data-osym]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.osym===sym));
   const kv=[['현재가',null,num(o.spot),''],['감마 익스포저','감마 익스포저 (GEX)',(o.gex_b>0?'+':'')+o.gex_b.toFixed(2)+'B',o.gex_b>0?'플러스: 변동성 억제':'마이너스: 변동성 확대'],
    ['감마 전환점','감마 전환점 (제로 감마)',num(o.zg,o.zg>100?0:2),'이 아래로 가면 변동성 확대 구간'],['콜월','콜월',num(o.call_wall,o.call_wall>100?0:1),'위쪽 저항 후보'],
    ['풋월','풋월',num(o.put_wall,o.put_wall>100?0:1),'아래쪽 지지 후보'],['맥스페인','맥스페인',num(o.max_pain,o.max_pain>100?0:1),o.near_exp.slice(5)+' 만기'],
    ['예상 변동폭','예상 변동폭','±'+o.em_pct.toFixed(2)+'%','±'+num(o.em)+'달러, '+o.near_exp.slice(5)+' 만기까지'],
-   ['ATM 내재변동성','내재변동성 (IV)',o.iv?o.iv.toFixed(1)+'%':'-','연율 기준'],['풋/콜 비율','풋/콜 비율',o.pc_oi.toFixed(2),'미결제 기준, 거래량 기준 '+o.pc_vol.toFixed(2)]];
+   ['ATM 내재변동성','내재변동성 (IV)',o.iv?o.iv.toFixed(1)+'%':'-','연율 기준'],ivRankKV(o),['풋/콜 비율','풋/콜 비율',o.pc_oi.toFixed(2),'미결제 기준, 거래량 기준 '+o.pc_vol.toFixed(2)]];
   $('#opt-body').innerHTML=`<div class="card"><h2>${esc(sym)} 핵심 숫자 <span class="mini" style="font-weight:400">${esc(U[sym]?U[sym].n:'')}${o.asof?' · '+esc(o.asof.slice(5))+' 계산':''}</span></h2><div class="kv">${kv.map(([k,t,v,s])=>`<div><div class="k">${t?term(k,t):esc(k)}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></div>`).join('')}</div></div>
    <div class="card"><h2>읽는 법</h2><ul class="reasons">${o.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>
    <div class="card"><h2>행사가별 ${term('감마 익스포저','감마 익스포저 (GEX)')}</h2>${optBars(o,'gex')}</div>
@@ -361,6 +365,7 @@ async function renderStock(t){const r=U[t];const box=$('#stock-body');if(!r){box
    <a href="https://stockanalysis.com/${etf?'etf':'stocks'}/${t.toLowerCase()}/" target="_blank" rel="noopener">재무제표 원본</a><a href="https://www.tradingview.com/symbols/${t}/" target="_blank" rel="noopener">트레이딩뷰</a>
    ${s.website?`<a href="${esc(s.website)}" target="_blank" rel="noopener">회사 홈페이지</a>`:''}</div></div>`;
   if(s.px)h+=`<div class="card"><h2>1년 주가</h2>${chartPrice(s.px)}<h3>기간별 수익률 (S&P500과 비교)</h3>${chartReturns(r)}</div>`;
+  h+='<div id="seas-card"></div>';
   if(ko.one||ko.how||s.summary){h+=`<div class="card"><h2>어떤 회사인가요?</h2>${ko.one?`<p style="font-weight:700;font-size:16px;margin:0 0 8px">${esc(ko.one)}</p>`:''}
    ${ko.how?`<h3>어떻게 돈을 버나요?</h3><p style="margin:0;line-height:1.75">${esc(ko.how)}</p>`:''}
    ${ko.know&&ko.know.length?`<h3>투자 전에 알아야 할 것</h3><ul class="reasons know">${ko.know.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`:''}
@@ -392,10 +397,10 @@ async function renderStock(t){const r=U[t];const box=$('#stock-body');if(!r){box
   else if(etf&&Object.keys(f).length){h+=`<div class="card"><h2>ETF 정보</h2><div class="fin">${finRow('운용 자산',null,money(f.totalAssets))}${finRow('운용보수','운용보수 (총보수)',f.netExpenseRatio!=null?f.netExpenseRatio.toFixed(2)+'%':'-')}
    ${finRow('분배금 수익률','배당수익률',f.yield!=null?(f.yield*100).toFixed(2)+'%':'-')}${finRow('운용사',null,esc(s.fundFamily||'-'))}${finRow('분류',null,esc(s.category||'-'))}</div></div>`;}
   else{h+=`<div class="card"><p class="empty">재무 정보를 아직 받지 못한 종목이에요. 하루에 160종목씩 채워지니 며칠 안에 나와요.</p></div>`;}
-  if(o)h+=`<div class="card"><h2>옵션 요약</h2><div class="fin">${finRow('콜월','콜월',num(o.call_wall,1))}${finRow('풋월','풋월',num(o.put_wall,1))}${finRow('맥스페인','맥스페인',num(o.max_pain,1))}${finRow('예상 변동폭','예상 변동폭','±'+o.em_pct.toFixed(1)+'%')}${finRow('감마','감마 익스포저 (GEX)',o.gex_b>0?'플러스':'마이너스')}${finRow('풋/콜','풋/콜 비율',o.pc_oi.toFixed(2))}</div></div>`;
+  if(o)h+=`<div class="card"><h2>옵션 요약</h2><div class="fin">${finRow('콜월','콜월',num(o.call_wall,1))}${finRow('풋월','풋월',num(o.put_wall,1))}${finRow('맥스페인','맥스페인',num(o.max_pain,1))}${finRow('예상 변동폭','예상 변동폭','±'+o.em_pct.toFixed(1)+'%')}${finRow('감마','감마 익스포저 (GEX)',o.gex_b>0?'플러스':'마이너스')}${finRow('풋/콜','풋/콜 비율',o.pc_oi.toFixed(2))}${finRow('IV 순위','IV 랭크 · IV 퍼센타일',o.iv_rank!=null?o.iv_rank+' / 100':'기록 중')}</div></div>`;
   h+=`<div class="card"><h2>최근 공시</h2>${fil?`<ul class="list">${fil}</ul>`:`<p class="empty">${noneOr('최근 36시간 동안 공시가 없어요.','SEC 공시','공시 8-K')}</p>`}<p class="note"><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${t}&type=&owner=include" target="_blank" rel="noopener">SEC에서 전체 공시 보기</a></p></div>`;
   h+=`<div class="card"><h2>관련 뉴스</h2>${nw?`<ul class="list">${nw}</ul>`:'<p class="empty">오늘 수집한 뉴스 중에는 없어요.</p>'}</div>`;
-  box.innerHTML=h;$('#sq').value='';bindPrice();}
+  box.innerHTML=h;$('#sq').value='';bindPrice();if(window.drawSeas)drawSeas(t);}
 
 
 // ── 종목 그래프 ──
@@ -505,7 +510,7 @@ function renderPF(){if(!$('#pf-rows'))return;const {rows,cash,stock,tot}=pfCalc(
     const rest=srt.slice(7).reduce((a,b)=>a+b.v,0);if(rest)parts.push({l:'기타',v:rest,col:'#9aa3b2'});}
   else{const by={};rows.forEach(r=>by[r.s]=(by[r.s]||0)+r.v);parts=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([l,v],i)=>({l,v,col:i<7?COLORS[i]:'#9aa3b2'}));}
   if(cash>0)parts.push({l:'현금',v:cash,col:'#c2c8d2'});$('#pf-chart').innerHTML=donut(parts);
-  renderReb();}
+  renderReb();if(window.renderCorr&&document.body.dataset.tab==='portfolio')renderCorr();}
 function renderReb(){const {rows,cash,tot}=pfCalc();const add=+($('#pf-extra').value||0),nosell=$('#pf-nosell').checked,frac=$('#pf-frac').checked;
   const wsum=rows.reduce((a,b)=>a+(+b.w||0),0)+(+PF.cw||0);
   if(!rows.length){$('#pf-reb').innerHTML='';return;}
