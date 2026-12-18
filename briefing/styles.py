@@ -486,4 +486,28 @@ CSS += """
 .nw{margin:0 -20px}.nw li{padding:11px 20px}
 .folds{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.folds>.digest-card{grid-column:1/-1}
 }
+
+/* 심리·수급 · 도구 (2026-12 추가) */
+.lc svg{display:block;width:100%;max-width:620px}
+.stack3{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:4px 0 8px}
+.stack3 i{display:block;height:100%}
+.cot-l{display:grid;grid-template-columns:1fr;column-gap:24px}@media (min-width:640px){.cot-l{grid-template-columns:1fr 1fr}}
+.cot-r{padding:10px 0;border-bottom:1px solid var(--line)}
+.cot-h{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.cot-g{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--down-soft),var(--sunk),var(--up-soft));margin:6px 0 4px}
+.cot-g i{position:absolute;top:-4px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.aaii-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:100%;margin-top:12px;padding:10px 12px;border:0;border-radius:12px;background:var(--sunk);font:inherit;font-size:13.5px;color:var(--ink);text-align:left;cursor:pointer}
+.aaii-l>span:first-child{font-weight:700}.aaii-l .mini{margin-left:auto}
+.breadth .lk{margin-left:4px;font-size:13px}
+.sz-in{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sz-in label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink2)}
+.sz-in input{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
+.sz-big{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.seas{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:6px 0}
+.seas div{border-radius:6px;padding:6px 0;text-align:center;font-size:11px;line-height:1.35}
+.seas div b{display:block;font-size:12px}
+.seas div.now{outline:2px solid var(--ink)}
+.corr{border-collapse:collapse;font-size:12px}
+.corr td,.corr th{padding:5px 6px;text-align:center;min-width:38px}
+.corr th{font-weight:700;color:var(--ink2)}
 """

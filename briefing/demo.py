@@ -244,6 +244,23 @@ def demo_data(cfg):
             {"date": "2026-12-23", "name": "PCE 물가·개인소득"}, {"date": "2027-01-08", "name": "고용보고서(비농업 고용)"}, {"date": "2026-12-17", "name": "신규 실업수당 청구"}]
     d["events"] = calendar_events.build(date(2026, 12, 4), date(2027, 1, 25), econ, fund,
                                         {t: r["c"] for t, r in zip(uni, d["uni_rows"]) if r.get("c")}, {t: u["n"] for t, u in uni.items()})
+    # 심리·수급 (가짜)
+    from . import sentiment
+    b = sentiment.breadth(d["uni_rows"], met, None)
+    days = pd.bdate_range(end="2026-12-11", periods=60)
+    w50, w200 = 55 + np.cumsum(rng.normal(0, 3, 60)).clip(-40, 40), 60 + np.cumsum(rng.normal(0, 1.2, 60)).clip(-40, 35)
+    b["hist"] = [{"d": x.strftime("%Y-%m-%d"), "a50": round(float(a), 1), "a200": round(float(c), 1)} for x, a, c in zip(days, w50, w200)]
+    d["breadth"] = b
+    wk = pd.date_range(end="2026-12-10", periods=52, freq="7D")
+    bull = (37 + np.cumsum(rng.normal(0, 3, 52))).clip(20, 60)
+    bear = (33 - (bull - 37) * 0.7 + rng.normal(0, 3, 52)).clip(15, 60)
+    hist = [{"d": x.strftime("%Y-%m-%d"), "bull": round(float(u), 1), "bear": round(float(r_), 1), "neutral": round(100 - float(u) - float(r_), 1)}
+            for x, u, r_ in zip(wk, bull, bear)]
+    d["aaii"] = {**hist[-1], "spread": round(hist[-1]["bull"] - hist[-1]["bear"], 1), "avg": sentiment.AAII_AVG, "hist": hist, "prev": hist[-2], "stale": False}
+    d["cot"] = [{"code": c, "name": n, "kind": k, "d": "2026-12-08", "net": int(rng.normal(0, 80000)), "chg": int(rng.normal(0, 9000)),
+                 "oi": 500000, "net_oi": None, "idx": int(rng.integers(0, 101)), "spark": []} for c, n, k in sentiment.COT_MARKETS]
+    for i, o in enumerate(d["options"].values()):
+        o["ivr"] = {"iv_n": 45, "iv_rank": int(rng.integers(5, 95)), "iv_pct": 50, "iv_lo": 14.0, "iv_hi": 48.0} if i % 3 else {"iv_n": 7}
     d["digest"] = digest.build(d)
     d["experts"] = [{"source": "하워드 막스 메모 (오크트리)", "title": "Sample memo", "link": "https://www.oaktreecapital.com",
                      "title_ko": "(샘플) 새 메모 제목 번역", "summary": ["핵심 1", "핵심 2", "핵심 3"], "takeaway": "생각해 볼 점"}]

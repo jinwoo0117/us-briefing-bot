@@ -16,6 +16,39 @@ OUT = ROOT / "docs" / "options"
 ROTATE_PER_DAY = 80
 EXT_MIN_CAP = 3e10
 TRIED = ROOT / "state" / "options_tried.json"  # 계산에 실패한 종목: 마지막으로 시도한 날
+IV_FILE = ROOT / "state" / "iv_hist.json"  # 종목별 ATM 내재변동성 기록 {티커: {날짜: IV}} → IV 순위 계산
+IV_MIN_DAYS = 20  # 기록이 이만큼 쌓여야 IV 순위를 보여 줌
+_IV = None
+
+
+def _iv_hist() -> dict:
+    global _IV
+    if _IV is None:
+        try:
+            _IV = json.loads(IV_FILE.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            _IV = {}
+    return _IV
+
+
+def iv_rank(sym: str, iv, day: str) -> dict:
+    """오늘 IV를 기록하고, 최근 1년 기록 안에서 IV 순위(최저~최고 사이 위치)와 IV 퍼센타일(오늘보다 낮았던 날 비율)."""
+    if not iv:
+        return {}
+    h = _iv_hist().setdefault(sym, {})
+    h[day] = round(float(iv), 2)
+    keep = sorted(h)[-252:]
+    _IV[sym] = h = {k: h[k] for k in keep}
+    IV_FILE.parent.mkdir(parents=True, exist_ok=True)
+    IV_FILE.write_text(json.dumps(_IV, separators=(",", ":")), encoding="utf-8")
+    vals = list(h.values())
+    out = {"iv_n": len(vals)}
+    if len(vals) >= IV_MIN_DAYS:
+        lo, hi = min(vals), max(vals)
+        out["iv_rank"] = round((iv - lo) / (hi - lo) * 100) if hi > lo else 50
+        out["iv_pct"] = round(sum(1 for v in vals[:-1] if v < iv) / (len(vals) - 1) * 100)
+        out["iv_lo"], out["iv_hi"] = lo, hi
+    return out
 
 
 def compact(o: dict, asof: str) -> dict:
@@ -48,9 +81,15 @@ def load_index(out_dir=None) -> dict:
 def save(sym: str, comp: dict, index: dict, out_dir=None):
     d = out_dir or OUT
     d.mkdir(parents=True, exist_ok=True)
+    if out_dir is None:  # 데모가 아닐 때만 기록
+        comp.update(iv_rank(sym, comp.get("iv"), comp["asof"]))
     (d / f"{sym}.json").write_text(json.dumps(comp, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     index[sym] = comp["asof"]
     (d / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return comp
+
+
+IVR_KEYS = ("iv_n", "iv_rank", "iv_pct", "iv_lo", "iv_hi")
 
 
 def candidates(core: list[str], uni: dict, caps: dict, index: dict, tried: dict) -> list[str]:
@@ -68,8 +107,9 @@ def run(core: list[str], uni: dict, caps: dict, met: dict, ny_today: date) -> di
     for sym in core:
         o = safe(f"{sym} 옵션", options.analyze, sym, ny_today, met.get(sym, {}).get("p"), 5)
         if o:
+            comp = save(sym, compact(o, today), index)
+            o["ivr"] = {k: comp[k] for k in IVR_KEYS if k in comp}
             done[sym] = o
-            save(sym, compact(o, today), index)
     try:
         tried = json.loads(TRIED.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -79,7 +119,8 @@ def run(core: list[str], uni: dict, caps: dict, met: dict, ny_today: date) -> di
     for sym in ext[:ROTATE_PER_DAY]:
         try:
             o = options.analyze(sym, ny_today, met.get(sym, {}).get("p"), 3)
-            save(sym, compact(o, today), index)
+            comp = save(sym, compact(o, today), index)
+            o["ivr"] = {k: comp[k] for k in IVR_KEYS if k in comp}
             done[sym] = o
             tried.pop(sym, None)
             fails = 0

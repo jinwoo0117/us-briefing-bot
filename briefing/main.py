@@ -13,7 +13,7 @@ import json as _json
 from datetime import timedelta
 
 from . import (breaking, calendar_events, caps, congress, digest, etf, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
-               prices, screener, sec, themes, universe)
+               prices, screener, sec, sentiment, themes, universe)
 from .render_html import MOVED, render_page, write_manifests
 from .telegram import build_message, send_telegram
 from .util import FAILED, NY, PROBLEMS, ROOT, load_config, load_state, now_kst, now_utc, safe, save_state, tidy_problems
@@ -108,6 +108,7 @@ def collect(cfg: dict, state: dict) -> dict:
     if rows and sum(1 for r in rows if r["c"]) < len(rows) * 0.5:
         PROBLEMS.append("히트맵: 시가총액을 대부분 못 받아 20일 거래대금으로 칸 크기를 대신 정했어요")
     d["uni_rows"] = rows
+    d["breadth"] = safe("시장 폭", sentiment.breadth, rows, met, d.get("market_date"), default={}) or {}
     d["themes"] = safe("주도테마", themes.build, cfg.get("themes"), rows, default=[]) or []
     d["_series"] = {t: {"d": [x.strftime("%Y-%m-%d") for x in frames[t].index[-252:]],
                         "c": [round(float(v), 2) for v in frames[t]["Close"].iloc[-252:]]}
@@ -156,6 +157,10 @@ def collect(cfg: dict, state: dict) -> dict:
     # 의회 의원 거래
     d["congress"] = safe("의회 거래", congress.trades, default=[]) or []
     d["congress_sum"] = congress.summary(d["congress"])
+
+    # 심리·수급: AAII 개인투자자 심리, CFTC 선물 포지션(COT)
+    d["aaii"] = safe("AAII 심리", sentiment.aaii, ny_today)
+    d["cot"] = safe("COT 선물 포지션", sentiment.cot, default=[]) or []
 
     # 머니플로우 (추정)
     d["flows"] = {"sectors": moneyflow.sector_flows(rows), "lev": moneyflow.leveraged_sentiment(rows),
