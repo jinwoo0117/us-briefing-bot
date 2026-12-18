@@ -531,3 +531,25 @@ CSS += """
 .corr td,.corr th{padding:5px 6px;text-align:center;min-width:38px}
 .corr th{font-weight:700;color:var(--ink2)}
 """
+
+# 미국증시 / 국내증시 전환 버튼 (맨 위 막대)
+CSS += """
+.mkt{flex:none;display:inline-flex;background:var(--sunk);border-radius:10px;padding:3px;gap:2px}
+.mkt a{display:flex;align-items:center;gap:4px;border-radius:8px;padding:5px 10px;font-size:13.5px;font-weight:700;color:var(--ink2);text-decoration:none;white-space:nowrap}
+.mkt a[aria-current=page]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.mkt .lg{display:none}
+@media (min-width:760px){.mkt .lg{display:inline}.mkt .sh{display:none}}
+@media (max-width:420px){.appbar .asof{display:none}.mkt a{padding:5px 8px}}
+.flowbar{display:grid;grid-template-columns:52px 1fr 76px;align-items:center;gap:8px;padding:6px 0;font-size:14px}
+.flowbar .tr{position:relative;height:14px;background:var(--track);border-radius:4px}
+.flowbar .tr::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink2);opacity:.5}
+.flowbar .tr i{position:absolute;top:0;bottom:0;border-radius:4px}
+.flowbar .v{text-align:right;font-weight:700;white-space:nowrap}
+.fl-days{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;align-items:end;height:110px;margin-top:8px}
+.fil li{padding:9px 0;border-bottom:1px solid var(--line);list-style:none}.fil{margin:0;padding:0}
+.fil .o{font-size:12.5px;color:var(--ink2);margin-top:2px}.fil a{color:var(--ink);text-decoration:none}.fil li.imp a{font-weight:750}
+.kr-ov .row .vl{min-width:84px}
+a.mv{color:inherit;text-decoration:none}
+@media (min-width:1000px){.home .aic{grid-column:span 8}}a.lk{text-decoration:none}
+
+"""

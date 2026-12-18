@@ -83,11 +83,12 @@ def get_fear_greed() -> dict:
 CHART_INDICES = {"^GSPC": "S&P", "^IXIC": "나스닥", "^DJI": "다우", "SOXX": "SOXX"}
 
 
-def index_charts(frames: dict, bars: dict | None) -> list[dict]:
+def index_charts(frames: dict, bars: dict | None, names: dict | None = None) -> list[dict]:
     """시장 탭 지수 차트: 1일(5분)·1주(30분)·1달·1년(하루). b는 점선으로 그리는 기준값(1일이면 전일 종가).
-    frames: 일봉, bars: {티커: 5분봉 종가(뉴욕 시간)}. 5분봉을 못 받으면 1달·1년만 넣음."""
+    frames: 일봉, bars: {티커: 5분봉 종가(뉴욕 시간)}. 5분봉을 못 받으면 1달·1년만 넣음.
+    names: 다른 지수 목록을 쓸 때 (국내증시 페이지는 코스피·코스닥)."""
     out = []
-    for t, name in CHART_INDICES.items():
+    for t, name in (names or CHART_INDICES).items():
         if t not in frames:
             continue
         c = frames[t]["Close"].dropna()
@@ -114,14 +115,15 @@ def index_charts(frames: dict, bars: dict | None) -> list[dict]:
     return out
 
 
-def index_bars() -> dict:
-    """지수 차트용 5분봉 (최근 5거래일)."""
-    df = _download(CHART_INDICES, "5d", "5m", tries=3)
+def index_bars(names: dict | None = None, tz: str = "America/New_York") -> dict:
+    """지수 차트용 5분봉 (최근 5거래일). 국내증시는 names=코스피·코스닥, tz=서울."""
+    names = names or CHART_INDICES
+    df = _download(names, "5d", "5m", tries=3)
     out = {}
-    for t in CHART_INDICES:
+    for t in names:
         s = df[t]["Close"].dropna()
         if len(s):
-            out[t] = s.tz_convert("America/New_York")
+            out[t] = s.tz_convert(tz)
     return out
 
 

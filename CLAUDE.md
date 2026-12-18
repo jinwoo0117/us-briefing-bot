@@ -15,6 +15,7 @@ python3 -m briefing.premarket --dry              # 개장 전 리포트 글자�
 python3 -m briefing.premarket --dry --at 2026-12-11T08:00   # 그 시각(미 동부)인 것처럼
 python3 -m briefing.alerts --dry                 # 장 시간과 상관없이 장중 속보 글자만 확인
 python3 -m briefing.options_now TSLA,AMD         # 옵션 즉시 계산 → docs/options/
+python3 -m briefing.kr_main --demo               # 국내증시 페이지 가짜 데이터 → demo_output/kr.html
 ```
 - 화면 보기: `.claude/launch.json`에 `demo`(8766, demo_output)와 `docs`(8765) 정적 서버가 있음
 - 테스트·린터는 없음. 바꾼 뒤에는 `--demo`로 화면을, `--dry`로 텔레그램 글을 확인
@@ -38,6 +39,9 @@ python3 -m briefing.options_now TSLA,AMD         # 옵션 즉시 계산 → docs
 - 옵션: 핵심 종목(`options_symbols`)은 매일, 나머지는 `options_store.py`가 오래된 것부터 하루 몇십 개씩 돌아가며 계산
 - 종목·테마·ETF 분류는 모두 `config.yaml`에서 바꿈. 용어사전은 `glossary_a/b/c.py`(예시는 `glossary_ex_*.py`)
 - 자동 실행: `briefing.yml`(화~토 06:40), `premarket.yml`(평일 22:00), `alerts.yml`(정규장 30분마다), `options-now.yml`(직접 누를 때). 봇이 커밋을 push하므로 내 작업을 push하기 전에 `git pull --rebase`
+
+- 국내증시 페이지(`docs/kr.html`): `kr.py`(수집: 야후 지수·주가, 네이버 시가총액 순위·투자자별 매매·외국인/기관 순매매 상위, DART 공시는 `DART_API_KEY` 있을 때만, 국내 RSS, AI 해석) → `kr_render.py`(화면, 히트맵·지수 차트 JS는 `app_js.py`에서 잘라 씀) → `kr_main.py`(실행·텔레그램). 설정은 `config.yaml`의 `kr:`(테마·기본 종목·중요 공시 낱말·telegram). 자동 실행 `kr-briefing.yml`(평일 16:05)
+- 미국/국내 전환 버튼: `render_html.market_switch`, 처음 열 때 한국 시간 6~18시는 국내, 밤은 미국으로 자동(`market_autopick`, 이번 방문 동안 한 번만). 미국 페이지는 `docs/kr.html`이 있을 때만 버튼을 보여 줌(`has_kr`)
 
 ## 지킬 것
 - 저장소가 **공개**라서 키·토큰·채팅 ID·이메일을 코드, 커밋, 로그, 페이지에 넣지 않기. 키는 GitHub Secrets에만 두고, 바꿀 때는 이름만 알려 주기
