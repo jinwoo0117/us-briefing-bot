@@ -251,6 +251,11 @@ def demo_data(cfg):
     w50, w200 = 55 + np.cumsum(rng.normal(0, 3, 60)).clip(-40, 40), 60 + np.cumsum(rng.normal(0, 1.2, 60)).clip(-40, 35)
     b["hist"] = [{"d": x.strftime("%Y-%m-%d"), "a50": round(float(a), 1), "a200": round(float(c), 1)} for x, a, c in zip(days, w50, w200)]
     d["breadth"] = b
+    for r in d["uni_rows"]:
+        if r["t"] in fund:
+            r["si"], r["sr"] = round(fund[r["t"]]["fin"]["shortPercentOfFloat"] * 100, 2), round(float(rng.uniform(1, 6)), 1)
+    rf = {**{k: _fake_frame(rng, start=100.0) for k in cfg["sectors"]}, **frames}
+    d["rotation"] = sentiment.rotation(rf, cfg["sectors"]) if "SPY" in rf else []
     wk = pd.date_range(end="2026-12-10", periods=52, freq="7D")
     bull = (37 + np.cumsum(rng.normal(0, 3, 52))).clip(20, 60)
     bear = (33 - (bull - 37) * 0.7 + rng.normal(0, 3, 52)).clip(15, 60)

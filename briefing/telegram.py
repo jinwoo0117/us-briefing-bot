@@ -49,6 +49,16 @@ def build_message(d: dict) -> str:
         extra.append(f"공포탐욕 {d['fg']['score']} {_e(d['fg']['rating'])}")
     if extra:
         L.append("😨 " + " · ".join(extra))
+    b, a = d.get("breadth") or {}, d.get("aaii")
+    mood = []
+    if b.get("a200") is not None:
+        mood.append(f"200일선 위 {b['a200']:.0f}%" + (f"(50일선 {b['a50']:.0f}%)" if b.get("a50") is not None else ""))
+    if b.get("hi") is not None:
+        mood.append(f"신고가 {b['hi']}·신저가 {b.get('lo', 0)}")
+    if a:
+        mood.append(f"AAII 낙관 {a['bull']:.0f}%/비관 {a['bear']:.0f}%")
+    if mood:
+        L.append("📊 " + " · ".join(mood))
     mq = {q["ticker"]: q for q in d.get("macro_q", [])}
     parts = [f"{r['short']} {r['value']:.2f}%" + (f"({r['bp']:+.0f}bp, " if r["bp"] is not None else "(") + f"{r['src']} {r['date'][5:]})"
              for r in d.get("rates", []) if r["id"] == "DGS10"]
@@ -132,7 +142,7 @@ def build_message(d: dict) -> str:
 
     if url:
         L.append(f"\n👉 <a href=\"{_e(url)}\">대시보드</a> · <a href=\"{_e(url)}#heatmap\">히트맵</a> · "
-                 f"<a href=\"{_e(url)}#discover\">종목발굴</a> · <a href=\"{_e(url)}#calendar\">일정</a> · <a href=\"{_e(url)}#etf\">ETF 투자</a>")
+                 f"<a href=\"{_e(url)}#discover\">종목발굴</a> · <a href=\"{_e(url)}#calendar\">일정</a> · <a href=\"{_e(url)}#sentiment\">심리·수급</a> · <a href=\"{_e(url)}#etf\">ETF 투자</a>")
     if d.get("problems"):
         L.append(f"\n<i>일부 자료 수집 실패 {len(d['problems'])}건 (대시보드 맨 아래 참고)</i>")
     L.append(f"\n<i>※ {DISCLAIMER}</i>")

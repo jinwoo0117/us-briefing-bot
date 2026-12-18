@@ -108,6 +108,7 @@ def collect(cfg: dict, state: dict) -> dict:
     if rows and sum(1 for r in rows if r["c"]) < len(rows) * 0.5:
         PROBLEMS.append("히트맵: 시가총액을 대부분 못 받아 20일 거래대금으로 칸 크기를 대신 정했어요")
     d["uni_rows"] = rows
+    d["rotation"] = safe("섹터 로테이션", sentiment.rotation, frames, cfg["sectors"], default=[]) or []
     d["breadth"] = safe("시장 폭", sentiment.breadth, rows, met, d.get("market_date"), default={}) or {}
     d["themes"] = safe("주도테마", themes.build, cfg.get("themes"), rows, default=[]) or []
     d["_series"] = {t: {"d": [x.strftime("%Y-%m-%d") for x in frames[t].index[-252:]],
@@ -122,6 +123,11 @@ def collect(cfg: dict, state: dict) -> dict:
         f = d["_fund"].get(r["t"], {})
         if f.get("earn"):
             r["ed"] = f["earn"]
+        fin = f.get("fin") or {}
+        if fin.get("shortPercentOfFloat") is not None:  # 공매도 잔고 비율 (유통주식 대비, %)
+            r["si"] = round(fin["shortPercentOfFloat"] * 100, 2)
+        if fin.get("shortRatio") is not None:  # 공매도를 다 갚는 데 걸리는 날 수
+            r["sr"] = round(fin["shortRatio"], 1)
 
     # 3) 옵션 (여러 종목 미리 계산)
     d["options"] = safe("옵션", options_store.run, cfg.get("options_symbols", []), uni, cap, met, ny_today, default={}) or {}

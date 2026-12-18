@@ -1,15 +1,41 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # 미국증시 브리핑 봇: 작업 메모
 
 사용자는 코딩 초보예요. 설명은 쉬운 한국어로 짧게 해 주세요.
 
+## 실행 명령
+```bash
+pip3 install -r requirements.txt                 # Python 3.12 (Actions와 같게)
+python3 -m briefing.main --demo                  # 가짜 데이터, 인터넷·키 필요 없음 → demo_output/index.html
+python3 -m briefing.main --no-send               # 실제 수집, 텔레그램 안 보냄 → docs/ (15~30분, 키 필요)
+python3 -m briefing.premarket --dry              # 개장 전 리포트 글자만 확인
+python3 -m briefing.premarket --dry --at 2026-12-11T08:00   # 그 시각(미 동부)인 것처럼
+python3 -m briefing.alerts --dry                 # 장 시간과 상관없이 장중 속보 글자만 확인
+python3 -m briefing.options_now TSLA,AMD         # 옵션 즉시 계산 → docs/options/
+```
+- 화면 보기: `.claude/launch.json`에 `demo`(8766, demo_output)와 `docs`(8765) 정적 서버가 있음
+- 테스트·린터는 없음. 바꾼 뒤에는 `--demo`로 화면을, `--dry`로 텔레그램 글을 확인
+- `--demo`는 `briefing/demo.py`의 가짜 데이터를 씀. `d`에 새 키를 넣으면 `demo.py`에도 넣어야 데모 화면에 보임
+
 ## 구조
-- 매일 아침 GitHub Actions가 `python -m briefing.main`을 실행 → `docs/`(웹페이지)와 `state/`(기록)를 저장하고 텔레그램으로 보냄
-- 화면 확인은 `python -m briefing.main --demo` → `demo_output/index.html` (가짜 데이터, 인터넷 필요 없음)
-- `briefing/render_html.py` 화면 틀, `briefing/app_js.py` 화면 동작, `briefing/etf_js.py` ETF 투자 화면 동작, `briefing/styles.py` 색·배치
-- 화면은 디자인 하나(D안, 밝은 화면). 메뉴 5개와 그 안의 화면 묶음은 `render_html.py`의 `GROUPS`. 예전 `b.html`은 `index.html`로 넘겨 주기만 함
+- 매일 아침 GitHub Actions가 `python -m briefing.main`을 실행 → `docs/`(웹페이지, GitHub Pages)와 `state/`(기록)를 커밋하고 텔레그램으로 보냄
+- 흐름: `main.collect()`가 각 모듈(market, prices, feeds, sec, options …)에서 모아 dict `d` 하나를 만듦 → `render_html.render_page(d)`가 HTML 한 장으로 → `telegram.build_message(d)`가 메시지로
+- 모든 수집은 `util.safe("이름", fn, ...)`로 감쌈. 실패해도 멈추지 않고 `PROBLEMS`(페이지 맨 아래 '수집 상태')와 `FAILED`(화면에서 '해당 없음'과 '수집 실패' 구분)에 적힘. 새 수집도 이렇게 감싸기
+- 화면은 따로 된 HTML/JS/CSS 파일이 없고 Python 문자열임: `render_html.py` 화면 틀, `app_js.py` 화면 동작(`JS`), `etf_js.py` ETF 투자 화면 동작, `styles.py` 색·배치. 자료는 `<script type="application/json" id="…-data">`로 페이지에 넣고 JS가 `J('…-data')`로 읽음
+- 종목별 큰 자료는 페이지에 넣지 않고 따로 파일로 두고 필요할 때 불러옴: `docs/stocks/`(재무), `docs/options/`(옵션, `index.json`이 목록), `docs/etf/`(월간 가격)
+- 화면은 디자인 하나(D안, 밝은 화면). 메뉴 5개와 그 안의 화면 묶음은 `render_html.py`의 `GROUPS`. 예전 `b.html`은 `index.html`로 넘겨 주기만 함 (`MOVED`)
+- 메뉴 (2026-12-18 정리): 시장(오늘 시장·히트맵·테마·섹터·심리·수급) / 종목(종목 찾기·순위·발굴·옵션) / 큰손(공시·임원 매매·의원·대통령·13F) / 뉴스·일정(뉴스·연준·경제지표·일정·대가 칼럼) / 도구(내 포트폴리오·ETF 적립식·포지션 계산기·용어사전). 화면 하나 = `panel_이름` 함수 하나 + `<section id="p-이름">`. 예전 주소는 `TAB_ALIAS`로 넘김 (`#flows` → 공시)
+- 심리·수급 자료는 `sentiment.py`: 시장 폭(`state/breadth.json`에 매일 쌓음), AAII(aaii.com 결과 표, `state/aaii.json`), COT(CFTC 공개 API), 섹터 로테이션. 계절성·상관관계·포지션 계산기 화면 동작은 `tools_js.py`(`JS_TOOLS`)
+- IV 순위: `options_store.py`가 옵션 계산 때마다 ATM IV를 `state/iv_hist.json`에 기록, 20일 넘게 쌓이면 순위를 보여 줌
 - 시장 탭의 지수 차트 자료는 `market.py`의 `index_charts`(5분봉 + 일봉), 그리기는 `app_js.py`의 `drawIx`
-- 종목·테마·ETF 분류는 모두 `config.yaml`에서 바꿈
-- 자동 실행: `briefing.yml`(화~토 06:40), `premarket.yml`(평일 22:00), `alerts.yml`(정규장 30분마다), `options-now.yml`(직접 누를 때)
+- 개장 전 리포트(`premarket.py`)와 장중 속보(`alerts.py`)는 무거운 수집을 다시 하지 않고, 매일 브리핑이 남긴 `state/lite.json`(`lite.py`)을 읽음. 장 시간·휴장 계산도 `lite.py`
+- AI(번역·요약·회사 소개)는 `llm.py`. `GEMINI_API_KEY`가 있으면 Gemini, 없으면 `ANTHROPIC_API_KEY`로 Claude. 모델 이름은 `config.yaml`의 `gemini_models`, `claude_model`
+- 옵션: 핵심 종목(`options_symbols`)은 매일, 나머지는 `options_store.py`가 오래된 것부터 하루 몇십 개씩 돌아가며 계산
+- 종목·테마·ETF 분류는 모두 `config.yaml`에서 바꿈. 용어사전은 `glossary_a/b/c.py`(예시는 `glossary_ex_*.py`)
+- 자동 실행: `briefing.yml`(화~토 06:40), `premarket.yml`(평일 22:00), `alerts.yml`(정규장 30분마다), `options-now.yml`(직접 누를 때). 봇이 커밋을 push하므로 내 작업을 push하기 전에 `git pull --rebase`
 
 ## 지킬 것
 - 저장소가 **공개**라서 키·토큰·채팅 ID·이메일을 코드, 커밋, 로그, 페이지에 넣지 않기. 키는 GitHub Secrets에만 두고, 바꿀 때는 이름만 알려 주기
@@ -17,12 +43,17 @@
 - 커밋 작성자는 `jinwoo0117@users.noreply.github.com`
 - `d["news"]`의 순서를 바꾸지 않기 (AI가 쓰는 `[번호]`가 그 순서를 가리킴)
 - `state/no_send_once` 파일을 커밋하면 다음 실행 한 번만 텔레그램을 보내지 않음
-- 저장소 안의 `us-briefing-bot/` 폴더는 사용자가 예전에 올린 사본. 건드리지 않기
+- 저장소 안의 `us-briefing-bot/` 폴더는 사용자가 예전에 올린 사본. 건드리지 않기 (코드는 최상위 `briefing/`과 `config.yaml`)
 
 ## 알아 둘 것
 - 야후 원/달러 월간 기록에는 만 배 작은 값이 섞여 있음 (2015~2017년 다섯 달). `etf.py`의 `_despike`가 앞뒤 평균으로 고침
 - 적립식 계산은 매달 마지막 거래일 종가에 샀다고 봄. "환율 포함"은 2003년 12월부터만 가능
 - 월간 가격(`docs/etf`): 목록에 있는 종목은 매일, 나머지는 하루 150개씩 돌아가며 갱신
+- 재무(`state/fundamentals.json`)는 하루 160종목씩 시가총액 큰 순서로 채움. 야후 요청 수를 늘리면 막힐 수 있음
+- 계절성은 `docs/etf/티커.json`(월간 수정주가)을 화면에서 바로 읽어 계산함. 이번 달은 안 끝났으니 뺌
+- AAII 사이트는 봇을 막을 때가 있음. 막히면 저장해 둔 지난 결과를 보여 주고 "지난번 결과" 안내가 붙음
+- FOMC·휴장일 목록(`calendar_events.py`)은 2027년까지만 있음. 2027년 말 전에 새로 채우기
+- 맥에는 `requests`가 없어서 `--demo`가 안 돌 수 있음 → `pip3 install -r requirements.txt`
 
 ## 진행 상황 (2026-12-13)
 - [x] 1단계 오류 정리
@@ -32,4 +63,6 @@
 - [x] 5단계 추가 기능 (개장 전 리포트·장중 속보의 첫 실제 발송은 2026-12-14 밤에 확인 필요)
 - [x] 마지막: workflow 실행 → 텔레그램 채널·페이지 확인 (2026-12-13, 수집 문제 0건)
 
-남은 확인: 2026-12-14 밤 개장 전 리포트(22:00)와 장중 속보가 실제로 오는지
+- [x] 2026-12-18 메뉴 5개로 다시 묶기 + 시장 폭·AAII·COT·IV 순위·계절성·상관관계·포지션 계산기 + 섹터 로테이션·공매도 순위·텔레그램 심리 한 줄
+
+남은 확인: 2026-12-14 밤 개장 전 리포트(22:00)와 장중 속보가 실제로 오는지 / 2026-12-19 아침 첫 실행에서 AAII·COT 수집 여부

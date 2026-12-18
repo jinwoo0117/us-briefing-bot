@@ -23,7 +23,7 @@ NUM_FIELDS = [
     "revenueGrowth", "earningsGrowth", "totalRevenue", "ebitda", "netIncomeToCommon", "trailingEps", "forwardEps",
     "totalCash", "totalDebt", "debtToEquity", "currentRatio", "freeCashflow", "operatingCashflow", "dividendRate",
     "payoutRatio", "beta", "targetMeanPrice", "targetHighPrice", "targetLowPrice", "numberOfAnalystOpinions",
-    "heldPercentInstitutions", "heldPercentInsiders", "shortPercentOfFloat", "currentPrice", "fullTimeEmployees",
+    "heldPercentInstitutions", "heldPercentInsiders", "shortPercentOfFloat", "shortRatio", "currentPrice", "fullTimeEmployees",
     "totalAssets", "netExpenseRatio", "yield", "ytdReturn", "fiftyTwoWeekHigh", "fiftyTwoWeekLow",
 ]
 TEXT_FIELDS = ["industry", "sector", "website", "country", "recommendationKey", "category", "fundFamily", "longName"]

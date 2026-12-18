@@ -193,3 +193,30 @@ def cot(weeks: int = 156) -> list[dict]:
     if not out:
         raise ValueError("COT 자료가 비었어요")
     return out
+
+
+# ── 섹터 로테이션 ───────────────────────────
+def rotation(frames: dict, sectors: dict, bench: str = "SPY") -> list[dict]:
+    """섹터 ETF의 1주·1달·3달·올해 수익률과 S&P500(SPY) 대비 차이. 3달·1달 상대 성과로 네 단계로 나눔."""
+    def rets(t):
+        df = frames.get(t)
+        if df is None or len(df) < 70:
+            return None
+        c = df["Close"].dropna()
+        r = lambda n: float((c.iloc[-1] / c.iloc[-1 - n] - 1) * 100)  # noqa: E731
+        ytd = c[c.index.year == c.index[-1].year]
+        return {"w": r(5), "m1": r(21), "m3": r(63), "ytd": float((c.iloc[-1] / ytd.iloc[0] - 1) * 100) if len(ytd) > 1 else None}
+    base = rets(bench)
+    if not base:
+        raise ValueError("SPY 가격이 없어요")
+    out = []
+    for etf, v in sectors.items():
+        x = rets(etf)
+        if not x:
+            continue
+        rel1, rel3 = x["m1"] - base["m1"], x["m3"] - base["m3"]
+        stage = ("주도" if rel3 >= 0 and rel1 >= 0 else "약해지는 중" if rel3 >= 0 else "살아나는 중" if rel1 >= 0 else "뒤처짐")
+        out.append({"etf": etf, "name": v["name"], **{k: round(val, 2) if val is not None else None for k, val in x.items()},
+                    "rel1": round(rel1, 2), "rel3": round(rel3, 2), "stage": stage})
+    out.sort(key=lambda r: -r["rel3"])
+    return out + [{"etf": bench, "name": "S&P500", "bench": True, **{k: round(val, 2) if val is not None else None for k, val in base.items()}}]

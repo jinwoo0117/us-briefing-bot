@@ -95,19 +95,20 @@ document.addEventListener('click',e=>{
 
 // ── 순위 ──
 let rkMode='cap',rkG='all',rkN=30;
-const RK={cap:'시가총액이 큰 순서',dv:'오늘 거래대금(종가×거래량)이 큰 순서',x:'평소(20일 평균)보다 거래대금이 많이 늘어난 순서',up:'오늘 많이 오른 순서 (하루 평균 거래대금 2천만 달러 이상)',down:'오늘 많이 내린 순서 (하루 평균 거래대금 2천만 달러 이상)'};
+const RK={si:'유통주식 중 공매도 잔고 비율이 높은 순서 (주식만, 하루 평균 거래대금 1천만 달러 이상)',cap:'시가총액이 큰 순서',dv:'오늘 거래대금(종가×거래량)이 큰 순서',x:'평소(20일 평균)보다 거래대금이 많이 늘어난 순서',up:'오늘 많이 오른 순서 (하루 평균 거래대금 2천만 달러 이상)',down:'오늘 많이 내린 순서 (하루 평균 거래대금 2천만 달러 이상)'};
 function renderRank(){const sec=$('#rk-sec').value;
   let rows=UNI.filter(r=>(rkG==='all'||(rkG==='ETF'?r.etf:(r.g||[]).includes(rkG)))&&(!sec||r.s===sec));
   if(rkMode==='cap')rows=rows.filter(r=>r.c&&!r.etf&&!r.dup).sort((a,b)=>b.c-a.c);
   if(rkMode==='dv')rows=rows.filter(r=>r.dv).sort((a,b)=>b.dv-a.dv);
   if(rkMode==='x')rows=rows.filter(r=>r.dv20&&r.dv20>=5e7).sort((a,b)=>b.dv/b.dv20-a.dv/a.dv20);
+  if(rkMode==='si')rows=rows.filter(r=>r.si!=null&&!r.etf&&!r.dup&&(r.dv20||0)>=1e7).sort((a,b)=>b.si-a.si);
   if(rkMode==='up'||rkMode==='down')rows=rows.filter(r=>r.ch!=null&&(r.dv20||0)>=2e7).sort((a,b)=>rkMode==='up'?b.ch-a.ch:a.ch-b.ch);
   const capTot=UNI.filter(r=>(r.g||[]).includes('SPY')&&r.c).reduce((a,b)=>a+(b.hw||b.c),0)||1;
-  const val=r=>rkMode==='cap'?r.c:rkMode==='x'?r.dv/r.dv20:rkMode==='dv'?r.dv:Math.abs(r.ch);
+  const val=r=>rkMode==='si'?r.si:rkMode==='cap'?r.c:rkMode==='x'?r.dv/r.dv20:rkMode==='dv'?r.dv:Math.abs(r.ch);
   const shown=rows.slice(0,rkN),mx=Math.max(...shown.map(val),1e-9);
   $('#rk-desc').textContent=`${RK[rkMode]} · ${rows.length}개`;
-  $('#rk-list').innerHTML=shown.map((r,i)=>{const v=rkMode==='cap'?money(r.c):rkMode==='x'?(r.dv/r.dv20).toFixed(1)+'배':money(r.dv);
-    const sub=rkMode==='cap'&&(r.g||[]).includes('SPY')?`S&P500 비중 ${(r.c/capTot*100).toFixed(2)}%`:rkMode==='x'?`평소 ${money(r.dv20)} → 오늘 ${money(r.dv)}`:esc(r.s||'');
+  $('#rk-list').innerHTML=shown.map((r,i)=>{const v=rkMode==='si'?r.si.toFixed(1)+'%':rkMode==='cap'?money(r.c):rkMode==='x'?(r.dv/r.dv20).toFixed(1)+'배':money(r.dv);
+    const sub=rkMode==='si'?(r.sr!=null?`다 갚는 데 약 ${r.sr}일 · `:'')+esc(r.s||''):rkMode==='cap'&&(r.g||[]).includes('SPY')?`S&P500 비중 ${(r.c/capTot*100).toFixed(2)}%`:rkMode==='x'?`평소 ${money(r.dv20)} → 오늘 ${money(r.dv)}`:esc(r.s||'');
     return `<div class="row rk clickable" data-stock="${r.t}"><span class="rank">${i+1}</span><div class="nm stack"><span class="tick">${esc(r.t)} <span class="mini">${esc(r.n)}</span></span>
     <span class="nmline">${sub}</span><div class="bar" style="width:${(val(r)/mx*100).toFixed(1)}%"></div></div><div class="vl">${rkMode==='up'||rkMode==='down'?num(r.p):v}</div>${pill(r.ch)}</div>`;}).join('')||'<p class="empty">조건에 맞는 종목이 없어요.</p>';
   $('#rk-more').hidden=rows.length<=rkN||rkN>=100;}

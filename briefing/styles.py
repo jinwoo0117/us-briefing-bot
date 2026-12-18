@@ -489,6 +489,7 @@ CSS += """
 
 /* 심리·수급 · 도구 (2026-12 추가) */
 .lc svg{display:block;width:100%;max-width:620px}
+.rot td{white-space:nowrap}.rot tr.bench td{background:var(--sunk)}
 .stack3{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:4px 0 8px}
 .stack3 i{display:block;height:100%}
 .cot-l{display:grid;grid-template-columns:1fr;column-gap:24px}@media (min-width:640px){.cot-l{grid-template-columns:1fr 1fr}}

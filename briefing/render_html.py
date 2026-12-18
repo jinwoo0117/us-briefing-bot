@@ -403,9 +403,33 @@ def sector_dv_card(d) -> str:
     return f'<div class="card"><h2>섹터별 거래대금</h2><div class="rows">{bars}</div><p class="note">오늘 주식 거래대금이 어느 섹터에 몰렸는지 보여 줘요.</p></div>'
 
 
+STAGE_CLS = {"주도": "up", "약해지는 중": "", "살아나는 중": "", "뒤처짐": "down"}
+
+
+def rotation_card(d) -> str:
+    """섹터 로테이션: 섹터 ETF 기간별 수익률과 S&P500 대비 단계."""
+    rs = d.get("rotation") or []
+    if not rs:
+        return f'<div class="card"><h2>섹터 로테이션</h2>{none_or_fail(d, "섹터 로테이션", "자료가 없어요.")}</div>'
+    body = ""
+    for r in rs:
+        tag = "" if r.get("bench") else f'<span class="tag {"hot" if r["stage"] == "주도" else ""}">{e(r["stage"])}</span>'
+        body += (f'<tr{" class=bench" if r.get("bench") else ""}><td><b>{e(r["name"])}</b><div class="sm">{e(r["etf"])}</div></td>'
+                 + "".join(f'<td class="r">{pill(r.get(k), 1)}</td>' for k in ("w", "m1", "m3", "ytd")) + f'<td>{tag}</td></tr>')
+    lead = [r["name"] for r in rs if r.get("stage") == "주도"]
+    rise = [r["name"] for r in rs if r.get("stage") == "살아나는 중"]
+    say = " ".join(x for x in (f'지금 시장을 이끄는 섹터는 {", ".join(lead[:3])}예요.' if lead else "",
+                               f'{", ".join(rise[:3])}은(는) 최근 한 달 사이 힘이 붙고 있어요.' if rise else "") if x)
+    return (f'<div class="card"><h2>섹터 로테이션 <span class="mini" style="font-weight:400">S&amp;P500보다 강한 순서</span></h2>'
+            + (f'<p style="margin:0 0 8px;font-weight:650">{e(say)}</p>' if say else "")
+            + f'<div class="scroll"><table class="tbl rot"><tr><th>섹터</th><th class="r">1주</th><th class="r">1달</th><th class="r">3달</th><th class="r">올해</th><th>단계</th></tr>{body}</table></div>'
+            '<p class="note">돈은 섹터 사이를 돌아다녀요(로테이션). 3달 수익률이 S&amp;P500보다 높고 1달도 높으면 "주도", 3달은 높은데 1달이 낮으면 "약해지는 중", '
+            '3달은 낮은데 1달이 높으면 "살아나는 중", 둘 다 낮으면 "뒤처짐"이에요. 섹터 ETF(XLK 등) 가격으로 계산했어요.</p></div>')
+
+
 def panel_themes(d):
-    """주도테마 + 섹터 (거래대금·자금 흐름). 테마와 섹터를 한 화면에서 비교."""
-    secs = f'<div class="cards2">{flow_cards(d)[0]}{sector_dv_card(d)}</div>'
+    """주도테마 + 섹터 (로테이션·거래대금·자금 흐름). 테마와 섹터를 한 화면에서 비교."""
+    secs = f'{rotation_card(d)}<div class="cards2">{flow_cards(d)[0]}{sector_dv_card(d)}</div>'
     if not d.get("themes"):
         return f'<div class="card"><h2>주도테마</h2>{none_or_fail(d, "주도테마", "자료가 없어요.")}</div>' + secs
     seg = "".join(f'<button data-ths="{k}" aria-pressed="{str(i == 0).lower()}">{v}</button>'
@@ -415,7 +439,7 @@ def panel_themes(d):
 
 
 def panel_rank(d):
-    modes = [("cap", "시가총액"), ("dv", "거래대금"), ("x", "거래 급증"), ("up", "상승률"), ("down", "하락률")]
+    modes = [("cap", "시가총액"), ("dv", "거래대금"), ("x", "거래 급증"), ("up", "상승률"), ("down", "하락률"), ("si", "공매도")]
     seg = "".join(f'<button data-rk="{k}" aria-pressed="{str(i == 0).lower()}">{v}</button>' for i, (k, v) in enumerate(modes))
     idx = "".join(f'<button class="chip" data-rg="{k}" aria-pressed="{str(i == 0).lower()}">{v}</button>'
                   for i, (k, v) in enumerate((("all", "전체"), ("SPY", "S&P500"), ("QQQ", "나스닥100"), ("DIA", "다우"), ("SOXX", "반도체"), ("ETF", "ETF"))))
@@ -426,6 +450,7 @@ def panel_rank(d):
             '<div id="rk-list"></div><button class="more-btn" id="rk-more">100위까지 보기</button>'
             '<p class="note">분석 대상 약 650개 종목(S&P500·나스닥100·다우·주요 ETF·인기 종목) 안의 순위예요. 시가총액은 야후파이낸스 값에 그날 종가를 반영했고, 없는 종목은 SEC 주식 수 × 종가로 계산해요. 구글처럼 주식이 두 종류인 회사는 하나로 합쳐 보여 줘요. '
             '"거래 급증"은 최근 20일 평균보다 거래대금이 몇 배 늘었는지 순서예요(평소 하루 5천만 달러 이상만). '
+            '"공매도"는 유통주식 중 빌려서 판 주식의 비율이에요. 높으면 하락에 거는 사람이 많다는 뜻이고, 호재가 나오면 급하게 되사면서 크게 오르기도 해요(숏 스퀴즈). 야후 자료라 2주쯤 늦어요. '
             '더 많은 조건으로 거르려면 <a href="https://stockanalysis.com/stocks/screener/" target="_blank" rel="noopener">stockanalysis 스크리너</a>, '
             '<a href="https://www.chartmill.com/stock/stock-screener" target="_blank" rel="noopener">chartmill</a>, <a href="https://www.koyfin.com" target="_blank" rel="noopener">koyfin</a>을 써 보세요.</p></div>')
 
@@ -867,7 +892,7 @@ def _round_deep(x):
 def compact_uni(rows):
     out = []
     for r in rows:
-        x = {k: _round(r.get(k)) for k in ("t", "n", "s", "g", "p", "ch", "w", "m1", "m3", "ytd", "vr", "rsi", "ma20", "ma50", "ma200", "hi52")}
+        x = {k: _round(r.get(k)) for k in ("t", "n", "s", "g", "p", "ch", "w", "m1", "m3", "ytd", "vr", "rsi", "ma20", "ma50", "ma200", "hi52", "si", "sr")}
         x["dv"] = round(r["dv"]) if r.get("dv") else None
         x["dv20"] = round(r["dv20"]) if r.get("dv20") else None
         x["c"] = round(r["c"]) if r.get("c") else None
