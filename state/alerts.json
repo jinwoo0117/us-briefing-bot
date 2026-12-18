@@ -1,24 +1,6 @@
 {
  "sent": [
   {
-   "id": "https://seekingalpha.com/news/4682027-sp500-nasdaq-dow-jones-outlook-stock-market?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
-   "title": "Stock market opens in green as Wall Street looks to rebound",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-14T14:37:38+00:00"
-  },
-  {
-   "id": "https://www.wsj.com/finance/jgbs-fall-as-risk-on-sentiment-weighs-fe273555?mod=rss_markets_main",
-   "title": "U.S. Treasury Yields Lower to Start Week of Key Inflation Data",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-14T14:37:38+00:00"
-  },
-  {
-   "id": "https://www.tikr.com/blog/just-under-80-percent-of-2027s-expected-16-earnings-growth-is-tech-per-liz-ann-sonders-nvidia-has-to-deliver?ref=yahoofinance&tlnk=yf-261214-4x3pmhq2&.tsrc=rss",
-   "title": "“Just Under 80 Percent” of 2027’s Expected 16% Earnings Growth Is Tech, per Liz Ann Sonders. Nvidia Has to Deliver",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-14T14:37:38+00:00"
-  },
-  {
    "id": "https://www.investing.com/news/stock-market-news/wall-st-opens-muted-as-ai-sector-seesaws-after-losses-5085558",
    "title": "Wall St opens muted as AI sector seesaws after losses",
    "kind": "1시간 이내 주요 뉴스",
@@ -431,6 +413,24 @@
    "title": "Nvidia catapults US stocks after Lutnick hearing provides ‘no smoking gun’",
    "kind": "1시간 이내 주요 뉴스",
    "t": "2026-12-17T20:40:38+00:00"
+  },
+  {
+   "id": "https://seekingalpha.com/news/4684253-sp500-nasdaq-dow-jones-outlook-stock-market?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
+   "title": "Stock market mixed as Micron earnings disappoint investors",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-18T14:48:16+00:00"
+  },
+  {
+   "id": "https://finance.yahoo.com/markets/stocks/articles/exchange-traded-funds-lower-equity-141238929.html?.tsrc=rss",
+   "title": "Exchange-Traded Funds Lower, Equity Futures Mixed Pre-Bell Friday as Chip Stocks Retreat",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-18T14:48:16+00:00"
+  },
+  {
+   "id": "https://www.investing.com/news/stock-market-news/wall-street-faces-record-76t-options-expiration-on-triple-witching-friday-5095165",
+   "title": "Wall Street faces record $7.6T options expiration on ’triple witching’ Friday",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-18T14:48:16+00:00"
   }
  ]
 }
