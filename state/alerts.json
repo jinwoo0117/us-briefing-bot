@@ -1,24 +1,6 @@
 {
  "sent": [
   {
-   "id": "https://www.investing.com/news/stock-market-news/wall-st-opens-muted-as-ai-sector-seesaws-after-losses-5085558",
-   "title": "Wall St opens muted as AI sector seesaws after losses",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-14T14:58:05+00:00"
-  },
-  {
-   "id": "https://seekingalpha.com/news/4682091-bank-stocks-worrying-sign-markets-economy?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
-   "title": "Bank stocks trading lower can be worrying sign for markets, economy - report",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-14T14:58:05+00:00"
-  },
-  {
-   "id": "https://www.marketwatch.com/story/a-rare-nasdaq-100-pattern-has-only-flashed-in-four-bear-markets-since-1990-and-now-even-apple-is-showing-signs-of-breakdown-f65bc1f4?mod=mw_rss_topstories",
-   "title": "A rare Nasdaq-100 pattern has only flashed in four bear markets since 1990 — and now even Apple is showing signs of breakdown",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-14T14:58:05+00:00"
-  },
-  {
    "id": "https://seekingalpha.com/news/4682247-midday-need-to-know-saudi-oil-output-plunges-boeing-faces-777x-setback-more?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
    "title": "Midday Need to Know: Saudi oil output plunges, Boeing faces 777X setback & more",
    "kind": "1시간 이내 주요 뉴스",
@@ -431,6 +413,30 @@
    "title": "Wall Street faces record $7.6T options expiration on ’triple witching’ Friday",
    "kind": "1시간 이내 주요 뉴스",
    "t": "2026-12-18T14:48:16+00:00"
+  },
+  {
+   "id": "https://www.cnbc.com/2026/12/18/an-eerie-similarity-to-1929-emerges-as-markets-head-toward-record-breaking-options-expiry.html",
+   "title": "An eerie similarity to 1929 emerges as markets head toward record-breaking options expiry",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-18T15:40:05+00:00"
+  },
+  {
+   "id": "https://247wallst.com/investing/2026/12/18/sp-500-today-what-investors-need-to-know-at-the-stock-markets-open/?.tsrc=rss",
+   "title": "S&P 500 Today: What Investors Need to Know at the Stock Market’s Open",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-18T15:40:05+00:00"
+  },
+  {
+   "id": "https://247wallst.com/investing/2026/12/18/stock-market-today-dow-sp-500-and-nasdaq-in-focus-at-the-opening-bell-11/?.tsrc=rss",
+   "title": "Stock Market Today: Dow, S&P 500, and Nasdaq in Focus at the Opening Bell",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-18T15:40:05+00:00"
+  },
+  {
+   "id": "https://finance.yahoo.com/video/market-rundown-coke-pays-berkshire-anthropic-stock-leaps-and-micron-disappoints-145914327.html?.tsrc=rss",
+   "title": "Market rundown: Coke pays Berkshire, Anthropic stock leaps, and Micron disappoints",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-18T15:40:05+00:00"
   }
  ]
 }
