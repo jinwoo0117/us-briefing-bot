@@ -558,10 +558,28 @@ function estRows(x){if(!x)return '';let h='';
   if(x.trend&&x.trend.d30){const c=(x.trend.now/x.trend.d30-1)*100;h+=finRow('예상치 30일 변화',null,`<span class="${c>0.5?'up':c<-0.5?'down':''}">${c>0?'+':''}${c.toFixed(1)}%</span> <span class="mini">${c>0.5?'올리는 중':c<-0.5?'내리는 중':'거의 그대로'}</span>`);}
   if(x.eps&&x.eps.n)h+=finRow('애널리스트 수',null,`${x.eps.n}명`);
   return h;}
+function estChart(x,hs){const cols=hs.map(h=>({l:h.q.slice(2,4)+'.'+h.q.slice(5,7),e:h.est,a:h.act}));
+  if(x.eps&&x.eps.avg!=null)cols.push({l:'이번 예상',e:x.eps.avg,lo:x.eps.lo,hi:x.eps.hi,nx:1});
+  const vals=cols.flatMap(c=>[c.e,c.a,c.lo,c.hi]).filter(v=>v!=null);let mn=Math.min(...vals),mx=Math.max(...vals);const pad=(mx-mn||Math.abs(mx)||1)*.18;mn-=pad;mx+=pad;
+  const W=340,H=190,top=22,bot=H-30,cw=W/cols.length,y=v=>top+(mx-v)/(mx-mn)*(bot-top);
+  let g=`<line x1="0" x2="${W}" y1="${bot}" y2="${bot}" stroke="var(--line)"/>`;
+  if(mn<0&&mx>0)g+=`<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)" stroke-dasharray="3 3"/>`;
+  cols.forEach((c,i)=>{const cx=cw*i+cw/2;
+    if(c.nx){g+=`<rect x="${cw*i+4}" y="4" width="${cw-8}" height="${bot-4}" rx="8" fill="var(--sunk)"/>`;
+      if(c.lo!=null&&c.hi!=null)g+=`<line x1="${cx}" x2="${cx}" y1="${y(c.hi)}" y2="${y(c.lo)}" stroke="var(--ink2)" stroke-width="2"/><line x1="${cx-6}" x2="${cx+6}" y1="${y(c.hi)}" y2="${y(c.hi)}" stroke="var(--ink2)" stroke-width="2"/><line x1="${cx-6}" x2="${cx+6}" y1="${y(c.lo)}" y2="${y(c.lo)}" stroke="var(--ink2)" stroke-width="2"/>`;}
+    g+=`<circle cx="${cx}" cy="${y(c.e)}" r="7" fill="#fff" stroke="var(--ink2)" stroke-width="2"/>`;
+    if(c.a!=null){const up=c.a>=c.e,col=up?'var(--up-text)':'var(--down-text)';g+=`<circle cx="${cx}" cy="${y(c.a)}" r="7" style="fill:${col}"/><text x="${cx}" y="${y(Math.max(c.a,c.e))-12}" text-anchor="middle" font-size="12" font-weight="700" style="fill:${col}">${up?'▲':'▼'} ${eps(c.a)}</text>`;}
+    else g+=`<text x="${cx}" y="${y(c.hi!=null?c.hi:c.e)-10}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${eps(c.e)}</text>`;
+    g+=`<text x="${cx}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--ink2)"${c.nx?' font-weight="700"':''}>${esc(c.l)}</text>`;});
+  return `<div class="est-c"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="분기별 예상 EPS와 실제 EPS 그래프">${g}</svg>
+  <div class="est-lg"><span><i class="o"></i>예상(애널리스트 평균)</span><span><i class="u"></i>실제: 예상 넘음</span><span><i class="d"></i>실제: 못 미침</span>${x.eps&&x.eps.lo!=null?'<span><i class="r"></i>예상 범위(가장 낮은~높은)</span>':''}</div></div>`;}
 function estHist(x){const hs=(x&&x.hist||[]).filter(h=>h.act!=null&&h.est!=null);if(!hs.length)return '';
-  return `<h3>지난 실적: 예상 vs 실제</h3><table class="tbl est-h"><tr><th>분기</th><th>예상</th><th>실제</th><th>서프라이즈</th></tr>${hs.slice().reverse().map(h=>{const sp=h.sp!=null?h.sp:(h.est?(h.act/h.est-1)*100*Math.sign(h.est):null);return `<tr><td>${esc(h.q.slice(2,4)+'.'+h.q.slice(5,7))}</td><td>${eps(h.est)}</td><td>${eps(h.act)}</td><td class="${h.act>=h.est?'up':'down'}">${h.act>=h.est?'▲ 예상 넘음':'▼ 예상 못 미침'}${sp!=null?` (${sp>0?'+':''}${sp.toFixed(1)}%)`:''}</td></tr>`;}).join('')}</table>
+  return `<h3>지난 실적: 예상 vs 실제</h3>${estChart(x,hs)}<table class="tbl est-h"><tr><th>분기</th><th>예상</th><th>실제</th><th>서프라이즈</th></tr>${hs.slice().reverse().map(h=>{const sp=h.sp!=null?h.sp:(h.est?(h.act/h.est-1)*100*Math.sign(h.est):null);return `<tr><td>${esc(h.q.slice(2,4)+'.'+h.q.slice(5,7))}</td><td>${eps(h.est)}</td><td>${eps(h.act)}</td><td class="${h.act>=h.est?'up':'down'}">${h.act>=h.est?'▲ 예상 넘음':'▼ 예상 못 미침'}${sp!=null?` (${sp>0?'+':''}${sp.toFixed(1)}%)`:''}</td></tr>`;}).join('')}</table>
   <p class="note">서프라이즈는 실제 EPS가 애널리스트 평균 예상보다 얼마나 높거나 낮았는지예요. 예상을 넘어도 주가가 내릴 수 있어요. 앞으로의 전망(가이던스)이 더 중요할 때가 많아요.</p>`;}
-function evEst(x){if(!x)return '';const p=[];if(x.eps!=null)p.push('예상 EPS '+eps(x.eps));if(x.rev!=null)p.push('매출 '+money(x.rev));if(x.beat)p.push('최근 '+x.beat.split('/')[1]+'번 중 '+x.beat.split('/')[0]+'번 예상 넘음');return p.length?`<div class="ss est">${p.join(' · ')}</div>`:'';}
+function evEst(x){if(!x)return '';
+  if(x.rows){const ha=x.rows.some(r=>r.act);return `<div class="ev-fc"><span class="h">지표</span><span class="h">${ha?'실제':'예상'}</span><span class="h">이전</span>${x.rows.map(r=>{const a=parseFloat(r.fc),b=parseFloat(r.prev);const dir=isNaN(a)||isNaN(b)?'':a>b?'<span class="up">▲</span>':a<b?'<span class="down">▼</span>':'<span class="mini">=</span>';
+    return `<span>${esc(r.n)}</span><span><b>${esc(r.act||r.fc||'-')}</b> ${r.act?'':dir}</span><span class="mini">${esc(r.prev||'-')}</span>`;}).join('')}</div>`;}
+  const p=[];if(x.eps!=null)p.push('예상 EPS '+eps(x.eps));if(x.rev!=null)p.push('매출 '+money(x.rev));if(x.beat)p.push(`${x.bs?`<span class="bdots" title="지난 분기들 (왼쪽이 오래된 것)">${[...x.bs].map(c=>`<i class="${c==='1'?'u':'d'}"></i>`).join('')}</span> `:''}최근 ${x.beat.split('/')[1]}번 중 ${x.beat.split('/')[0]}번 예상 넘음`);return p.length?`<div class="ss est">${p.join(' · ')}</div>`:'';}
 function evItem(e){return `<div class="ev imp${e.imp}${e.t?' clickable':''}" ${e.t?`data-go-stock="${esc(e.t)}"`:''}><i class="dot t-${e.type}"></i><div><div class="tt">${esc(e.title)}</div>${e.sub?`<div class="ss">${esc(e.sub)}</div>`:''}${evEst(e.x)}</div>${e.time?`<span class="tm2">${esc(e.time)}</span>`:''}</div>`;}
 function dayLabel(d){const x=new Date(d+'T12:00:00');return `${x.getMonth()+1}월 ${x.getDate()}일 (${WD[x.getDay()]})`;}
 function renderCal(){const evs=evFilter();const box=$('#cal-body');

@@ -250,7 +250,14 @@ def demo_data(cfg):
             {"date": "2026-12-23", "name": "PCE 물가·개인소득"}, {"date": "2027-01-08", "name": "고용보고서(비농업 고용)"}, {"date": "2026-12-17", "name": "신규 실업수당 청구"}]
     d["events"] = calendar_events.build(date(2026, 12, 4), date(2027, 1, 25), econ, fund,
                                         {t: r["c"] for t, r in zip(uni, d["uni_rows"]) if r.get("c")}, {t: u["n"] for t, u in uni.items()})
-    from . import estimates
+    from . import econ_fc, estimates
+    d["econ_fc"] = econ_fc.parse([{"country": "USD", "impact": i, "title": t, "date": dt, "forecast": f, "previous": pv} for t, dt, i, f, pv in [
+        ("Empire State Manufacturing Index", "2026-12-15T08:30:00-05:00", "Medium", "4.5", "18.7"),
+        ("Core CPI m/m", "2026-12-16T08:30:00-05:00", "High", "0.3%", "0.2%"), ("CPI m/m", "2026-12-16T08:30:00-05:00", "High", "0.3%", "0.3%"),
+        ("CPI y/y", "2026-12-16T08:30:00-05:00", "High", "2.8%", "2.9%"), ("Core Retail Sales m/m", "2026-12-17T08:30:00-05:00", "High", "0.4%", "0.1%"),
+        ("Retail Sales m/m", "2026-12-17T08:30:00-05:00", "High", "0.5%", "0.4%"), ("Unemployment Claims", "2026-12-17T08:30:00-05:00", "High", "225K", "242K"),
+        ("Philly Fed Manufacturing Index", "2026-12-17T08:30:00-05:00", "Medium", "3.1", "-5.5")]])
+    econ_fc.attach(d["events"], d["econ_fc"])
     for ev in d["events"]:
         if ev["type"] == "earn" and fund.get(ev.get("t"), {}).get("est"):
             ev["x"] = estimates.short(fund[ev["t"]]["est"])

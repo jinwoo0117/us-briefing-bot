@@ -114,4 +114,5 @@ def short(x: dict) -> dict:
     hist = [h for h in x.get("hist") or [] if h.get("act") is not None and h.get("est") is not None]
     if hist:
         out["beat"] = f'{sum(1 for h in hist if h["act"] >= h["est"])}/{len(hist)}'
+        out["bs"] = "".join("1" if h["act"] >= h["est"] else "0" for h in hist)  # 오래된 것부터, 1 = 예상 넘음
     return out

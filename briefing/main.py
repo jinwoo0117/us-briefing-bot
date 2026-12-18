@@ -12,7 +12,7 @@ import sys
 import json as _json
 from datetime import timedelta
 
-from . import (breaking, calendar_events, caps, congress, digest, estimates, etf, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
+from . import (breaking, calendar_events, caps, congress, digest, econ_fc, estimates, etf, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
                prices, screener, sec, sentiment, themes, universe)
 from .render_html import MOVED, render_page, write_manifests
 from .telegram import build_message, send_telegram
@@ -151,6 +151,9 @@ def collect(cfg: dict, state: dict) -> dict:
     for ev in d["events"]:
         if ev["type"] == "earn" and ev.get("t") in est and est[ev["t"]].get("earn") == ev["d"]:
             ev["x"] = estimates.short(est[ev["t"]])
+    # 경제지표 예상치 (ForexFactory 주간 일정): 일정과 연준·경제지표 화면에 붙임
+    d["econ_fc"] = safe("경제지표 예상치", econ_fc.refresh, ny_today, default=[]) or []
+    econ_fc.attach(d["events"], d["econ_fc"])
     d["filings_all"] = safe("SEC 공시", sec.latest_filings, default={}) or {}
     d["filings"] = d["filings_all"].get("8-K", [])
 

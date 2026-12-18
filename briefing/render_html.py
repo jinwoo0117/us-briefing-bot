@@ -596,7 +596,8 @@ def panel_fed(d):
     cal = "".join(f'<div class="row"><div class="nm">{e(c["name"])}</div><div class="sm">{nice_date(c["date"])}</div></div>' for c in d.get("calendar", []))
     P.append(f'<div class="card"><h2>앞으로 7일 발표 일정</h2>{cal or none_or_fail(d, "발표 일정", "큰 지표 발표가 없어요.")}'
              f'<p class="note">{T("FOMC", "FOMC (연방공개시장위원회)")} 일정은 <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">연준 공식 달력</a>에서 확인하세요. '
-             '더 자세한 경제 일정: <a href="https://www.econoday.com" target="_blank" rel="noopener">econoday</a></p></div></div><div>')
+             '더 자세한 경제 일정: <a href="https://www.econoday.com" target="_blank" rel="noopener">econoday</a></p></div>')
+    P.append(econ_fc_card(d) + '</div><div>')
     fred_terms = {"DFF": "기준금리 (연방기금금리)", "DGS2": "2년물 국채금리", "DGS10": "10년물 국채금리", "T10Y2Y": "장단기 금리차",
                   "CPIAUCSL": "CPI (소비자물가지수)", "UNRATE": "실업률", "ICSA": "신규 실업수당 청구건수"}
     fr = "".join(f'<tr><td>{T(r["name"], fred_terms.get(r.get("id")))}</td><td class="r"><b>{num(r["value"])}</b></td>'
@@ -604,6 +605,36 @@ def panel_fed(d):
     P.append(f'<div class="card"><h2>경제지표</h2><div class="scroll"><table class="tbl"><tr><th>지표</th><th class="r">최근</th><th class="r">직전</th><th class="r">출처·기준일</th></tr>{fr}</table></div>'
              '<p class="note">출처: <a href="https://fred.stlouisfed.org" target="_blank" rel="noopener">FRED</a> (세인트루이스 연은). 시장 탭의 금리도 같은 값이에요.</p></div></div></div>')
     return "".join(P)
+
+
+def econ_fc_card(d):
+    """경제지표 예상치(컨센서스) 표: 예상이 이전보다 높은지 낮은지 화살표로."""
+    since = d.get("market_date") or ""
+    rows = [x for x in d.get("econ_fc", []) if x["d"] > since or x.get("act")][:30]
+    has_act = any(x.get("act") for x in rows)
+    if not rows:
+        return (f'<div class="card"><h2>경제지표 예상치</h2>{none_or_fail(d, "경제지표 예상치", "앞으로 남은 큰 지표 발표 예상치가 아직 없어요. 보통 그 주 월요일 전에 채워져요.")}</div>')
+
+    def arrow(a, b):
+        try:
+            fa, fb = float(a.rstrip("%KMB")), float(b.rstrip("%KMB"))
+        except (ValueError, AttributeError):
+            return ""
+        return '<span class="up">▲</span>' if fa > fb else '<span class="down">▼</span>' if fa < fb else '<span class="mini">=</span>'
+
+    tr, last = [], None
+    for x in rows:
+        when = e(x["time"].replace("한국 ", "").replace(" ", "<br>", 1) if x["time"] else nice_date(x["d"])).replace("&lt;br&gt;", "<br>") if (x["d"], x["time"]) != last else ""
+        last = (x["d"], x["time"])
+        act = f'<b>{e(x["act"])}</b>' if x.get("act") else '<span class="mini">-</span>'
+        tr.append(f'<tr class="{"hi" if x["imp"] >= 3 else ""}"><td class="sm" style="white-space:nowrap">{when}</td>'
+                  f'<td>{"<b>" if x["imp"] >= 3 else ""}{e(x["ko"])}{"</b>" if x["imp"] >= 3 else ""}</td>'
+                  f'<td class="r"><b>{e(x["fc"] or "-")}</b> {arrow(x["fc"], x["prev"])}</td><td class="r sm">{e(x["prev"] or "-")}</td>{f'<td class="r">{act}</td>' if has_act else ""}</tr>')
+    return ('<div class="card"><h2>경제지표 예상치 <span>한국 시간</span></h2><div class="scroll"><table class="tbl efc">'
+            f'<tr><th>언제</th><th>지표</th><th class="r">예상</th><th class="r">이전</th>{"<th class=r>실제</th>" if has_act else ""}</tr>' + "".join(tr) + '</table></div>'
+            '<p class="note"><b>예상</b>은 기관·이코노미스트 예상을 모은 값(컨센서스)이에요. ▲는 지난번보다 높게, ▼는 낮게 나올 거라는 뜻이에요. '
+            '시장은 실제 값이 예상과 얼마나 다른지에 크게 움직여요. 물가(CPI·PCE)는 예상보다 높으면, 고용은 예상보다 훨씬 강하면 금리 인하 기대가 줄어 주가에 부담이 될 때가 많아요. '
+            '굵은 글씨는 시장에 큰 영향을 주는 지표예요. 출처: ForexFactory 주간 일정</p></div>')
 
 
 def panel_gurus(d):
