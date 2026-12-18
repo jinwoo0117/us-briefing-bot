@@ -116,3 +116,45 @@ def short(x: dict) -> dict:
         out["beat"] = f'{sum(1 for h in hist if h["act"] >= h["est"])}/{len(hist)}'
         out["bs"] = "".join("1" if h["act"] >= h["est"] else "0" for h in hist)  # 오래된 것부터, 1 = 예상 넘음
     return out
+
+
+SEASON_FILE = ROOT / "state" / "earn_season.json"
+WHEN = {"BMO": "장 전", "AMC": "장 후"}
+
+
+def season(uni: set, today: date, back=95, ahead=21) -> dict:
+    """야후 실적 달력(한 번에 100개씩)으로 지난 분기 실적 결과와 다가오는 발표를 한꺼번에 받음.
+    {티커: {"last": {d, when, est, act, sp}, "next": {d, when, est}}}. 우리 종목 목록(uni)에 있는 것만 남김."""
+    import pandas as pd
+    from .util import NY
+    cal = yf.Calendars()
+    pages = []
+    for i in range(40):
+        df = cal.get_earnings_calendar(market_cap=2e9, filter_most_active=False, start=(today - timedelta(days=back)).isoformat(),
+                                       end=(today + timedelta(days=ahead)).isoformat(), limit=100, offset=i * 100, force=True)
+        if df is None or df.empty:
+            break
+        pages.append(df)
+        time.sleep(0.3)
+    if not pages:
+        raise RuntimeError("실적 달력이 비어 있어요")
+    df = pd.concat(pages)
+    out = {}
+    for sym, r in df.iterrows():
+        if sym not in uni:
+            continue
+        try:
+            d = pd.Timestamp(r["Event Start Date"]).tz_convert(NY).date().isoformat()
+        except Exception:  # noqa: BLE001
+            continue
+        x = {"d": d, "when": WHEN.get(r.get("Timing"), ""), "est": _num(r.get("EPS Estimate")),
+             "act": _num(r.get("Reported EPS")), "sp": _num(r.get("Surprise(%)"))}
+        o = out.setdefault(sym, {})
+        if x["act"] is not None:
+            if d <= today.isoformat() and (not o.get("last") or d > o["last"]["d"]):
+                o["last"] = x
+        elif d >= today.isoformat() and (not o.get("next") or d < o["next"]["d"]):
+            o["next"] = {k: x[k] for k in ("d", "when", "est")}
+    out = {k: v for k, v in out.items() if v}
+    SEASON_FILE.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return out
