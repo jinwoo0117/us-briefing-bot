@@ -1,24 +1,6 @@
 {
  "sent": [
   {
-   "id": "https://seekingalpha.com/news/4682247-midday-need-to-know-saudi-oil-output-plunges-boeing-faces-777x-setback-more?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
-   "title": "Midday Need to Know: Saudi oil output plunges, Boeing faces 777X setback & more",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-14T16:41:46+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/m/32c1ddf2-7aa5-3449-a8c2-a2e159308967/stock-market-today%3A-dow-up%2C.html?.tsrc=rss",
-   "title": "Stock Market Today: Dow Up, Anthropic Reverses Higher; This 'Top Pick' Chip Stock Clears Entry (Live Coverage)",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-14T16:41:46+00:00"
-  },
-  {
-   "id": "https://seekingalpha.com/news/4682233-perplexity-ceo-says-revenue-soaring-latest-fundraising-included-nvidia-investment?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
-   "title": "Perplexity CEO says revenue soaring, latest fundraising includes Nvidia investment",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-14T16:41:46+00:00"
-  },
-  {
    "id": "https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-retreat-midday-180156281.html?.tsrc=rss",
    "title": "Update: US Equity Indexes Retreat in Midday Trading",
    "kind": "1시간 이내 주요 뉴스",
@@ -455,6 +437,24 @@
    "title": "Bill Ackman Says Stocks Are “Stupid Cheap.” Wall Street’s AI Panic Has Created the Best Buying Opportunity in 6 Years.",
    "kind": "1시간 이내 주요 뉴스",
    "t": "2026-12-18T16:39:44+00:00"
+  },
+  {
+   "id": "https://www.investing.com/news/stock-market-news/european-stocks-stable-amid-us-approval-of-novo-obesity-shot-ecb-decision-5094588",
+   "title": "European stocks rise amid U.S. approval of Novo obesity shot, ECB decision",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-18T17:38:11+00:00"
+  },
+  {
+   "id": "https://www.cnbc.com/investingclub/2026/12/18/were-buying-again-in-a-market-still-oversold-after-thursdays-big-rally.html",
+   "title": "We're buying again in a market still oversold even after Thursday's incredible rally",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-18T17:38:11+00:00"
+  },
+  {
+   "id": "https://www.cnbc.com/2026/12/18/oil-prices-brent-wti-crude-iran-war.html",
+   "title": "Brent oil holds near $90 as Iranian tanker attacks spread beyond Strait of Hormuz",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-18T17:38:11+00:00"
   }
  ]
 }
