@@ -1,7 +1,9 @@
 {
- "generated_kst": "2026-12-19 01:58",
+ "generated_kst": "2026-12-19 09:59",
  "market_date": "2026-12-18",
  "problems": [
-  "뉴스 나스닥닷컴: HTTPSConnectionPool(host='www.nasdaq.com', port=443): Read timed out. (read timeout=20)"
+  "뉴스 나스닥닷컴: HTTPSConnectionPool(host='www.nasdaq.com', port=443): Read timed out. (read timeout=20)",
+  "AI 요약: JSON 해석 실패",
+  "번역: 4개는 번역하지 못해 영어로 둠"
  ]
 }
