@@ -10,6 +10,7 @@ from datetime import date, datetime, timedelta
 from .app_js import JS
 from .etf_js import JS_ETF
 from .tools_js import JS_TOOLS
+from .live_js import CSS_LIVE, JS_LIVE
 from .breaking import leads
 from .calendar_events import HOLIDAYS
 from .glossary import CATEGORIES, all_terms
@@ -1124,7 +1125,7 @@ def compact_opt(opts, only=None):
 
 
 # 메뉴 5개: (이름, 아이콘, 안에 들어가는 화면들). 첫 번째 화면이 메뉴를 눌렀을 때 열림
-GROUPS = [("시장", "M3 12l3-3 4 4 7-8 4 4", [("market", "오늘 시장"), ("heatmap", "히트맵"), ("themes", "테마·섹터"), ("sentiment", "심리·수급")]),
+GROUPS = [("시장", "M3 12l3-3 4 4 7-8 4 4", [("market", "오늘 시장"), ("live", "실시간 주도주"), ("heatmap", "히트맵"), ("themes", "테마·섹터"), ("sentiment", "심리·수급")]),
           ("종목", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4", [("stock", "종목 찾기"), ("rank", "순위"), ("discover", "발굴"), ("options", "옵션")]),
           ("큰손", "M4 20V10l8-6 8 6v10zM9 20v-6h6v6", [("filings", "공시"), ("insider", "임원 매매"), ("congress", "의원·대통령"), ("funds", "투자 대가")]),
           ("뉴스·일정", "M5 5h14v14H5zM8 9h8M8 13h8M8 17h5", [("news", "뉴스"), ("calendar", "일정"), ("earnings", "실적"), ("fed", "경제·연준")]),
@@ -1212,8 +1213,9 @@ def render_page(d: dict, archive: bool = False) -> str:
             f'<script type="application/json" id="forms-data">{jdump(forms)}</script>'
             f'<script type="application/json" id="ev-data">{jdump(d.get("events", []))}</script>'
             f'<script type="application/json" id="stk-data">{jdump(inline)}</script>'
-            f'<script type="application/json" id="meta-data">{jdump({"today": d.get("market_date"), "watch": st.get("watch", []), "failed": d.get("failed") or [], "archive": d.get("archive") or [], "base": base, "alias": TAB_ALIAS})}</script>')
+            f'<script type="application/json" id="meta-data">{jdump({"today": d.get("market_date"), "watch": st.get("watch", []), "failed": d.get("failed") or [], "archive": d.get("archive") or [], "base": base, "alias": TAB_ALIAS, "live": d.get("live_url") or ""})}</script>')
     panels = (f'<section class="panel" id="p-market">{panel_market(d)}</section>'
+              f'<section class="panel" id="p-live"><div id="lv"><p class="empty">불러오는 중…</p></div></section>'
               f'<section class="panel" id="p-heatmap">{panel_heatmap()}</section>'
               f'<section class="panel" id="p-rank">{panel_rank(d)}</section>'
               f'<section class="panel" id="p-themes">{panel_themes(d)}</section>'
@@ -1250,9 +1252,9 @@ def render_page(d: dict, archive: bool = False) -> str:
     subnav = "".join(f'<nav class="subnav" data-sub="{" ".join(k for k, _ in subs)}" aria-label="{name} 안의 화면" hidden>' +
                      "".join(f'<button class="stab" data-tab="{k}" aria-selected="false">{v}</button>' for k, v in subs) + "</nav>"
                      for name, _, subs in GROUPS if len(subs) > 1)
-    return (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}</style></head><body data-tab="market">'
+    return (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}{CSS_LIVE}</style></head><body data-tab="market">'
             '<header class="appbar"><div class="wrap"><button class="brand" onclick="openTab(\'market\',true)">미장 브리핑</button>'
             f'<span class="asof">{e((d.get("market_date") or "")[5:].replace("-", "."))} 마감</span><nav class="tabs" aria-label="메뉴">{menu(False)}</nav>'
             f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{SEARCH_SVG}<span>종목·용어·뉴스 검색</span></button></div></header>'
             f'{past}<main class="wrap">{subnav}{panels}</main><footer class="wrap">{foot}{disc}</footer>'
-            f'<nav class="bnav" aria-label="메뉴">{menu(True)}</nav>{search_box}{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script><script>{JS_TOOLS}</script></body></html>')
+            f'<nav class="bnav" aria-label="메뉴">{menu(True)}</nav>{search_box}{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script><script>{JS_TOOLS}</script><script>{JS_LIVE}</script></body></html>')

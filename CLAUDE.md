@@ -33,6 +33,7 @@ python3 -m briefing.options_now TSLA,AMD         # 옵션 즉시 계산 → docs
 - 경제지표 예상치: `econ_fc.py`가 ForexFactory 주간 일정 JSON(nfs.faireconomy.media, 미국 지표만)에서 예상·이전 값을 받아 `state/econ_fc.json`에 모음. 일정의 경제지표(`ev.x.rows`)와 경제·연준 화면 '경제지표 예상치' 표에 보임. 이번 주 것만 주는 자료라 주말 사이에는 다음 주 값이 비어 있을 수 있음
 - IV 순위: `options_store.py`가 옵션 계산 때마다 ATM IV를 `state/iv_hist.json`에 기록, 20일 넘게 쌓이면 순위를 보여 줌
 - 시장 탭의 지수 차트 자료는 `market.py`의 `index_charts`(5분봉 + 일봉), 그리기는 `app_js.py`의 `drawIx`
+- 실시간 주도주(시장 › 실시간 주도주): 장중 1분마다 Cloudflare Workers(`cloudflare/worker.js`, 설정법은 `cloudflare/README.md`)가 야후 상승 종목 목록을 받아 KV에 하루 기록을 쌓음. 페이지는 `config.yaml`의 `live_url`(비면 `docs/live/`)에서 `index.json`·`날짜.json`을 읽음. 화면 동작·모양은 `live_js.py`. 파이썬 `live.py`는 같은 형식의 자료를 만드는 시험용(`python3 -m briefing.live --force --dry`)·데모 생성·테마표(`docs/live/themes.json`, 매일 브리핑 때) 담당. 기준(8% 입장, 단계, 20%+$500M 확정)을 바꾸면 worker.js의 RULE과 live.py의 DEFAULT를 같이 바꾸기
 - 개장 전 리포트(`premarket.py`)와 장중 속보(`alerts.py`)는 무거운 수집을 다시 하지 않고, 매일 브리핑이 남긴 `state/lite.json`(`lite.py`)을 읽음. 장 시간·휴장 계산도 `lite.py`
 - AI(번역·요약·회사 소개)는 `llm.py`. `GEMINI_API_KEY`가 있으면 Gemini, 없으면 `ANTHROPIC_API_KEY`로 Claude. 모델 이름은 `config.yaml`의 `gemini_models`, `claude_model`
 - 옵션: 핵심 종목(`options_symbols`)은 매일, 나머지는 `options_store.py`가 오래된 것부터 하루 몇십 개씩 돌아가며 계산

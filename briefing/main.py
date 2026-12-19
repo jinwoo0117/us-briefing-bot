@@ -12,7 +12,7 @@ import sys
 import json as _json
 from datetime import timedelta
 
-from . import (breaking, calendar_events, caps, congress, digest, econ_fc, estimates, etf, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
+from . import (breaking, live, calendar_events, caps, congress, digest, econ_fc, estimates, etf, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
                prices, screener, sec, sentiment, themes, universe)
 from .render_html import MOVED, render_page, write_manifests
 from .telegram import build_message, send_telegram
@@ -285,6 +285,12 @@ def main():
 
     out_dir = ROOT / ("demo_output" if demo else "docs")
     (out_dir / "archive").mkdir(parents=True, exist_ok=True)
+    # 실시간 주도주: 자료는 Cloudflare 중계 서버(config의 live_url)가 1분마다 모음. 데모는 가짜 하루를 파일로
+    d["live_url"] = "" if demo else (cfg.get("live_url") or "").rstrip("/")
+    if demo:
+        live.demo(out_dir / "live")
+    else:
+        safe("실시간 주도주 테마표", live.write_themes, out_dir / "live", cfg)
     if d.get("_fund") or d.get("_series"):
         uni_s = {r["t"]: {"s": r["s"]} for r in d.get("uni_rows", [])}
         fundamentals.stock_files(d.get("_fund", {}), uni_s, out_dir / "stocks", d.get("_series"),

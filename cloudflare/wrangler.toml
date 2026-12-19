@@ -1,0 +1,16 @@
+# 실시간 주도주 중계 서버 설정 (Cloudflare Workers)
+name = "live-leaders"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# 미국 정규장 근처(한국 시간 밤 10시~아침 7시, 평일)에만 1분마다 실행
+[triggers]
+crons = ["* 13-21 * * 1-5"]
+
+# 하루 기록을 넣어 두는 저장소. id는 처음 만들 때 받은 값으로 바꿔 넣기
+[[kv_namespaces]]
+binding = "LIVE"
+id = "여기에_KV_ID"
+
+[vars]
+THEMES_URL = "https://jinwoo0117.github.io/us-briefing-bot/live/themes.json"

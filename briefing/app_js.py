@@ -30,6 +30,7 @@ function openTab(name,push){
   document.body.dataset.tab=name;if(push)scrollTo({top:0});
   if(name==='market'){drawMini();drawIx();}
   if(name==='heatmap')drawHeat();
+  if(name==='live'&&window.liveStart)liveStart();
   if(name==='etf'&&window.etfStart)etfStart();
   if(name==='portfolio'&&window.renderCorr)renderCorr();
 }
