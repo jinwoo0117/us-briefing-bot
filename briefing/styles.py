@@ -703,4 +703,6 @@ button.sx-tk:hover{text-decoration:underline;text-underline-offset:3px}
 .lv-c{border-radius:9px;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}.lv-c b{font-size:15px;font-weight:800}.lv-c span{font-size:10px;opacity:.85}
 .lv-leg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);margin-top:10px}.lv-leg i{flex:0 0 140px;height:8px;border-radius:4px;background:linear-gradient(90deg,#3b5bb5,#eee 50%,#b23a48)}
 .lv-p{font-size:13px;color:var(--ink2);margin:8px 0 0}
+.lv-cx{flex:1;min-width:260px}.lv-cx .lv-b{margin-top:14px;padding-bottom:22px}.lv-cx .lv-bl b{font-size:18px}
+@media (max-width:640px){.lv-gw{flex-direction:column;align-items:stretch;gap:8px}.lv-g{margin:0 auto}}
 """

@@ -491,27 +491,13 @@ def panel_seohak(d):
         hold += (f'<div class="sx-r"><span class="sx-n">{r["rank"]}</span>{who(r)}<div class="sx-v"><b>{_krw(r["amt"], fx)}</b><small>${r["amt"] / 1e9:,.1f}B</small></div>{ch}</div>')
 
     lev, lev_stat, lev_html = s.get("lev") or [], "", ""
-    if len(lev) >= 2:
-        L = lev[-1]
-        shr = [(x["d"], x["bb"] / (x["bb"] + x["eb"]) * 100) for x in lev if x["bb"] + x["eb"]]
-        if shr:
-            now, avg = shr[-1][1], sum(v for _, v in shr) / len(shr)
-            lev_stat = (f'<div class="sx-k"><span>롱 레버리지 비중</span><b>{now:.0f}%</b><em>{len(shr)}일 평균 {avg:.0f}%</em></div>')
-            W, H, T, B = 560, 170, 14, 22
-            X = lambda i: 8 + i * (W - 16) / max(len(shr) - 1, 1)  # noqa: E731
-            Y = lambda v: T + (100 - v) / 100 * (H - T - B)  # noqa: E731
-            pts = " ".join(f"{X(i):.1f},{Y(v):.1f}" for i, (_, v) in enumerate(shr))
-            area = f"M{X(0):.1f},{Y(50):.1f} " + " ".join(f"L{X(i):.1f},{Y(v):.1f}" for i, (_, v) in enumerate(shr)) + f" L{X(len(shr) - 1):.1f},{Y(50):.1f}Z"
-            ticks = "".join(f'<text x="{X(i):.1f}" y="{H - 5}" font-size="12" fill="var(--ink2)" text-anchor="middle">{int(k[4:6])}.{int(k[6:])}</text>'
-                            for i, (k, _) in enumerate(shr) if i % max(1, len(shr) // 5) == 0)
-            dots = "".join(f'<circle cx="{X(i):.1f}" cy="{Y(v):.1f}" r="3" fill="{"#b23a48" if v >= 50 else "#3b5bb5"}"><title>{ymd(k)} 롱 {v:.0f}% · 인버스 {100 - v:.0f}%</title></circle>' for i, (k, v) in enumerate(shr))
-            lev_html = (f'<section class="card sx-card"><div class="sx-ct"><h2>레버리지 쏠림</h2><span>레버리지·인버스 매수 중 롱(오를 쪽) 비중</span></div>'
-                        f'<svg class="sx-lev" viewBox="0 0 {W} {H}" width="100%" role="img" aria-label="날짜별 롱 레버리지 비중. 최근 {now:.0f}%, 평균 {avg:.0f}%">'
-                        f'<rect x="0" y="{T}" width="{W}" height="{Y(50) - T:.1f}" fill="#b23a48" opacity=".05"/><rect x="0" y="{Y(50):.1f}" width="{W}" height="{H - B - Y(50):.1f}" fill="#3b5bb5" opacity=".05"/>'
-                        f'<line x1="0" x2="{W}" y1="{Y(50):.1f}" y2="{Y(50):.1f}" stroke="var(--ink2)" stroke-dasharray="3 4" opacity=".5"/>'
-                        f'<text x="{W - 4}" y="{T + 12}" font-size="12" fill="#b23a48" text-anchor="end">롱 쏠림</text><text x="{W - 4}" y="{H - B - 6}" font-size="12" fill="#3b5bb5" text-anchor="end">인버스 쏠림</text>'
-                        f'<path d="{area}" fill="var(--ink)" opacity=".06"/><polyline points="{pts}" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/>{dots}{ticks}</svg>'
-                        '<p class="note">그날 매수+매도 상위 50종목 안의 레버리지·인버스 ETF만 더했어요. 이름에 3X, BULL, BEAR 같은 말이 있으면 레버리지·인버스로 봤어요. 50%보다 높으면 오를 쪽에, 낮으면 내릴 쪽에 더 많이 걸었다는 뜻이에요.</p></section>')
+    shr = [x["bb"] / (x["bb"] + x["eb"]) * 100 for x in lev if x["bb"] + x["eb"]]
+    if shr:
+        lev_stat = f'<div class="sx-k"><span>롱 레버리지 비중</span><b>{shr[-1]:.0f}%</b><em>{len(shr)}일 평균 {sum(shr) / len(shr):.0f}%</em></div>'
+        lev_html = (f'<section class="card sx-card"><div class="sx-ct"><h2>레버리지 쏠림</h2><span>{ymd(lev[-1]["d"])} · 레버리지·인버스 매수 중 롱(오를 쪽) 비중</span></div>'
+                    f'{lev_designs(lev, fx)["combo"]}'
+                    '<p class="note">그날 매수+매도 상위 50종목 안의 레버리지·인버스 ETF 매수 금액만 더했어요. 이름에 3X, BULL, BEAR 같은 말이 있으면 레버리지·인버스로 봤어요. '
+                    '평소 범위는 최근 기록의 가운데 60%예요. 50%보다 높으면 오를 쪽에, 낮으면 내릴 쪽에 더 많이 걸었다는 뜻이에요.</p></section>')
     tot = s.get("tot") or {}
     top = (s.get("buy") or [None])[0]
     stale = '<p class="sx-stale">SEIBro에서 새 자료를 받지 못해 지난번 결과를 보여 줘요.</p>' if s.get("stale") else ""
@@ -573,7 +559,11 @@ def lev_designs(lev: list, fx: float) -> dict:
         cells += f'<div class="lv-c" style="background:{col};color:{"#fff" if a > .45 else "var(--ink)"}" title="{md(k)} 롱 {v:.0f}%"><b>{v:.0f}</b><span>{md(k)}</span></div>'
     cal = (f'<div class="lv-cal">{cells}</div><div class="lv-leg"><span>인버스 쏠림</span><i></i><span>롱 쏠림</span></div>'
            f'<p class="lv-p">칸 하나가 하루예요. 숫자는 롱 비중(%), 빨강이 진할수록 롱, 파랑이 진할수록 인버스로 쏠렸어요.</p>')
-    return {"gauge": gauge, "bar": bar, "cal": cal}
+    combo = (f'<div class="lv-gw">{g}<div class="lv-gt lv-cx"><span>오늘 롱 비중</span><b class="{"up" if now >= 50 else "down"}">{now:.0f}%</b>'
+             f'<em>평소 {lo:.0f}~{hi:.0f}% (회색 띠) · {len(shr)}일 평균 {avg:.0f}%</em><p>{say}</p>'
+             f'<div class="lv-b"><div class="lv-bl"><span class="up">롱 <b>{now:.0f}%</b> <em>{_krw(L["bb"], fx)} 매수</em></span><span class="down"><em>{_krw(L["eb"], fx)} 매수</em> <b>{100 - now:.0f}%</b> 인버스</span></div>'
+             f'<div class="lv-bt"><i style="width:{now:.1f}%"></i><em style="left:{avg:.1f}%"><span>평소 {avg:.0f}%</span></em></div></div></div></div>')
+    return {"gauge": gauge, "bar": bar, "cal": cal, "combo": combo}
 
 
 def panel_dividend(d):
