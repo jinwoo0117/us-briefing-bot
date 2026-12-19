@@ -32,6 +32,7 @@ function openTab(name,push){
   if(name==='heatmap')drawHeat();
   if(name==='live'&&window.liveStart)liveStart();
   if(name==='etf'&&window.etfStart)etfStart();
+  if(name==='dividend'&&window.divStart)divStart();
   if(name==='portfolio'&&window.renderCorr)renderCorr();
 }
 // 통합 검색
@@ -108,11 +109,24 @@ function renderRank(){const sec=$('#rk-sec').value;
   const val=r=>rkMode==='si'?r.si:rkMode==='cap'?r.c:rkMode==='x'?r.dv/r.dv20:rkMode==='dv'?r.dv:Math.abs(r.ch);
   const shown=rows.slice(0,rkN),mx=Math.max(...shown.map(val),1e-9);
   $('#rk-desc').textContent=`${RK[rkMode]} · ${rows.length}개`;
-  $('#rk-list').innerHTML=shown.map((r,i)=>{const v=rkMode==='si'?r.si.toFixed(1)+'%':rkMode==='cap'?money(r.c):rkMode==='x'?(r.dv/r.dv20).toFixed(1)+'배':money(r.dv);
-    const sub=rkMode==='si'?(r.sr!=null?`다 갚는 데 약 ${r.sr}일 · `:'')+esc(r.s||''):rkMode==='cap'&&(r.g||[]).includes('SPY')?`S&P500 비중 ${(r.c/capTot*100).toFixed(2)}%`:rkMode==='x'?`평소 ${money(r.dv20)} → 오늘 ${money(r.dv)}`:esc(r.s||'');
-    return `<div class="row rk clickable" data-stock="${r.t}"><span class="rank">${i+1}</span><div class="nm stack"><span class="tick">${esc(r.t)} <span class="mini">${esc(r.n)}</span></span>
-    <span class="nmline">${sub}</span><div class="bar" style="width:${(val(r)/mx*100).toFixed(1)}%"></div></div><div class="vl">${rkMode==='up'||rkMode==='down'?num(r.p):v}</div>${pill(r.ch)}</div>`;}).join('')||'<p class="empty">조건에 맞는 종목이 없어요.</p>';
-  $('#rk-more').hidden=rows.length<=rkN||rkN>=100;}
+  const VH={cap:'시가총액',dv:'거래대금',x:'평소 대비',si:'공매도 비율',up:'거래대금',down:'거래대금'}[rkMode];
+  const chg=v=>v==null?'<span class="mini">-</span>':`<span class="${v>0?'up':v<0?'down':''}">${v>0?'+':''}${v.toFixed(2)}%</span>`;
+  $('#rk-list').innerHTML=shown.length?`<div class="rkt"><div class="rkt-h"><span>#</span><span>종목</span><span class="rkt-s">섹터</span><span class="r rkt-p">현재가</span><span class="r">1일</span><span class="r rkt-w">1주</span><span class="r">${VH}</span></div>`+shown.map((r,i)=>{
+    const v=rkMode==='si'?r.si.toFixed(1)+'%':rkMode==='cap'?money(r.c):rkMode==='x'?(r.dv/r.dv20).toFixed(1)+'배':money(r.dv);
+    const sub=rkMode==='si'?(r.sr!=null?`갚는 데 ${r.sr}일`:''):rkMode==='cap'&&(r.g||[]).includes('SPY')?`비중 ${(r.c/capTot*100).toFixed(2)}%`:rkMode==='x'?`평소 ${money(r.dv20)}`:'';
+    const w=rkMode==='up'||rkMode==='down'?Math.abs(r.ch)/Math.max(...shown.map(x=>Math.abs(x.ch)),1e-9):val(r)/mx;
+    return `<div class="rkt-r clickable" data-stock="${r.t}"><span class="rkt-n">${i+1}</span>
+     <span class="rkt-co"><i class="rkt-av" style="background:${secCol(r.etf?'ETF':r.s)}">${esc(r.t.replace(/[^A-Z]/g,'').slice(0,2)||r.t.slice(0,2))}</i><span class="rkt-nm"><b>${esc(r.t)}</b><span>${esc(r.n)}</span></span></span>
+     <span class="rkt-s"><em style="--c:${secCol(r.etf?'ETF':r.s)}">${esc(r.etf?'ETF':r.s||'-')}</em></span>
+     <span class="r rkt-p">${r.p!=null?'$'+num(r.p):'-'}</span><span class="r rkt-c">${chg(r.ch)}</span><span class="r rkt-w">${chg(r.w)}</span>
+     <span class="r rkt-v"><b>${v}</b>${sub?`<small>${sub}</small>`:''}<i class="rkt-b"><i style="width:${(w*100).toFixed(1)}%"></i></i></span></div>`;}).join('')+'</div>':'<p class="empty">조건에 맞는 종목이 없어요.</p>';
+  $('#rk-more').hidden=rows.length<=rkN||rkN>=100;
+  // 업종 색 막대: 지금 보이는 종목이 어느 섹터에 몰렸는지
+  const mixBox=$('#rk-mix'),cnt={};shown.forEach(r=>{const k=r.s||'기타';cnt[k]=(cnt[k]||0)+1;});
+  const mix=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+  mixBox.innerHTML=shown.length>4?`<div class="rk-mix" role="img" aria-label="${mix.map(([k,v])=>k+' '+v+'개').join(', ')}">${mix.map(([k,v])=>`<i style="flex:${v};background:${secCol(k)}" data-tip="${esc(k)} ${v}개"></i>`).join('')}</div><div class="legend rk-leg">${mix.map(([k,v])=>`<span><i style="background:${secCol(k)}"></i>${esc(k)} ${v}</span>`).join('')}</div>`:'';}
+const SECC={'기술':'#e3c26b','커뮤니케이션':'#8fb3e3','경기소비재':'#e8a0b4','금융':'#a3b46b','헬스케어':'#c8b8a8','산업재':'#e8a87c','에너지':'#5b9e8f','소재':'#b48ad8','유틸리티':'#7fc8c0','부동산':'#d4a05a','필수소비재':'#9fd0a0','ETF':'#8c9ad8'};
+const secCol=k=>SECC[k]||'#c9ced6';
 $$('[data-rk]').forEach(b=>b.onclick=()=>{rkMode=b.dataset.rk;rkN=30;$$('[data-rk]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderRank();});
 $$('[data-rg]').forEach(b=>b.onclick=()=>{rkG=b.dataset.rg;rkN=30;$$('[data-rg]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderRank();});
 $('#rk-sec').onchange=()=>{rkN=30;renderRank();};$('#rk-more').onclick=()=>{rkN=100;renderRank();};
@@ -295,8 +309,12 @@ if(OPTIDX.length){searchBox($('#oq'),$('#oq-box'),showOpt,()=>OPTIDX.map(t=>({t,
 let thKey='ch';
 const sg=v=>(v>0?'+':'')+v.toFixed(1)+'%';
 function renderTh(){const box=$('#th-list');if(!box)return;const open=new Set([...box.querySelectorAll('details[open]')].map(x=>x.dataset.n));
-  box.innerHTML=[...TH].sort((a,b)=>(b[thKey]??-1e9)-(a[thKey]??-1e9)).map((x,i)=>`<details class="fund th" data-n="${esc(x.name)}"${open.has(x.name)?' open':''}><summary><span class="th-r">${i+1}</span><span class="th-n"><b>${esc(x.name)}</b><span class="sm">대장주 ${esc(x.lead.t)} ${sg(x.lead.ch)} · 거래대금 ${money(x.dv)} (${x.dv_rank}위)</span><span class="sm">오늘 1위 ${esc(x.best.t)} ${sg(x.best.ch)} · ${x.n}종목 중 ${x.up}개 상승</span></span>
-   <span class="th-v"><span class="mini">1일</span>${pill(x.ch,1)}</span><span class="th-v"><span class="mini">1주</span>${pill(x.w,1)}</span></summary>
+  const L=[...TH].sort((a,b)=>(b[thKey]??-1e9)-(a[thKey]??-1e9)),mx=Math.max(...L.map(x=>Math.abs(x.ch||0)),.1),mw=Math.max(...L.map(x=>Math.abs(x.w||0)),.1),md=Math.max(...L.map(x=>x.dv||0),1);
+  const cell=(v,m,on)=>v==null?'<span class="thx-c">-</span>':`<span class="thx-c${on?' on':''}"><b class="${v>0?'up':v<0?'down':''}">${sg(v)}</b><i class="thx-b"><i class="${v<0?'d':''}" style="width:${Math.min(100,Math.abs(v)/m*100).toFixed(0)}%"></i></i></span>`;
+  const chip=(k,t,ch)=>`<span class="thx-chip"><em>${k}</em>${esc(t)} <b class="${ch>0?'up':ch<0?'down':''}">${sg(ch)}</b></span>`;
+  box.innerHTML=`<div class="thx-h"><span>#</span><span>테마</span><span class="r">1일</span><span class="r">1주</span><span class="r thx-dv">거래대금</span></div>`+L.map((x,i)=>`<details class="thx" data-n="${esc(x.name)}"${open.has(x.name)?' open':''}><summary><span class="thx-r">${i+1}</span>
+   <span class="thx-n"><b>${esc(x.name)}</b><span class="thx-chips">${chip('대장',x.lead.t,x.lead.ch)}${chip('1위',x.best.t,x.best.ch)}<span class="thx-br" title="${x.n}종목 중 ${x.up}개 상승"><i style="width:${(x.up/x.n*100).toFixed(0)}%"></i></span><span class="thx-up">${x.up}/${x.n} 상승</span></span></span>
+   ${cell(x.ch,mx,thKey==='ch')}${cell(x.w,mw,thKey==='w')}<span class="thx-c thx-dv${thKey==='dv'?' on':''}"><b>${money(x.dv)}</b><i class="thx-b"><i class="n" style="width:${((x.dv||0)/md*100).toFixed(0)}%"></i></i></span></summary>
    <table class="tbl"><tr><th>종목 (거래대금 순)</th><th class="r">거래대금</th><th class="r">1일</th><th class="r">1주</th></tr>${x.rows.map(r=>`<tr class="clickable" data-stock="${esc(r.t)}"><td><b>${esc(r.t)}</b>${r.t===x.lead.t?' <span class="tag">대장주</span>':''}<div class="sm">${esc(r.n)}</div></td><td class="r">${money(r.dv)}</td><td class="r">${pill(r.ch,1)}</td><td class="r">${pill(r.w,1)}</td></tr>`).join('')}</table></details>`).join('');}
 $$('[data-ths]').forEach(b=>b.onclick=()=>{thKey=b.dataset.ths;$$('[data-ths]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTh();});
 renderTh();

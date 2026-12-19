@@ -48,3 +48,53 @@ def option_flows(opts: dict) -> list[dict]:
         out.append({"t": s, "cv": cv, "pv": pv, "call_share": cv / (cv + pv) * 100,
                     "vol_oi": (cv + pv) / max(o.get("total_oi") or 1, 1)})
     return sorted(out, key=lambda x: -(x["cv"] + x["pv"]))
+
+
+# ── '돈의 흐름' 한눈에 보기 카드 (시장 탭) ──
+def _dv(df):
+    return (df["Close"] * df["Volume"]).fillna(0)
+
+
+def summary(frames: dict, themes: list | None) -> dict:
+    """시장 필터(20일선 대비), 돈의 양(거래량 ÷ 20일 평균), 돈의 방향(상위 테마), 레버리지 ETF 상승 베팅 비중(오늘과 20일 평균)."""
+    out = {"idx": [], "lev": [], "dir": []}
+    for t, nm in (("^IXIC", "나스닥"), ("^GSPC", "S&P500")):
+        df = frames.get(t)
+        if df is None or len(df) < 21:
+            continue
+        c = df["Close"]
+        it = {"n": nm, "gap": round(float(c.iloc[-1] / c.iloc[-20:].mean() - 1) * 100, 2)}
+        if "Volume" in df:
+            avg = float(df["Volume"].iloc[-21:-1].mean())
+            if avg > 0 and df["Volume"].iloc[-1] > 0:
+                it["vr"] = round(float(df["Volume"].iloc[-1]) / avg, 2)
+        out["idx"].append(it)
+    for L, S, nm in (("SOXL", "SOXS", "반도체"), ("TQQQ", "SQQQ", "나스닥")):
+        a, b = frames.get(L), frames.get(S)
+        if a is None or b is None or "Volume" not in a or "Volume" not in b:
+            continue
+        da, db = _dv(a).align(_dv(b), join="inner")
+        tot = da + db
+        sh = (da / tot.where(tot > 0)).dropna()
+        if len(sh) < 2:
+            continue
+        out["lev"].append({"n": nm, "L": L, "S": S, "ldv": float(da.iloc[-1]), "sdv": float(db.iloc[-1]),
+                           "sh": round(float(sh.iloc[-1]) * 100, 1), "avg": round(float(sh.iloc[-21:-1].mean()) * 100, 1)})
+    ths = sorted((x for x in themes or [] if x.get("ch") is not None), key=lambda x: -x["ch"])[:3]
+    out["dir"] = [{"n": x["name"], "ch": x["ch"], "t": (x.get("best") or x.get("lead") or {}).get("t")} for x in ths]
+    return out
+
+
+def hot_sectors(rows: list[dict], min_ch=5.0, min_p=5.0, min_cap=3e8) -> list[dict]:
+    """+5% 이상 오른 종목(주가 $5 이상, 시총 $3억 이상)의 거래대금을 업종(섹터)별로 더한 순서."""
+    agg = {}
+    for r in rows:
+        if r.get("etf") or r.get("dup") or (r.get("ch") or 0) < min_ch or (r.get("p") or 0) < min_p or (r.get("c") or 0) < min_cap:
+            continue
+        a = agg.setdefault(r.get("s") or "기타", {"s": r.get("s") or "기타", "dv": 0.0, "l": []})
+        a["dv"] += r.get("dv") or 0
+        a["l"].append({"t": r["t"], "ch": round(r["ch"], 1), "dv": r.get("dv") or 0})
+    for a in agg.values():
+        a["n"] = len(a["l"])
+        a["l"] = [{"t": x["t"], "ch": x["ch"]} for x in sorted(a["l"], key=lambda x: -x["dv"])[:8]]
+    return sorted(agg.values(), key=lambda a: -a["dv"])
