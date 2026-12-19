@@ -1,9 +1,10 @@
 <b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-18 장)
+⚠️ 오늘은 미국 휴장일이라 마지막 거래일 기준입니다.
 
-<b>📌 미 증시, 반도체 약세 속 주요 지수 일제히 상승</b>
-• 마이크론이 AI 수요에 대해 긍정적인 전망을 내놨음에도 시장의 회의론이 지속되며 반도체주가 하락했어요,
-• 뉴욕 연준 총재가 AI로 인한 인플레이션 압력으로 더 높은 금리가 필요할 수 있다고 언급했어요
-• 시장 전반에 걸쳐 저가 매수세가 유입되며 주요 지수가 큰 폭으로 상승했어요,
+<b>📌 소비자·AI 심리 개선에 뉴욕증시 3대 지수 일제히 급등 마감</b>
+• 소비자 심리와 AI 관련 투자 심리가 함께 개선되며 증시가 랠리를 이어갔어요 [63]
+• 금리 부담이 남아 있으나 주요 기술주 매수세에 힘입어 주간 기준 상승세로 마감했어요 [68]
+• 마이크론 등 일부 AI 반도체 종목은 AI 인프라 투자 지속성 의구심 속에 하락했어요 [69]
 
 <b>지수</b>
 🔺 S&amp;P 500 7,301.33 (+1.46%)
@@ -12,56 +13,54 @@
 🔺 러셀2000 2,687.17 (+0.72%)
 🔻 반도체(SOXX) 148.74 (-0.03%)
 😨 VIX 17.4 (-14.7%) · 공포탐욕 40 공포
-📊 200일선 위 50%(50일선 39%) · 신고가 3·신저가 3 · AAII 낙관 39%/비관 40%
-💵 10년물 4.99%(+9bp, FRED 12-17) · 달러 106.44(+0.4%) · 환율 1,344.02(+0.4%) · 유가 81.05(-0.6%) · 금 3,675.10(-1.6%)
+📊 200일선 위 50%(50일선 42%) · 신고가 3·신저가 3 · AAII 낙관 39%/비관 40%
+💵 10년물 4.99%(+9bp, FRED 12-17) · 달러 106.29(+0.2%) · 환율 1,347.00(+0.6%) · 유가 81.25(-0.3%) · 금 3,677.90(-1.5%)
 🏭 강한 섹터 커뮤니케이션 +2.6% / 약한 섹터 헬스케어 +0.1%
 
 <b>💰 거래대금 상위</b>
-🔻 MU $56.3B (-6.2%)
-🔺 NVDA $53.0B (+2.5%)
-🔺 AAPL $49.1B (+2.7%)
-🔺 AVGO $38.7B (+0.5%)
-🔺 MSFT $28.1B (+2.9%)
+🔺 SPCX $59.1B (+1.0%)
+🔻 MU $56.4B (-6.2%)
+🔺 NVDA $53.3B (+2.5%)
+🔺 AAPL $49.3B (+2.7%)
+🔺 AVGO $39.2B (+0.5%)
 
 <b>🔥 주도테마</b> (종목 평균)
-1. 양자컴퓨터 +8.8%, 1주 +5.9% · 대장주 IBM +2.1%
-2. 비트코인·가상자산 +7.6%, 1주 -2.7% · 대장주 MSTR +9.6%
-3. 우주 +7.2%, 1주 -1.3% · 대장주 SPCX +3.5%
+1. 양자컴퓨터 +9.5%, 1주 +18.9% · 대장주 IBM +2.1%
+2. 우주 +8.5%, 1주 +9.3% · 대장주 SPCX +1.0%
+3. 사이버보안 +5.7%, 1주 +14.0% · 대장주 PANW +4.6%
 
 <b>🔎 종목발굴</b>
 • 신고가: CSCO, PANW, ANET, LSCC
-• 거래량 급증: MOS, GM, CCL, ACN, LDOS
-• 골든크로스: NXPI, GD, CVNA, RTX, PHM
-• 임원 매수: TEAM, ZVIA
-🎲 SPY 감마 플러스·전환점 717 · 콜월 775 · 풋월 650 · 예상폭 ±1.3%
-🎲 QQQ 감마 플러스·전환점 658 · 콜월 715 · 풋월 625 · 예상폭 ±1.8%
+• 거래량 급증: MOS, GM, CCL, ACN, ROP
+• 골든크로스: NXPI, SO, GD, CVNA, XEL
+• 임원 매수: ZVIA
+🎲 SPY 감마 플러스·전환점 710 · 콜월 725 · 풋월 665 · 예상폭 ±0.7%
+🎲 QQQ 감마 플러스·전환점 653 · 콜월 650 · 풋월 640 · 예상폭 ±0.9%
 
-<b>📰 주요 뉴스</b> (전체 123건은 대시보드)
-🚨[속보] <a href="https://finance.yahoo.com/m/f0ca9ce8-911a-3723-9cb0-06b52d9f23c4/nvidia-stock%E2%80%99s-recovery-is-an.html?.tsrc=rss">엔비디아(NVDA) 주가 회복, 험난한 길이 예상된다</a>
-🚨[속보] <a href="https://www.investing.com/news/stock-market-news/equities-climb-in-broad-rally-but-micron-warning-weighs-on-semis-5095535">뉴욕증시 3거래일 연속 상승... 마이크론(MU) 약세에 반도체 랠리는 주춤</a>
-🚨[속보] <a href="https://stocktwits.com/news-articles/markets/equity/the-weekly-bond-spread-ai-rebound-hits-treasuries-as-dollar-extends-win-streak-to-eight-weeks/cNdIO9RRa5u?.tsrc=rss">주간 채권 스프레드: AI 반등에 국채 가격 흔들, 달러는 8주 연속 랠리 연장</a>
-🚨[속보] <a href="https://www.fool.com/coverage/stock-market-today/2026/12/18/stock-market-today-dec-18-micron-stock-finds-its-footing-after-post-earnings-plunge-despite-record-results/?.tsrc=rss">12월 18일 증시: 마이크론(MU), 사상 최대 실적에도 실적 발표 후 급락 딛고 반등 모색</a>
-🚨[속보] <a href="https://www.cnbc.com/2026/12/17/micron-mu-q1-earnings-report-2027.html">마이크론(Micron), 매출 4배 이상 급증하며 호실적 기록… 그럼에도 주가는 하락</a>
-• <a href="https://www.investing.com/news/stock-market-news/sec-scraps-decadesold-stock-trading-rule-in-major-market-overhaul-5095940">미 SEC, 대대적인 시장 개편의 일환으로 수십 년 된 주식 거래 규정 폐지</a>
-• <a href="https://www.investing.com/news/stock-market-news/nvidia-board-consulted-us-national-security-officials-before-huangs-return-5095899">엔비디아(NVDA) 이사회, 젠슨 황 복귀 전 미국 안보 당국자들과 협의</a>
+<b>📰 주요 뉴스</b> (전체 96건은 대시보드)
+• <a href="https://www.tikr.com/blog/ai-capex-is-about-half-of-sp-earnings-growth-in-2026-per-goldman-any-capex-cut-hits-the-whole-index?ref=yahoofinance&amp;tlnk=yf-261219-mrh65fh9&amp;.tsrc=rss">골드만삭스 &quot;2026년 S&amp;P 500 이익 성장 절반은 AI 설비투자 덕분… 투자 축소 시 지수 전체 타격&quot;</a>
+• <a href="https://www.wsj.com/finance/stocks/u-s-stocks-extend-rally-amid-improving-consumer-and-ai-sentiment-930a981b?mod=rss_markets_main">미국 증시, 소비자 심리 및 AI 투자심리 개선 속 상승 랠리 지속</a>
+• <a href="https://www.wsj.com/finance/stocks/stocks-gain-to-close-out-the-week-88337bc6?mod=rss_markets_main">미국 증시, 주말 앞두고 일제히 상승 마감</a>
+• <a href="https://www.cnbc.com/2026/12/18/micron-closes-2026-on-reassuring-note-for-ai-buildout-skeptics-remain.html">마이크론(MU), AI 인프라 수요 안심시켰으나… 시장 의구심은 여전</a>
+• <a href="https://www.wsj.com/finance/commodities-futures/oil-declines-market-caught-between-geopolitical-risk-rising-supply-503db0a4?mod=rss_markets_main">국제유가, 중동 긴장 고조에 주간 상승세로 마감</a>
+• <a href="https://www.cnbc.com/2026/12/18/fed-williams-ai-inflation-interest-rates.html">윌리엄스 뉴욕 연은 총재 &quot;AI發 인플레이션, 더 높은 기준금리 필요하게 만들 것&quot;</a>
+• <a href="https://www.wsj.com/finance/commodities-futures/gold-wavers-as-markets-weigh-central-bank-decisions-126126a9?mod=rss_markets_main">금값, 금리 부담에 최근 상승분 반납</a>
 
 <b>🏦 연준</b>
-• Federal Reserve Board invites comment on proposal to update more than 20 fixed-dollar thresholds across its banking regulations to reflect changes in the economy
-• Federal Reserve Board issues enforcement action with former employee of Heritage State Bank
-• Federal Reserve Board announces termination of enforcement action with Peoples-Marion Bancorp, Inc. and The Peoples Bank
+• 보우먼 연준 이사 개회사 — 정책 라운드테이블: 연방 및 주 금융 규제 당국과 업계 리더들의 논의
 
-<b>📑 중요 공시</b> (전체 8-K 388건)
-• MU: 실적 발표
-• KLAC: 임원·이사 변동
+<b>📑 중요 공시</b> (전체 8-K 202건)
 • APP: 기타 중요 사항
-• VRTX: 임원·이사 변동
 • ICE: 자산 인수·매각 완료, 공정공시(Reg FD), 기타 중요 사항
-• SNPS: 기타 중요 사항
+• DASH: 임원·이사 변동
+• KMB: 임원·이사 변동
+• VYLR: 임원·이사 변동
+• FIX: 임원·이사 변동
 
 <b>🕵️ 임원 큰 매수</b>
-• PACK +$17,363,595 (10%)
-• PYYX +$14,750,508 (10%)
-• JUSH +$10,000,000 (CEO, 10%)
+• DAL +$308,416,553 (10%)
+• ANGX +$2,673,754 (Dir)
+• TEAM +$1,674,499 (CEO, Co-Founder, 10%)
 
 <b>🗓 다가오는 일정</b>
 • 12/22 PAYX 실적
@@ -71,12 +70,12 @@
 • 12/25 미국 증시 휴장 (크리스마스)
 • 12/30 FOMC 의사록 공개 (한국 12/31 04:00)
 • 01/01 미국 증시 휴장 (새해 첫날)
-👀 12월 18일 예정된 쿼드러플 위칭(선물·옵션 동시 만기)에 따른 변동성 확대 여부
-👀 마이크론 실적 발표 이후 반도체 섹터의 추가 하락 또는 반등 여부
-👀 12월 23일 발표될 PCE 물가 지표와 개인소득 데이터 확인
+👀 2026년 12월 22일 예정된 PAYX 실적 발표
+👀 12월 23일 발표되는 미국 PCE 물가지수 및 개인소득, GDP 지표
+👀 금리 부담 속 10년물 국채금리 5.0% 진입 여부 및 달러 흐름
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#sentiment">심리·수급</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
 
-<i>일부 자료 수집 실패 3건 (대시보드 맨 아래 참고)</i>
+<i>일부 자료 수집 실패 1건 (대시보드 맨 아래 참고)</i>
 
 <i>※ 이 자료는 투자 권유가 아니라 정보 제공용이에요. 투자 판단과 책임은 본인에게 있어요.</i>
