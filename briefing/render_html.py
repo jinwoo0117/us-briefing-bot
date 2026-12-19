@@ -534,6 +534,48 @@ def panel_seohak(d):
     return hero + main + lev_html + note
 
 
+def lev_designs(lev: list, fx: float) -> dict:
+    """레버리지 쏠림 그림 세 가지(게이지 · 한 줄 막대 · 30일 칸). 사용자가 고르기 전 비교용."""
+    shr = [(x["d"], x["bb"] / (x["bb"] + x["eb"]) * 100, x) for x in lev if x["bb"] + x["eb"]]
+    if not shr:
+        return {}
+    vals = sorted(v for _, v, _ in shr)
+    now, avg = shr[-1][1], sum(vals) / len(vals)
+    lo, hi = vals[len(vals) // 5], vals[min(len(vals) - 1, len(vals) * 4 // 5)]
+    md = lambda k: f'{int(k[4:6])}.{int(k[6:])}'  # noqa: E731
+    say = "롱 쪽으로 평소보다 더 쏠렸어요" if now > hi else "인버스 쪽으로 평소보다 더 쏠렸어요" if now < lo else "평소 범위 안이에요"
+    # 1) 반원 게이지
+    import math
+    R, CX, CY = 110, 140, 130
+    pt = lambda p, r=R: (CX - r * math.cos(math.pi * p / 100), CY - r * math.sin(math.pi * p / 100))  # noqa: E731
+
+    def arc(a, b, r=R):
+        (x1, y1), (x2, y2) = pt(a, r), pt(b, r)
+        return f"M{x1:.1f},{y1:.1f} A{r},{r} 0 0 1 {x2:.1f},{y2:.1f}"
+    nx, ny = pt(now, R - 22)
+    g = (f'<svg viewBox="0 0 280 160" class="lv-g" role="img" aria-label="롱 {now:.0f}%">'
+         f'<path d="{arc(0, 50)}" stroke="#3b5bb5" stroke-width="18" fill="none" opacity=".18"/><path d="{arc(50, 100)}" stroke="#b23a48" stroke-width="18" fill="none" opacity=".18"/>'
+         f'<path d="{arc(lo, hi)}" stroke="var(--ink)" stroke-width="18" fill="none" opacity=".14"/>'
+         f'<line x1="{CX}" y1="{CY}" x2="{nx:.1f}" y2="{ny:.1f}" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/><circle cx="{CX}" cy="{CY}" r="7" fill="var(--ink)"/>'
+         f'<text x="22" y="154" font-size="12" fill="#3b5bb5" font-weight="700">인버스</text><text x="258" y="154" font-size="12" fill="#b23a48" font-weight="700" text-anchor="end">롱</text></svg>')
+    gauge = (f'<div class="lv-gw">{g}<div class="lv-gt"><span>오늘 롱 비중</span><b class="{"up" if now >= 50 else "down"}">{now:.0f}%</b>'
+             f'<em>평소 {lo:.0f}~{hi:.0f}% (옅은 회색 띠)</em><p>{say}</p></div></div>')
+    # 2) 한 줄 막대
+    L = shr[-1][2]
+    bar = (f'<div class="lv-b"><div class="lv-bl"><span class="up">롱 <b>{now:.0f}%</b> <em>{_krw(L["bb"], fx)} 매수</em></span><span class="down"><em>{_krw(L["eb"], fx)} 매수</em> <b>{100 - now:.0f}%</b> 인버스</span></div>'
+           f'<div class="lv-bt"><i style="width:{now:.1f}%"></i><em style="left:{avg:.1f}%"><span>평소 {avg:.0f}%</span></em></div>'
+           f'<p>{say}. 세로 눈금은 최근 {len(shr)}일 평균이에요.</p></div>')
+    # 3) 30일 칸
+    cells = ""
+    for k, v, _ in shr:
+        a = min(1, abs(v - 50) / 30) * .85 + .08
+        col = f"rgba(178,58,72,{a:.2f})" if v >= 50 else f"rgba(59,91,181,{a:.2f})"
+        cells += f'<div class="lv-c" style="background:{col};color:{"#fff" if a > .45 else "var(--ink)"}" title="{md(k)} 롱 {v:.0f}%"><b>{v:.0f}</b><span>{md(k)}</span></div>'
+    cal = (f'<div class="lv-cal">{cells}</div><div class="lv-leg"><span>인버스 쏠림</span><i></i><span>롱 쏠림</span></div>'
+           f'<p class="lv-p">칸 하나가 하루예요. 숫자는 롱 비중(%), 빨강이 진할수록 롱, 파랑이 진할수록 인버스로 쏠렸어요.</p>')
+    return {"gauge": gauge, "bar": bar, "cal": cal}
+
+
 def panel_dividend(d):
     """배당 시뮬레이션: 내 포트 · 다가오는 배당 · 월별 지도. 계산과 그리기는 div_js.py."""
     return ('<div class="card dv"><h2>배당 시뮬레이션</h2>'

@@ -692,4 +692,15 @@ button.sx-tk:hover{text-decoration:underline;text-underline-offset:3px}
 .rt-st.lead{background:#fdebee;color:#b4233a;border-color:#f5c2cb}.rt-st.fade{background:#fdf6e7;color:#946200;border-color:#f1dca8}
 .rt-st.rise{background:#e9f6f0;color:#0f7a55;border-color:#b9e2cf}.rt-st.lag{background:var(--sunk);color:var(--ink2);border-color:var(--line)}
 .rt-r.bench{margin-top:6px;border-top:1px dashed var(--line);padding-top:7px}.rt-r.bench .rt-n b::after{content:" 기준";font-size:11px;color:var(--ink2);font-weight:600}
+/* 레버리지 쏠림 비교용 세 가지 */
+.lv-gw{display:flex;align-items:center;gap:26px;flex-wrap:wrap}.lv-g{width:280px;max-width:100%}
+.lv-gt{display:flex;flex-direction:column;gap:2px}.lv-gt span{font-size:12.5px;color:var(--ink2)}.lv-gt b{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1}.lv-gt em{font-style:normal;font-size:12.5px;color:var(--ink2)}.lv-gt p{margin:6px 0 0;font-weight:700}
+.lv-b{padding:6px 0}.lv-bl{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}.lv-bl b{font-size:22px;font-weight:800}.lv-bl em{font-style:normal;font-size:12px;color:var(--ink2)}
+.lv-bt{position:relative;height:18px;border-radius:9px;background:#3b5bb5;overflow:visible}.lv-bt>i{display:block;height:100%;border-radius:9px 0 0 9px;background:#b23a48}
+.lv-bt>em{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px}.lv-bt>em span{position:absolute;top:30px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11.5px;font-weight:700;white-space:nowrap}
+.lv-b p{margin:30px 0 0;font-size:13.5px;color:var(--ink2)}
+.lv-cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px}
+.lv-c{border-radius:9px;aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}.lv-c b{font-size:15px;font-weight:800}.lv-c span{font-size:10px;opacity:.85}
+.lv-leg{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);margin-top:10px}.lv-leg i{flex:0 0 140px;height:8px;border-radius:4px;background:linear-gradient(90deg,#3b5bb5,#eee 50%,#b23a48)}
+.lv-p{font-size:13px;color:var(--ink2);margin:8px 0 0}
 """
