@@ -12,10 +12,9 @@
 2. Edit code → `worker.js` 내용을 통째로 붙여 넣고 Deploy
 3. Storage & Databases → KV → Create → 이름 `live-leaders`
 4. 워커의 Settings → Bindings → Add → KV namespace, 변수 이름 `LIVE`, 3에서 만든 것 선택
-5. Settings → Variables → `THEMES_URL` = `https://jinwoo0117.github.io/us-briefing-bot/live/themes.json`
-6. Settings → Triggers → Cron → `* 13-21 * * 1-5`
-7. 워커 주소(…workers.dev) 뒤에 `/test`를 붙여 열면 지금 값이 보이는지 확인
-8. 그 주소를 `config.yaml`의 `live_url`에 넣으면 다음 브리핑부터 페이지가 그곳을 읽어요
+5. Settings → Triggers → Cron → `* 13-21 * * 1-5`
+6. 워커 주소(…workers.dev) 뒤에 `/test`를 붙여 열면 지금 값이 보이는지 확인
+7. 그 주소를 `config.yaml`의 `live_url`에 넣으면 다음 브리핑부터 페이지가 그곳을 읽어요
 
 ## 확인
 - `주소/index.json`: 모은 날짜 목록

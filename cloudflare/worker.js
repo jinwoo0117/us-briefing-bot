@@ -53,7 +53,7 @@ async function fetchRows() {
 
 async function themeMap(env) {
   try {
-    const r = await fetch(env.THEMES_URL, { cf: { cacheTtl: 3600 } });
+    const r = await fetch(env.THEMES_URL || "https://jinwoo0117.github.io/us-briefing-bot/live/themes.json", { cf: { cacheTtl: 3600 } });
     if (r.ok) return await r.json();
   } catch (e) { /* 없으면 '기타' */ }
   return {};
@@ -125,6 +125,7 @@ export default {
     ctx.waitUntil(run(env).then(m => console.log(m)).catch(e => console.log("실패", e.message)));
   },
   async fetch(req, env) {
+    if (!env.LIVE) return new Response(JSON.stringify({ error: "저장소 연결(KV, 이름 LIVE)이 아직 없어요" }), { status: 500, headers: CORS });
     const p = new URL(req.url).pathname.replace(/^\/+/, "");
     if (p === "index.json") {
       const idx = (await env.LIVE.get("index", "json")) || { dates: [] };
