@@ -579,22 +579,32 @@ STAGE_CLS = {"주도": "up", "약해지는 중": "", "살아나는 중": "", "�
 
 
 def rotation_card(d) -> str:
-    """섹터 로테이션: 섹터 ETF 기간별 수익률과 S&P500 대비 단계."""
+    """섹터 로테이션: 섹터 ETF 기간별 수익률(색 칸)과 S&P500 대비 단계."""
     rs = d.get("rotation") or []
     if not rs:
         return f'<div class="card"><h2>섹터 로테이션</h2>{none_or_fail(d, "섹터 로테이션", "자료가 없어요.")}</div>'
+    ks = ("w", "m1", "m3", "ytd")
+    mx = {k: max((abs(r.get(k) or 0) for r in rs), default=1) or 1 for k in ks}
+
+    def heat(v, k):
+        if v is None:
+            return '<span class="rt-c">-</span>'
+        a = min(1, abs(v) / mx[k]) * .32 + .04
+        col = f"rgba(215,38,61,{a:.2f})" if v > 0 else f"rgba(40,90,200,{a:.2f})"
+        return f'<span class="rt-c" style="background:{col}"><b class="{"up" if v > 0 else "down" if v < 0 else ""}">{v:+.1f}%</b></span>'
+    stage_cls = {"주도": "lead", "약해지는 중": "fade", "살아나는 중": "rise", "뒤처짐": "lag"}
     body = ""
     for r in rs:
-        tag = "" if r.get("bench") else f'<span class="tag {"hot" if r["stage"] == "주도" else ""}">{e(r["stage"])}</span>'
-        body += (f'<tr{" class=bench" if r.get("bench") else ""}><td><b>{e(r["name"])}</b><div class="sm">{e(r["etf"])}</div></td>'
-                 + "".join(f'<td class="r">{pill(r.get(k), 1)}</td>' for k in ("w", "m1", "m3", "ytd")) + f'<td>{tag}</td></tr>')
+        tag = "" if r.get("bench") else f'<span class="rt-st {stage_cls.get(r["stage"], "")}">{e(r["stage"])}</span>'
+        body += (f'<div class="rt-r{" bench" if r.get("bench") else ""}"><span class="rt-n"><b>{e(r["name"])}</b><em>{e(r["etf"])}</em></span>'
+                 + "".join(heat(r.get(k), k) for k in ks) + f'<span class="rt-s">{tag}</span></div>')
     lead = [r["name"] for r in rs if r.get("stage") == "주도"]
     rise = [r["name"] for r in rs if r.get("stage") == "살아나는 중"]
     say = " ".join(x for x in (f'지금 시장을 이끄는 섹터는 {", ".join(lead[:3])}예요.' if lead else "",
                                f'{", ".join(rise[:3])}은(는) 최근 한 달 사이 힘이 붙고 있어요.' if rise else "") if x)
-    return (f'<div class="card"><h2>섹터 로테이션 <span class="mini" style="font-weight:400">S&amp;P500보다 강한 순서</span></h2>'
-            + (f'<p style="margin:0 0 8px;font-weight:650">{e(say)}</p>' if say else "")
-            + f'<div class="scroll"><table class="tbl rot"><tr><th>섹터</th><th class="r">1주</th><th class="r">1달</th><th class="r">3달</th><th class="r">올해</th><th>단계</th></tr>{body}</table></div>'
+    return (f'<div class="card"><div class="sx-ct"><h2>섹터 로테이션</h2><span>S&amp;P500보다 강한 순서 · 칸 색이 진할수록 크게 움직였어요</span></div>'
+            + (f'<p class="rt-say">{e(say)}</p>' if say else "")
+            + f'<div class="scroll"><div class="rt"><div class="rt-r rt-h"><span>섹터</span><span>1주</span><span>1달</span><span>3달</span><span>올해</span><span>단계</span></div>{body}</div></div>'
             '<p class="note">돈은 섹터 사이를 돌아다녀요(로테이션). 3달 수익률이 S&amp;P500보다 높고 1달도 높으면 "주도", 3달은 높은데 1달이 낮으면 "약해지는 중", '
             '3달은 낮은데 1달이 높으면 "살아나는 중", 둘 다 낮으면 "뒤처짐"이에요. 섹터 ETF(XLK 등) 가격으로 계산했어요.</p></div>')
 

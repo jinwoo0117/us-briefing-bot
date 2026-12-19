@@ -308,8 +308,12 @@ if(OPTIDX.length){searchBox($('#oq'),$('#oq-box'),showOpt,()=>OPTIDX.map(t=>({t,
 let thKey='ch';
 const sg=v=>(v>0?'+':'')+v.toFixed(1)+'%';
 function renderTh(){const box=$('#th-list');if(!box)return;const open=new Set([...box.querySelectorAll('details[open]')].map(x=>x.dataset.n));
-  box.innerHTML=[...TH].sort((a,b)=>(b[thKey]??-1e9)-(a[thKey]??-1e9)).map((x,i)=>`<details class="fund th" data-n="${esc(x.name)}"${open.has(x.name)?' open':''}><summary><span class="th-r">${i+1}</span><span class="th-n"><b>${esc(x.name)}</b><span class="sm">대장주 ${esc(x.lead.t)} ${sg(x.lead.ch)} · 거래대금 ${money(x.dv)} (${x.dv_rank}위)</span><span class="sm">오늘 1위 ${esc(x.best.t)} ${sg(x.best.ch)} · ${x.n}종목 중 ${x.up}개 상승</span></span>
-   <span class="th-v"><span class="mini">1일</span>${pill(x.ch,1)}</span><span class="th-v"><span class="mini">1주</span>${pill(x.w,1)}</span></summary>
+  const L=[...TH].sort((a,b)=>(b[thKey]??-1e9)-(a[thKey]??-1e9)),mx=Math.max(...L.map(x=>Math.abs(x.ch||0)),.1),mw=Math.max(...L.map(x=>Math.abs(x.w||0)),.1),md=Math.max(...L.map(x=>x.dv||0),1);
+  const cell=(v,m,on)=>v==null?'<span class="thx-c">-</span>':`<span class="thx-c${on?' on':''}"><b class="${v>0?'up':v<0?'down':''}">${sg(v)}</b><i class="thx-b"><i class="${v<0?'d':''}" style="width:${Math.min(100,Math.abs(v)/m*100).toFixed(0)}%"></i></i></span>`;
+  const chip=(k,t,ch)=>`<span class="thx-chip"><em>${k}</em>${esc(t)} <b class="${ch>0?'up':ch<0?'down':''}">${sg(ch)}</b></span>`;
+  box.innerHTML=`<div class="thx-h"><span>#</span><span>테마</span><span class="r">1일</span><span class="r">1주</span><span class="r thx-dv">거래대금</span></div>`+L.map((x,i)=>`<details class="thx" data-n="${esc(x.name)}"${open.has(x.name)?' open':''}><summary><span class="thx-r">${i+1}</span>
+   <span class="thx-n"><b>${esc(x.name)}</b><span class="thx-chips">${chip('대장',x.lead.t,x.lead.ch)}${chip('1위',x.best.t,x.best.ch)}<span class="thx-br" title="${x.n}종목 중 ${x.up}개 상승"><i style="width:${(x.up/x.n*100).toFixed(0)}%"></i></span><span class="thx-up">${x.up}/${x.n} 상승</span></span></span>
+   ${cell(x.ch,mx,thKey==='ch')}${cell(x.w,mw,thKey==='w')}<span class="thx-c thx-dv${thKey==='dv'?' on':''}"><b>${money(x.dv)}</b><i class="thx-b"><i class="n" style="width:${((x.dv||0)/md*100).toFixed(0)}%"></i></i></span></summary>
    <table class="tbl"><tr><th>종목 (거래대금 순)</th><th class="r">거래대금</th><th class="r">1일</th><th class="r">1주</th></tr>${x.rows.map(r=>`<tr class="clickable" data-stock="${esc(r.t)}"><td><b>${esc(r.t)}</b>${r.t===x.lead.t?' <span class="tag">대장주</span>':''}<div class="sm">${esc(r.n)}</div></td><td class="r">${money(r.dv)}</td><td class="r">${pill(r.ch,1)}</td><td class="r">${pill(r.w,1)}</td></tr>`).join('')}</table></details>`).join('');}
 $$('[data-ths]').forEach(b=>b.onclick=()=>{thKey=b.dataset.ths;$$('[data-ths]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTh();});
 renderTh();
