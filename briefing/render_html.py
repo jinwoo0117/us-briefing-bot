@@ -1203,6 +1203,8 @@ GROUPS = [("시장", "M3 12l3-3 4 4 7-8 4 4", [("market", "오늘 시장"), ("he
           ("큰손", "M4 20V10l8-6 8 6v10zM9 20v-6h6v6", [("filings", "공시"), ("insider", "임원 매매"), ("congress", "의원·대통령"), ("funds", "투자 대가")]),
           ("뉴스·일정", "M5 5h14v14H5zM8 9h8M8 13h8M8 17h5", [("news", "뉴스"), ("calendar", "일정"), ("earnings", "실적"), ("fed", "경제·연준")]),
           ("도구", "M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z", [("portfolio", "내 포트폴리오"), ("etf", "ETF 적립식"), ("dividend", "배당 시뮬레이션"), ("sizer", "포지션 계산기"), ("glossary", "용어사전")])]
+# 메뉴 이름: 영어를 크게, 한글을 작게 (2026-12-19 사용자 선택). 휴대폰 아래 메뉴는 아이콘 + 영어
+GROUP_EN = {"시장": "Market", "종목": "Stocks", "큰손": "Smart Money", "뉴스·일정": "Insights", "도구": "Toolkit"}
 # 예전 주소(#flows 등)로 들어와도 맞는 화면이 열리게 (app_js.py의 openTab이 씀)
 TAB_ALIAS = {"flows": "filings", "gurus": "funds"}  # 대가 칼럼은 투자 대가(13F) 화면 아래로 옮김
 
@@ -1321,7 +1323,8 @@ def render_page(d: dict, archive: bool = False) -> str:
             f'<link rel="icon" type="image/png" href="{base}icons/icon-192.png"><meta name="mobile-web-app-capable" content="yes">'
             '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="미장 브리핑">'
             f'<title>미국증시 브리핑 {e(d.get("market_date"))}</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="{FONT}">')
-    menu = lambda icon: "".join(f'<button class="tab" data-tab="{subs[0][0]}" data-group="{" ".join(k for k, _ in subs)}" aria-selected="false">{_icon(ic) if icon else ""}<span>{name}</span></button>'  # noqa: E731
+    menu = lambda icon: "".join(f'<button class="tab" data-tab="{subs[0][0]}" data-group="{" ".join(k for k, _ in subs)}" aria-selected="false" aria-label="{name}">{_icon(ic) if icon else ""}'  # noqa: E731
+                                f'<span class="en">{GROUP_EN.get(name, name)}</span>{"" if icon else f"<small>{name}</small>"}</button>'
                                 for name, ic, subs in GROUPS)
     subnav = "".join(f'<nav class="subnav" data-sub="{" ".join(k for k, _ in subs)}" aria-label="{name} 안의 화면" hidden>' +
                      "".join(f'<button class="stab" data-tab="{k}" aria-selected="false">{v}</button>' for k, v in subs) + "</nav>"

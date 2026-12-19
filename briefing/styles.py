@@ -467,6 +467,10 @@ CSS += """
 .tabs{display:none;height:100%;margin-left:12px}
 .tabs .tab{height:100%;padding:0 16px;font-size:15.5px;border-bottom:3px solid transparent;border-top:3px solid transparent;white-space:nowrap}
 .tabs .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs .tab{display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.15;padding:0 15px}
+.tab .en{font-weight:800;letter-spacing:-.01em}.tabs .tab .en{font-size:15.5px}
+.tabs .tab small{font-size:11px;font-weight:600;color:var(--ink2);opacity:.8;margin-top:2px;letter-spacing:.02em}
+.bnav .tab .en{font-size:11.5px;font-weight:700;white-space:nowrap;letter-spacing:-.02em}
 .bnav .tab{padding:7px 0 5px}
 .subnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px}.subnav::-webkit-scrollbar{display:none}
 .stab{flex:none;min-height:38px;padding:0 13px;border:0;border-radius:19px;background:var(--surface);color:var(--ink2);font-weight:700;font-size:14px;cursor:pointer}
