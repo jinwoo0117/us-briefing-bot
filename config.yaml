@@ -391,4 +391,4 @@ gemini_models_light: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-
 claude_model: "claude-haiku-5-5"
 
 # 실시간 주도주 중계 서버 주소 (Cloudflare Workers, cloudflare/ 폴더). 비어 있으면 docs/live/ 파일을 읽음
-live_url: ""
+live_url: "https://live-leaders.us-market.workers.dev"
