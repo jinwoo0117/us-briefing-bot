@@ -108,10 +108,17 @@ function renderRank(){const sec=$('#rk-sec').value;
   const val=r=>rkMode==='si'?r.si:rkMode==='cap'?r.c:rkMode==='x'?r.dv/r.dv20:rkMode==='dv'?r.dv:Math.abs(r.ch);
   const shown=rows.slice(0,rkN),mx=Math.max(...shown.map(val),1e-9);
   $('#rk-desc').textContent=`${RK[rkMode]} · ${rows.length}개`;
-  $('#rk-list').innerHTML=shown.map((r,i)=>{const v=rkMode==='si'?r.si.toFixed(1)+'%':rkMode==='cap'?money(r.c):rkMode==='x'?(r.dv/r.dv20).toFixed(1)+'배':money(r.dv);
-    const sub=rkMode==='si'?(r.sr!=null?`다 갚는 데 약 ${r.sr}일 · `:'')+esc(r.s||''):rkMode==='cap'&&(r.g||[]).includes('SPY')?`S&P500 비중 ${(r.c/capTot*100).toFixed(2)}%`:rkMode==='x'?`평소 ${money(r.dv20)} → 오늘 ${money(r.dv)}`:esc(r.s||'');
-    return `<div class="row rk clickable" data-stock="${r.t}"><span class="rank">${i+1}</span><div class="nm stack"><span class="tick">${esc(r.t)} <span class="mini">${esc(r.n)}</span></span>
-    <span class="nmline">${sub}</span><div class="bar" style="width:${(val(r)/mx*100).toFixed(1)}%"></div></div><div class="vl">${rkMode==='up'||rkMode==='down'?num(r.p):v}</div>${pill(r.ch)}</div>`;}).join('')||'<p class="empty">조건에 맞는 종목이 없어요.</p>';
+  const VH={cap:'시가총액',dv:'거래대금',x:'평소 대비',si:'공매도 비율',up:'거래대금',down:'거래대금'}[rkMode];
+  const chg=v=>v==null?'<span class="mini">-</span>':`<span class="${v>0?'up':v<0?'down':''}">${v>0?'+':''}${v.toFixed(2)}%</span>`;
+  $('#rk-list').innerHTML=shown.length?`<div class="rkt"><div class="rkt-h"><span>#</span><span>종목</span><span class="rkt-s">섹터</span><span class="r rkt-p">현재가</span><span class="r">1일</span><span class="r rkt-w">1주</span><span class="r">${VH}</span></div>`+shown.map((r,i)=>{
+    const v=rkMode==='si'?r.si.toFixed(1)+'%':rkMode==='cap'?money(r.c):rkMode==='x'?(r.dv/r.dv20).toFixed(1)+'배':money(r.dv);
+    const sub=rkMode==='si'?(r.sr!=null?`갚는 데 ${r.sr}일`:''):rkMode==='cap'&&(r.g||[]).includes('SPY')?`비중 ${(r.c/capTot*100).toFixed(2)}%`:rkMode==='x'?`평소 ${money(r.dv20)}`:'';
+    const w=rkMode==='up'||rkMode==='down'?Math.abs(r.ch)/Math.max(...shown.map(x=>Math.abs(x.ch)),1e-9):val(r)/mx;
+    return `<div class="rkt-r clickable" data-stock="${r.t}"><span class="rkt-n">${i+1}</span>
+     <span class="rkt-co"><i class="rkt-av" style="background:${secCol(r.etf?'ETF':r.s)}">${esc(r.t.replace(/[^A-Z]/g,'').slice(0,2)||r.t.slice(0,2))}</i><span class="rkt-nm"><b>${esc(r.t)}</b><span>${esc(r.n)}</span></span></span>
+     <span class="rkt-s"><em style="--c:${secCol(r.etf?'ETF':r.s)}">${esc(r.etf?'ETF':r.s||'-')}</em></span>
+     <span class="r rkt-p">${r.p!=null?'$'+num(r.p):'-'}</span><span class="r rkt-c">${chg(r.ch)}</span><span class="r rkt-w">${chg(r.w)}</span>
+     <span class="r rkt-v"><b>${v}</b>${sub?`<small>${sub}</small>`:''}<i class="rkt-b"><i style="width:${(w*100).toFixed(1)}%"></i></i></span></div>`;}).join('')+'</div>':'<p class="empty">조건에 맞는 종목이 없어요.</p>';
   $('#rk-more').hidden=rows.length<=rkN||rkN>=100;
   // 업종 색 막대: 지금 보이는 종목이 어느 섹터에 몰렸는지
   const mixBox=$('#rk-mix'),cnt={};shown.forEach(r=>{const k=r.s||'기타';cnt[k]=(cnt[k]||0)+1;});

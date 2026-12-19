@@ -433,6 +433,86 @@ def hot_sectors_card(d, n=3) -> str:
             '<p class="note">+5% 이상 오른 종목(주가 $5 이상, 시총 $3억 이상)의 거래대금을 업종별로 더한 순서예요. 분석 대상 약 650개 종목 안에서 셌어요. 종목을 누르면 자세한 정보가 열려요.</p></div>')
 
 
+def _krw(usd, fx) -> str:
+    v = usd * (fx or 1400)
+    if abs(v) >= 1e12:
+        return f'{v / 1e12:,.1f}조'
+    return f'{v / 1e8:,.0f}억'
+
+
+def panel_seohak(d):
+    """서학개미 데일리: SEIBro 해외주식 결제·보관 상위 (seohak.py)."""
+    s = d.get("seohak") or {}
+    if not s:
+        return f'<div class="card"><h2>서학개미 데일리</h2>{none_or_fail(d, "서학개미", "자료가 아직 없어요. 다음 브리핑 때 채워져요.")}</div>'
+    fx = next((q["price"] for q in d.get("macro_q", []) if q["ticker"] == "KRW=X"), None) or 1400
+    ymd = lambda x: f'{int(x[4:6])}월 {int(x[6:])}일' if x else "-"  # noqa: E731
+
+    def name(r):
+        t = r.get("t")
+        head = (f'<button class="tick sh-t" data-stock="{e(t)}">{e(t)}</button>' if r.get("in") else f'<b class="tick">{e(t)}</b>') if t else ""
+        sub = r.get("ko") or r.get("n") or ""
+        lev = {"bull": '<span class="sh-lv up">레버리지</span>', "bear": '<span class="sh-lv down">인버스</span>'}.get(r.get("lev"), "")
+        st = f'<span class="sh-st">{r["st"]}일 연속</span>' if (r.get("st") or 0) >= 2 else ""
+        return f'<div class="sh-n">{head or f"<b>{e(sub[:28])}</b>"}{lev}{st}<span class="nmline">{e(sub) if head else ""}</span></div>'
+
+    def rank_rows(rows, sign):
+        if not rows:
+            return '<p class="empty">자료가 없어요.</p>'
+        mx = max(abs(r["net"]) for r in rows) or 1
+        return "".join(f'<div class="sh-r"><span class="rank">{i + 1}</span>{name(r)}<div class="sh-v"><b class="{"up" if sign > 0 else "down"}">{"+" if sign > 0 else "−"}{_krw(abs(r["net"]), fx)}</b>'
+                       f'<span class="nmline">매수 {_krw(r["buy"], fx)} · 매도 {_krw(r["sell"], fx)}</span></div>'
+                       f'<div class="sh-bar"><i class="{"u" if sign > 0 else "d"}" style="width:{abs(r["net"]) / mx * 100:.1f}%"></i></div></div>' for i, r in enumerate(rows))
+
+    def hold_rows(rows):
+        out = ""
+        for r in rows:
+            ch = ("" if r.get("prev") is None and not s.get("hold_day") else
+                  '<span class="sh-new">새로</span>' if r.get("prev") is None else
+                  f'<span class="up">▲{r["prev"] - r["rank"]}</span>' if r["prev"] > r["rank"] else
+                  f'<span class="down">▼{r["rank"] - r["prev"]}</span>' if r["prev"] < r["rank"] else '<span class="mini">-</span>')
+            out += f'<div class="sh-r sh-h"><span class="rank">{r["rank"]}</span>{name(r)}<div class="sh-v"><b>{_krw(r["amt"], fx)}</b><span class="nmline">${r["amt"] / 1e9:,.1f}B</span></div><div class="sh-c">{ch}</div></div>'
+        return out or '<p class="empty">자료가 없어요.</p>'
+
+    lev = s.get("lev") or []
+    lev_html = ""
+    if len(lev) >= 2:
+        W, H, T, B = 640, 170, 12, 20
+        nets = [(x["bb"] - x["bs"], x["eb"] - x["es"]) for x in lev]
+        mx = max(max(abs(a), abs(b)) for a, b in nets) or 1
+        bw = W / len(lev)
+        mid = T + (H - T - B) / 2
+        sc = (H - T - B) / 2 / mx
+        bars = ""
+        for i, (x, (a, b)) in enumerate(zip(lev, nets)):
+            for j, (v, col) in enumerate(((a, "var(--up)"), (b, "var(--down)"))):
+                xx = i * bw + 2 + j * (bw - 4) / 2
+                h = abs(v) * sc
+                bars += f'<rect x="{xx:.1f}" y="{(mid - h if v > 0 else mid):.1f}" width="{max((bw - 6) / 2, 1):.1f}" height="{max(h, .5):.1f}" rx="1.5" fill="{col}"><title>{ymd(x["d"])} 레버리지 순매수 {_krw(a, fx)}, 인버스 순매수 {_krw(b, fx)}</title></rect>'
+        ticks = "".join(f'<text x="{i * bw + bw / 2:.1f}" y="{H - 4}" font-size="11" fill="var(--ink2)" text-anchor="middle">{int(x["d"][4:6])}.{int(x["d"][6:])}</text>' for i, x in enumerate(lev) if i % max(1, len(lev) // 6) == 0)
+        L = lev[-1]
+        share = L["bb"] / (L["bb"] + L["eb"]) * 100 if (L["bb"] + L["eb"]) else None
+        avg = [x["bb"] / (x["bb"] + x["eb"]) * 100 for x in lev if x["bb"] + x["eb"]]
+        lev_html = (f'<div class="card"><h2>레버리지 쏠림 <span class="mini" style="font-weight:400">결제일마다</span></h2>'
+                    + (f'<p class="sub">{ymd(L["d"])}: 레버리지·인버스를 산 돈 중 <b>오를 쪽(레버리지)이 {share:.0f}%</b>예요. 최근 {len(avg)}일 평균은 {sum(avg) / len(avg):.0f}%예요.</p>' if share is not None else "")
+                    + f'<svg viewBox="0 0 {W} {H}" width="100%" role="img" aria-label="날짜별 레버리지·인버스 순매수">{bars}<line x1="0" x2="{W}" y1="{mid}" y2="{mid}" stroke="var(--line)"/>{ticks}</svg>'
+                    '<div class="legend"><span><i style="background:var(--up)"></i>레버리지(오를 때 2~3배) 순매수</span><span><i style="background:var(--down)"></i>인버스(내릴 때 이익) 순매수</span></div>'
+                    '<p class="note">그날 매수+매도 상위 50종목 안의 레버리지·인버스 ETF만 더했어요. 이름에 3X, BULL, BEAR 같은 말이 있으면 레버리지·인버스로 봤어요.</p></div>')
+    tot = s.get("tot") or {}
+    stale = '<p class="e-info">SEIBro에서 새 자료를 받지 못해 지난번 결과를 보여 줘요.</p>' if s.get("stale") else ""
+    return (f'<div class="card"><h2>서학개미 데일리 <span class="mini" style="font-weight:400">{ymd(s["setl"])} 결제분</span></h2>{stale}'
+            f'<p class="sub">한국 투자자가 미국 주식을 사고판 금액이에요. 상위 종목 매수 <b class="up">{_krw(tot.get("buy", 0), fx)}</b> · 매도 <b class="down">{_krw(tot.get("sell", 0), fx)}</b> (원화는 오늘 환율 {fx:,.0f}원)</p></div>'
+            f'<div class="cards2"><div class="card"><h2>순매수 TOP</h2>{rank_rows(s.get("buy") or [], 1)}</div>'
+            f'<div class="card"><h2>순매도 TOP</h2>{rank_rows(s.get("sell") or [], -1)}</div></div>'
+            f'{lev_html}'
+            f'<div class="cards2"><div class="card"><h2>1주 누적 순매수 <span class="mini" style="font-weight:400">{ymd(s.get("wk_from"))}~{ymd(s["setl"])}</span></h2>{rank_rows((s.get("wk") or [])[:10], 1)}</div>'
+            f'<div class="card"><h2>1주 누적 순매도</h2>{rank_rows((s.get("wk_sell") or [])[:10], -1)}</div></div>'
+            f'<div class="card"><h2>많이 들고 있는 종목 <span class="mini" style="font-weight:400">{ymd(s.get("hold_day"))} 보관 금액 · 1주 전보다 순위</span></h2>{hold_rows(s.get("hold") or [])}</div>'
+            '<div class="card"><p class="note">출처: 한국예탁결제원 증권정보포털(SEIBro) 해외주식 결제·보관 통계. 국내 증권사를 통해 미국 주식을 사고판 금액이라 개인 투자자가 대부분이지만 기관도 섞여 있어요. '
+            '결제일 기준이라 미국에서 거래한 날보다 하루 이틀 늦어요. SEIBro는 상위 50종목까지만 알려 줘서, 순매도 순위는 그 50종목 안에서만 셌어요. '
+            '"연속"은 이 페이지가 날마다 모은 기록으로 센 순매수 일수예요. 많이 산 종목이라는 뜻이지 매수 추천이 아니에요.</p></div>')
+
+
 def panel_dividend(d):
     """배당 시뮬레이션: 내 포트 · 다가오는 배당 · 월별 지도. 계산과 그리기는 div_js.py."""
     return ('<div class="card dv"><h2>배당 시뮬레이션</h2>'
@@ -1198,13 +1278,13 @@ def compact_opt(opts, only=None):
 
 
 # 메뉴 5개: (이름, 아이콘, 안에 들어가는 화면들). 첫 번째 화면이 메뉴를 눌렀을 때 열림
-GROUPS = [("시장", "M3 12l3-3 4 4 7-8 4 4", [("market", "오늘 시장"), ("heatmap", "히트맵"), ("themes", "테마·섹터"), ("sentiment", "심리·수급")]),
+GROUPS = [("시장", "M3 12l3-3 4 4 7-8 4 4", [("market", "오늘 시장"), ("heatmap", "히트맵"), ("themes", "테마·섹터"), ("sentiment", "심리·수급"), ("seohak", "서학개미")]),
           ("종목", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4", [("stock", "종목 찾기"), ("rank", "순위"), ("discover", "발굴"), ("options", "옵션")]),
-          ("큰손", "M4 20V10l8-6 8 6v10zM9 20v-6h6v6", [("filings", "공시"), ("insider", "임원 매매"), ("congress", "의원·대통령"), ("funds", "투자 대가")]),
-          ("뉴스·일정", "M5 5h14v14H5zM8 9h8M8 13h8M8 17h5", [("news", "뉴스"), ("calendar", "일정"), ("earnings", "실적"), ("fed", "경제·연준")]),
+          ("기관·내부자", "M4 20V10l8-6 8 6v10zM9 20v-6h6v6", [("insider", "임원 매매"), ("congress", "의원·대통령"), ("funds", "투자 대가")]),
+          ("뉴스·일정", "M5 5h14v14H5zM8 9h8M8 13h8M8 17h5", [("news", "뉴스"), ("filings", "공시"), ("calendar", "일정"), ("earnings", "실적"), ("fed", "경제·연준")]),
           ("도구", "M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z", [("portfolio", "내 포트폴리오"), ("etf", "ETF 적립식"), ("dividend", "배당 시뮬레이션"), ("sizer", "포지션 계산기"), ("glossary", "용어사전")])]
 # 메뉴 이름: 영어를 크게, 한글을 작게 (2026-12-19 사용자 선택). 휴대폰 아래 메뉴는 아이콘 + 영어
-GROUP_EN = {"시장": "Market", "종목": "Stocks", "큰손": "Smart Money", "뉴스·일정": "Insights", "도구": "Toolkit"}
+GROUP_EN = {"시장": "Market", "종목": "Stocks", "기관·내부자": "Smart Money", "뉴스·일정": "Insights", "도구": "Toolkit"}
 # 예전 주소(#flows 등)로 들어와도 맞는 화면이 열리게 (app_js.py의 openTab이 씀)
 TAB_ALIAS = {"flows": "filings", "gurus": "funds"}  # 대가 칼럼은 투자 대가(13F) 화면 아래로 옮김
 
@@ -1308,6 +1388,7 @@ def render_page(d: dict, archive: bool = False) -> str:
               f'<section class="panel" id="p-sentiment">{panel_sentiment(d)}</section>'
               f'<section class="panel" id="p-fed">{panel_fed(d)}</section>'
               f'<section class="panel" id="p-earnings">{panel_earnings(d)}</section>'
+              f'<section class="panel" id="p-seohak">{panel_seohak(d)}</section>'
               f'<section class="panel" id="p-dividend">{panel_dividend(d)}</section>'
               f'<section class="panel" id="p-sizer">{panel_sizer()}</section>'
               f'<section class="panel" id="p-glossary">{panel_glossary()}</section>')

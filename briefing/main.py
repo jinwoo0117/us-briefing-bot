@@ -12,7 +12,7 @@ import sys
 import json as _json
 from datetime import timedelta
 
-from . import (breaking, calendar_events, caps, congress, digest, dividends, econ_fc, estimates, etf, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
+from . import (breaking, calendar_events, caps, congress, digest, dividends, seohak, econ_fc, estimates, etf, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
                prices, screener, sec, sentiment, themes, universe)
 from .render_html import MOVED, render_page, write_manifests
 from .telegram import build_message, send_telegram
@@ -117,6 +117,7 @@ def collect(cfg: dict, state: dict) -> dict:
     d["mflow"] = safe("돈의 흐름", moneyflow.summary, frames, d["themes"], default={}) or {}
     d["hot"] = safe("돈 몰린 업종", moneyflow.hot_sectors, rows, default=[]) or []
     dcache = safe("배당 기록", dividends.refresh, cfg, uni, default={}) or {}
+    d["seohak"] = safe("서학개미", lambda: seohak.build(seohak.load_or_refresh(), uni), default={}) or {}
     d["divs"] = safe("배당 일정", dividends.build, cfg, dcache, {r["t"]: r["p"] for r in rows}, default={}) or {}
     d["_series"] = {t: {"d": [x.strftime("%Y-%m-%d") for x in frames[t].index[-252:]],
                         "c": [round(float(v), 2) for v in frames[t]["Close"].iloc[-252:]]}

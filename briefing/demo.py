@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from . import dividends, breaking, calendar_events, digest, etf, macro, market, moneyflow, options, prices, screener, themes
+from . import dividends, seohak, breaking, calendar_events, digest, etf, macro, market, moneyflow, options, prices, screener, themes
 
 SECTORS = ["기술", "커뮤니케이션", "경기소비재", "금융", "헬스케어", "산업재", "에너지", "소재", "유틸리티", "부동산", "필수소비재"]
 
@@ -116,6 +116,19 @@ def demo_data(cfg):
         dc[t] = {"h": [[(day0 - timedelta(days=round(30.4 * step * k))).isoformat(), round(amt * float(r3.uniform(.9, 1.1)), 4)] for k in range(14 // step + 1)][::-1]}
         if t in ("KO", "PEP", "O"):
             dc[t]["cal"] = {"ex": "2026-12-15", "pay": "2026-12-31"}
+    # 서학개미: SEIBro 모양의 가짜 결제·보관 자료
+    r4, names = np.random.default_rng(9), [("SOXL", "DIREXION DAILY SEMICONDUCTOR BULL 3X", 1), ("SOXS", "DIREXION DAILY SEMICONDUCTOR BEAR 3X", 1), ("TSLA", "TESLA INC", 0),
+                                           ("NVDA", "NVIDIA CORP", 0), ("TQQQ", "PROSHARES ULTRAPRO QQQ", 1), ("QQQ", "INVESCO QQQ TRUST", 1), ("PLTR", "PALANTIR TECHNOLOGIES", 0),
+                                           ("IONQ", "IONQ INC", 0), ("AAPL", "APPLE INC", 0), ("SCHD", "SCHWAB US DIVIDEND EQUITY ETF", 1), ("TSLL", "DIREXION DAILY TSLA BULL 2X", 1),
+                                           ("SQQQ", "PROSHARES ULTRAPRO SHORT QQQ", 1), ("GOOGL", "ALPHABET INC-CL A", 0), ("MSFT", "MICROSOFT CORP", 0), ("AMD", "ADVANCED MICRO DEVICES", 0), ("VOO", "VANGUARD S&P 500 ETF", 1)]
+    cache = {f"US{i:09d}": {"t": t, "etp": bool(etp), "fn": n} for i, (t, n, etp) in enumerate(names)}
+    rowsf = lambda k=1.0: [{"isin": f"US{i:09d}", "n": n, "buy": (b := float(r4.uniform(20, 300)) * 1e6 * k), "sell": (sl := b * float(r4.uniform(.3, 1.6))), "net": b - sl}  # noqa: E731
+                           for i, (t, n, etp) in enumerate(names)]
+    days = {(date(2026, 12, 18) - timedelta(days=i)).strftime("%Y%m%d"): rowsf() for i in range(28) if (date(2026, 12, 18) - timedelta(days=i)).weekday() < 5}
+    hold = sorted(({"isin": f"US{i:09d}", "n": n, "amt": float(r4.uniform(1, 40)) * 1e9} for i, (t, n, etp) in enumerate(names)), key=lambda r: -r["amt"])
+    raw = {"setl": "20261218", "wk_from": "20261212", "hold_day": "20261217", "day_net": days["20261218"], "day_sell": [], "wk_net": rowsf(4), "wk_sell": [],
+           "hold": hold, "hold_prev": sorted(hold, key=lambda r: r["isin"]), "days": days, "isin": cache}
+    d["seohak"] = seohak.build(raw, uni)
     d["divs"] = dividends.build(cfg, dc, {r["t"]: r["p"] for r in d["uni_rows"]}, today=date(2026, 12, 11))
     # 적립식 계산기용 가짜 월간 가격 (몇 종목만 페이지 안에 넣음)
     r2, inl = np.random.default_rng(11), {}
