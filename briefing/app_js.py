@@ -31,6 +31,7 @@ function openTab(name,push){
   if(name==='market'){drawMini();drawIx();}
   if(name==='heatmap')drawHeat();
   if(name==='etf'&&window.etfStart)etfStart();
+  if(name==='dividend'&&window.divStart)divStart();
   if(name==='portfolio'&&window.renderCorr)renderCorr();
 }
 // 통합 검색
@@ -111,7 +112,13 @@ function renderRank(){const sec=$('#rk-sec').value;
     const sub=rkMode==='si'?(r.sr!=null?`다 갚는 데 약 ${r.sr}일 · `:'')+esc(r.s||''):rkMode==='cap'&&(r.g||[]).includes('SPY')?`S&P500 비중 ${(r.c/capTot*100).toFixed(2)}%`:rkMode==='x'?`평소 ${money(r.dv20)} → 오늘 ${money(r.dv)}`:esc(r.s||'');
     return `<div class="row rk clickable" data-stock="${r.t}"><span class="rank">${i+1}</span><div class="nm stack"><span class="tick">${esc(r.t)} <span class="mini">${esc(r.n)}</span></span>
     <span class="nmline">${sub}</span><div class="bar" style="width:${(val(r)/mx*100).toFixed(1)}%"></div></div><div class="vl">${rkMode==='up'||rkMode==='down'?num(r.p):v}</div>${pill(r.ch)}</div>`;}).join('')||'<p class="empty">조건에 맞는 종목이 없어요.</p>';
-  $('#rk-more').hidden=rows.length<=rkN||rkN>=100;}
+  $('#rk-more').hidden=rows.length<=rkN||rkN>=100;
+  // 업종 색 막대: 지금 보이는 종목이 어느 섹터에 몰렸는지
+  const mixBox=$('#rk-mix'),cnt={};shown.forEach(r=>{const k=r.s||'기타';cnt[k]=(cnt[k]||0)+1;});
+  const mix=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+  mixBox.innerHTML=shown.length>4?`<div class="rk-mix" role="img" aria-label="${mix.map(([k,v])=>k+' '+v+'개').join(', ')}">${mix.map(([k,v])=>`<i style="flex:${v};background:${secCol(k)}" data-tip="${esc(k)} ${v}개"></i>`).join('')}</div><div class="legend rk-leg">${mix.map(([k,v])=>`<span><i style="background:${secCol(k)}"></i>${esc(k)} ${v}</span>`).join('')}</div>`:'';}
+const SECC={'기술':'#e3c26b','커뮤니케이션':'#8fb3e3','경기소비재':'#e8a0b4','금융':'#a3b46b','헬스케어':'#c8b8a8','산업재':'#e8a87c','에너지':'#5b9e8f','소재':'#b48ad8','유틸리티':'#7fc8c0','부동산':'#d4a05a','필수소비재':'#9fd0a0','ETF':'#8c9ad8'};
+const secCol=k=>SECC[k]||'#c9ced6';
 $$('[data-rk]').forEach(b=>b.onclick=()=>{rkMode=b.dataset.rk;rkN=30;$$('[data-rk]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderRank();});
 $$('[data-rg]').forEach(b=>b.onclick=()=>{rkG=b.dataset.rg;rkN=30;$$('[data-rg]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderRank();});
 $('#rk-sec').onchange=()=>{rkN=30;renderRank();};$('#rk-more').onclick=()=>{rkN=100;renderRank();};

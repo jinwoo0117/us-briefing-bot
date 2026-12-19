@@ -31,6 +31,9 @@ python3 -m briefing.options_now TSLA,AMD         # 옵션 즉시 계산 → docs
 - 심리·수급 자료는 `sentiment.py`: 시장 폭(`state/breadth.json`에 매일 쌓음), AAII(aaii.com 결과 표, `state/aaii.json`), COT(CFTC 공개 API), 섹터 로테이션. 계절성·상관관계·포지션 계산기 화면 동작은 `tools_js.py`(`JS_TOOLS`)
 - 실적 예상치: `estimates.py`가 14일 안에 발표하거나 3일 안에 발표한 회사의 예상 EPS·매출·예상치 변화·지난 4분기 서프라이즈를 야후에서 받아 `state/estimates.json`에 둠(하루 150개까지). 일정 화면(`ev.x`), 실적 화면(`panel_earnings`: 지난 분기 전체 결과는 `estimates.season`이 야후 실적 달력(yf.Calendars, 100개씩)에서 받아 `state/earn_season.json`, 업종별 예상 넘은 비율·서프라이즈 막대 + 3주 안 발표 예정), 종목 화면(`est`, 예상 vs 실제 그래프 `estChart`)에 보임
 - 경제지표 예상치: `econ_fc.py`가 ForexFactory 주간 일정 JSON(nfs.faireconomy.media, 미국 지표만)에서 예상·이전 값을 받아 `state/econ_fc.json`에 모음. 일정의 경제지표(`ev.x.rows`)와 경제·연준 화면 '경제지표 예상치' 표에 보임. 이번 주 것만 주는 자료라 주말 사이에는 다음 주 값이 비어 있을 수 있음
+- 배당 시뮬레이션(도구 메뉴, `panel_dividend` + `div_js.py`의 `JS_DIV`): `dividends.py`가 배당 종목(config `etf_categories`의 배당·커버드콜·채권·리츠 + `dividend_symbols`)의 지난 배당을 야후에서 받아 `state/dividends.json`. 내 포트(브라우저에만 저장)·다가오는 배당(ETF는 작년 날짜로 '예상')·월별 지도. 목록 밖 종목은 `docs/etf/티커.json`의 월간 배당(`d`)으로 계산
+- 돈의 흐름 카드(오늘 시장): `moneyflow.summary`(20일선 대비, 거래량 ÷ 20일 평균, 상위 테마, SOXL/SOXS·TQQQ/SQQQ 상승 베팅 비중). 돈 몰린 업종(테마·섹터): `moneyflow.hot_sectors`(+5%·$5·시총 $3억 이상, 섹터별 거래대금). 순위 화면 위 업종 색 막대는 `app_js.py`의 `SECC`
+- ETF 적립식 '지금부터 넣으면(예상)': 지난 월간 수익률을 1년 묶음으로 무작위로 이어 붙여 2,000번 만든 범위(하위 10%·중간·상위 10%). '예전부터 넣었다면(기록)'은 예전 방식 그대로 (`ES.mode`)
 - IV 순위: `options_store.py`가 옵션 계산 때마다 ATM IV를 `state/iv_hist.json`에 기록, 20일 넘게 쌓이면 순위를 보여 줌
 - 시장 탭의 지수 차트 자료는 `market.py`의 `index_charts`(5분봉 + 일봉), 그리기는 `app_js.py`의 `drawIx`
 - 개장 전 리포트(`premarket.py`)와 장중 속보(`alerts.py`)는 무거운 수집을 다시 하지 않고, 매일 브리핑이 남긴 `state/lite.json`(`lite.py`)을 읽음. 장 시간·휴장 계산도 `lite.py`

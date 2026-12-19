@@ -26,10 +26,10 @@ const COIN=new Set(((ETF.cats||[]).find(c=>c.k==='코인')||{l:[]}).l);
 const man=v=>{v=Math.round(v);const s=v<0?'-':'';v=Math.abs(v);const e=Math.floor(v/1e4),r=v%1e4;return s+(e?`${e.toLocaleString()}억 ${r?r.toLocaleString()+'만':''}`.trim():v.toLocaleString()+'만');};
 const pc=(v,d=0)=>(v>0?'+':v<0?'−':'')+Math.abs(v*100).toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'%';
 const ud=v=>v>0?'up':v<0?'down':'';
-const EK='us-briefing-etf-v1',ES={sel:[{t:'QQQ',c:0},{t:'SPY',c:1}],amt:30,yrs:'10',cus:7,krw:true,reinv:true,cat:'인기',open:false,foc:null,lcat:'지수',sort:'y1',dir:-1};
-try{const o=JSON.parse(localStorage.getItem(EK)||'{}');for(const k of ['sel','amt','yrs','cus','krw','reinv'])if(o[k]!=null)ES[k]=o[k];}catch(e){}
+const EK='us-briefing-etf-v1',ES={sel:[{t:'QQQ',c:0},{t:'SPY',c:1}],amt:30,yrs:'10',cus:7,krw:true,reinv:true,mode:'fut',cat:'인기',open:false,foc:null,lcat:'지수',sort:'y1',dir:-1};
+try{const o=JSON.parse(localStorage.getItem(EK)||'{}');for(const k of ['sel','amt','yrs','cus','krw','reinv','mode'])if(o[k]!=null)ES[k]=o[k];}catch(e){}
 if(!Array.isArray(ES.sel)||!ES.sel.length)ES.sel=[{t:'QQQ',c:0}];
-const saveE=()=>{try{localStorage.setItem(EK,JSON.stringify({sel:ES.sel,amt:ES.amt,yrs:ES.yrs,cus:ES.cus,krw:ES.krw,reinv:ES.reinv}));}catch(e){}};
+const saveE=()=>{try{localStorage.setItem(EK,JSON.stringify({sel:ES.sel,amt:ES.amt,yrs:ES.yrs,cus:ES.cus,krw:ES.krw,reinv:ES.reinv,mode:ES.mode}));}catch(e){}};
 const EC={};  // 받은 월간 자료
 const EINL=J('etfin-data');
 async function getSer(t){if(EC[t])return EC[t];let x=EINL[t];
@@ -67,6 +67,12 @@ async function calcE(){const run=++eRun,box=$('#e-out');if(!eLast)box.innerHTML=
   if(ES.krw&&!F)warns.push('환율 자료를 불러오지 못해 달러 기준으로 계산했어요.');
   if(!ok.length){eLast=null;box.innerHTML=`<div class="card"><p class="empty">${esc(warns.join(' '))}</p></div>`;return;}
   const want=Math.max(1,Math.min(40,ES.yrs==='x'?+ES.cus||1:+ES.yrs))*12,end=Math.min(...ok.map(x=>x.X.end),krw?F.end:1e9);
+  if(ES.mode==='fut'){const okf=[];
+    for(const x of ok){const R=retSer(x.X,F,krw);if(R.length<24){warns.push(`${x.t}은(는) 기록이 ${lenT(R.length)}뿐이라 앞날을 짐작하기 어려워 뺐어요.`);continue;}
+      x.R=R;x.fut=simFut(R,want,x.t);if(R.length<120)warns.push(`${x.t}은(는) 기록이 ${lenT(R.length)}뿐이에요. 짧은 기록으로 만든 예상이라 크게 빗나갈 수 있어요.`);okf.push(x);}
+    if(!okf.length){eLast=null;box.innerHTML=`<div class="card"><p class="empty">${esc(warns.join(' '))}</p></div>`;return;}
+    if(!okf.some(x=>x.t===ES.foc))ES.foc=okf[0].t;
+    eLast={mode:'fut',ok:okf,F,n:want,from:end+1,end,krw,warns};paintE();return;}
   const young=ok.reduce((a,b)=>b.X.i0>a.X.i0?b:a),lo=Math.max(young.X.i0,krw?F.i0:-1e9),n=Math.min(want,end-lo);
   if(n<3){eLast=null;box.innerHTML=`<div class="card"><p class="empty">${esc(young.t)}은(는) 상장한 지 얼마 안 돼서 계산할 기록이 부족해요.</p></div>`;return;}
   if(n<want)warns.push((krw&&F.i0>young.X.i0?`원/달러 환율 기록이 ${ymt(F.i0)}부터라`:`${young.t} 기록이 ${ymt(young.X.i0)}부터라`)+` ${lenT(n)} 동안만 계산했어요.`);
@@ -74,9 +80,9 @@ async function calcE(){const run=++eRun,box=$('#e-out');if(!eLast)box.innerHTML=
   for(const x of ok){x.r=dcaRun(x.X,F,from,n,krw,ES.reinv,true);
     x.fx=F&&from>=F.i0&&end<=F.end?dcaRun(x.X,F,from,n,true,ES.reinv).ret-dcaRun(x.X,F,from,n,false,ES.reinv).ret:null;}
   if(!ok.some(x=>x.t===ES.foc))ES.foc=ok[0].t;
-  eLast={ok,F,n,from,end,krw,warns};paintE();}
+  eLast={mode:'past',ok,F,n,from,end,krw,warns};paintE();}
 const lenT=n=>(n>=12?Math.floor(n/12)+'년':'')+(n%12?(n>=12?' ':'')+n%12+'개월':'');
-function paintE(){if(!eLast)return;const {ok,F,n,from,end,krw,warns}=eLast,A=Math.max(1,+ES.amt||0),f=ok.find(x=>x.t===ES.foc)||ok[0],r=f.r,inv=A*n;
+function paintE(){if(!eLast)return;if(eLast.mode==='fut')return paintFut();const {ok,F,n,from,end,krw,warns}=eLast,A=Math.max(1,+ES.amt||0),f=ok.find(x=>x.t===ES.foc)||ok[0],r=f.r,inv=A*n;
   const risky=ok.filter(x=>lev(x.t)),coin=ok.filter(x=>COIN.has(x.t));
   const tabs=ok.length>1?`<div class="seg wide e-foc">${ok.map(x=>`<button data-efoc="${esc(x.t)}" aria-pressed="${x===f}"><i style="background:${ECOL[x.c]}"></i>${esc(x.t)}</button>`).join('')}</div>`:'';
   const cmp=ok.length>1?`<div class="scroll"><table class="tbl e-cmp"><tr><th>종목</th><th class="r">지금 가치</th><th class="r">수익률</th><th class="r">최대 하락</th><th class="r">일시불</th></tr>${ok.map(x=>`<tr><td><i style="background:${ECOL[x.c]}"></i><b>${esc(x.t)}</b></td><td class="r">${man(x.r.v*A)} 원</td><td class="r ${ud(x.r.ret)}">${pc(x.r.ret)}</td><td class="r">${pc(x.r.mdd)}</td><td class="r">${pc(x.r.lump)}</td></tr>`).join('')}</table></div>`:'';
@@ -96,7 +102,7 @@ function paintE(){if(!eLast)return;const {ok,F,n,from,end,krw,warns}=eLast,A=Mat
    <div class="card" id="e-roll"></div>`;
   drawEChart();paintRoll(f,F,n,krw);}
 
-function drawEChart(){const box=$('#e-chart');if(!box||!eLast)return;const {ok,n,from}=eLast,A=Math.max(1,+ES.amt||0),W=Math.max(280,box.clientWidth),H=W>560?280:210,T=16,B=22,L=2,R=2;
+function drawEChart(){const box=$('#e-chart');if(!box||!eLast)return;if(eLast.mode==='fut')return drawFut();const {ok,n,from}=eLast,A=Math.max(1,+ES.amt||0),W=Math.max(280,box.clientWidth),H=W>560?280:210,T=16,B=22,L=2,R=2;
   const inv=k=>Math.min(k+1,n)*A,mx=Math.max(inv(n),...ok.flatMap(x=>x.r.path.map(v=>v*A)))*1.04,X=k=>L+k*(W-L-R)/n,Y=v=>T+(1-v/mx)*(H-T-B);
   const step=nice(mx/3);let g='';for(let v=step;v<mx;v+=step)g+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="0" y="${Y(v)-4}" font-size="11" fill="var(--ink2)">${man(v)}</text>`;
   const yrs=n/12,ys=yrs>12?5:yrs>6?2:1;let tx='';
@@ -131,6 +137,69 @@ function paintRoll(f,F,n,krw){const all=rollAll(f.X,F,n,krw,ES.reinv),box=$('#e-
    <div><div class="k">최고</div><div class="v ${ud(hi.r)}">${pc(hi.r)}</div><div class="s">${ymt(hi.s)} 시작</div></div><div><div class="k">이익으로 끝남</div><div class="v">${win>=1?'100':Math.min(99,Math.round(win*100))}%</div><div class="s">${m}번 중 ${all.filter(x=>x.r>0).length}번</div></div></div>
    ${m<60?'<p class="e-info">기록이 길지 않아 비슷한 시기가 많이 겹쳐요. 참고만 하세요.</p>':''}`;}
 
+// ── 앞으로 예상: 지난 기록의 '1년 흐름'을 무작위로 이어 붙여 2,000번 미래를 만들어 봄 (블록 부트스트랩) ──
+// 달마다 수익률(배당 다시 투자). krw면 환율 변화까지 곱함
+function retSer(X,F,krw){const lo=Math.max(X.i0,krw?F.i0:-1e9),hi=Math.min(X.end,krw?F.end:1e9),R=[];
+  for(let i=lo;i<hi;i++){const a0=X.a[i-X.i0],a1=X.a[i+1-X.i0];if(!(a0>0&&a1>0))continue;
+    R.push(a1/a0*(krw?F.c[i+1-F.i0]/F.c[i-F.i0]:1)-1);}return R;}
+function rng(seed){let h=1779033703;for(const ch of seed)h=Math.imul(h^ch.charCodeAt(0),3432918353),h=h<<13|h>>>19;
+  return ()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return ((h^=h>>>16)>>>0)/4294967296;};}
+const QS=[.1,.25,.5,.75,.9];
+function simFut(R,n,seed){const S=2000,B=R.length>=36?12:1,rnd=rng(seed+':'+n),L=R.length-B+1,col=Array.from({length:n+1},()=>new Float32Array(S)),fin=new Float64Array(S);
+  for(let s=0;s<S;s++){let v=0,j=0,left=0;
+    for(let k=1;k<=n;k++){if(!left){j=Math.floor(rnd()*L);left=B;}v=(v+1)*(1+R[j]);j++;left--;col[k][s]=v;}fin[s]=v;}
+  const q=col.map((c,k)=>{if(!k)return QS.map(()=>0);const a=Array.from(c).sort((x,y)=>x-y);return QS.map(p=>a[Math.min(S-1,Math.floor(p*S))]);});
+  let lose=0;for(const v of fin)if(v<n)lose++;
+  const g=R.reduce((m,r)=>m*(1+r),1)**(12/R.length)-1;  // 지난 기록의 연평균 수익률
+  return {q,lose:lose/S,cagr:g,yrs:R.length/12};}
+const fixedFV=(rate,n)=>{const m=(1+rate)**(1/12)-1;let v=0;for(let k=0;k<n;k++)v=(v+1)*(1+m);return v;};
+function paintFut(){const {ok,n,from,krw,warns}=eLast,A=Math.max(1,+ES.amt||0),f=ok.find(x=>x.t===ES.foc)||ok[0],F=f.fut,q=F.q[n],inv=A*n,mid=q[2]*A;
+  const risky=ok.filter(x=>lev(x.t)),coin=ok.filter(x=>COIN.has(x.t)),cur=krw?'원화(환율 포함)':'달러 기준';
+  const tabs=ok.length>1?`<div class="seg wide e-foc">${ok.map(x=>`<button data-efoc="${esc(x.t)}" aria-pressed="${x===f}"><i style="background:${ECOL[x.c]}"></i>${esc(x.t)}</button>`).join('')}</div>`:'';
+  const cmp=ok.length>1?`<div class="scroll"><table class="tbl e-cmp"><tr><th>종목</th><th class="r">나쁠 때</th><th class="r">중간</th><th class="r">좋을 때</th><th class="r">원금 손실</th></tr>${ok.map(x=>{const z=x.fut.q[n];return `<tr><td><i style="background:${ECOL[x.c]}"></i><b>${esc(x.t)}</b></td><td class="r">${man(z[0]*A)}</td><td class="r"><b>${man(z[2]*A)}</b></td><td class="r">${man(z[4]*A)}</td><td class="r">${Math.round(x.fut.lose*100)}%</td></tr>`;}).join('')}</table></div>`:'';
+  const real=mid/(1.025**(n/12));
+  const fx=[.04,.07,.1].map(r=>`<span class="e-tag">연 ${Math.round(r*100)}% <b>${man(fixedFV(r,n)*A)} 원</b></span>`).join('');
+  $('#e-out').innerHTML=`<div class="card">${tabs}
+   ${warns.map(w=>`<p class="e-info">${esc(w)}</p>`).join('')}
+   <div class="sub"><b>${esc(f.t)}</b>에 지금(${ymt(from)})부터 ${lenT(n)} 동안 매달 ${man(A)} 원씩 넣는다면, ${ymt(from+n-1)} 예상</div>
+   <div class="e-big">${man(mid)} 원 <span class="e-mid">중간 예상</span></div>
+   <div class="e-sub">넣을 돈 <b>${man(inv)} 원</b> · 예상 범위 <b>${man(q[0]*A)} ~ ${man(q[4]*A)} 원</b></div>
+   <div id="e-chart" class="e-chart"></div>
+   <div class="legend"><span><i style="background:${ECOL[f.c]};height:3px;width:14px"></i>${esc(f.t)} 중간</span><span><i class="e-band"></i>10번 중 8번은 이 안</span>${ok.filter(x=>x!==f).map(x=>`<span><i style="background:${ECOL[x.c]};height:3px;width:14px;opacity:.6"></i>${esc(x.t)} 중간</span>`).join('')}<span><i class="e-dash"></i>넣은 돈</span></div>
+   <div class="kv e-kv"><div><div class="k">나쁠 때 (하위 10%)</div><div class="v ${ud(q[0]/n-1)}">${man(q[0]*A)} 원</div><div class="s">${pc(q[0]/n-1)}</div></div>
+    <div><div class="k">좋을 때 (상위 10%)</div><div class="v ${ud(q[4]/n-1)}">${man(q[4]*A)} 원</div><div class="s">${pc(q[4]/n-1)}</div></div>
+    <div><div class="k">넣은 돈보다 적을 확률</div><div class="v">${F.lose<.005?'1% 미만':Math.round(F.lose*100)+'%'}</div><div class="s">2,000번 중 ${Math.round(F.lose*2000)}번</div></div></div>
+   <p class="e-info">지금 돈 가치로 바꾸면 중간 예상은 약 <b>${man(real)} 원</b>이에요 (물가가 해마다 2.5% 오른다고 가정).</p>
+   <div class="e-fix"><span class="k">수익률을 고정해 보면</span>${fx}</div>
+   ${cmp}
+   ${risky.length?`<p class="e-warn">주의: ${risky.map(x=>`${esc(x.t)}(${lev(x.t).replace('-','−')})`).join(', ')}는 하루 단위로 배수를 맞추는 상품이에요. 지난 기간이 좋았어도 오르내림이 반복되면 손실이 매우 커질 수 있어요.</p>`:''}
+   ${coin.length?`<p class="e-warn">주의: ${coin.map(x=>esc(x.t)).join(', ')}는 가격 변동이 매우 커요. 지난 기록이 좋았어도 앞으로 같다고 보기 어려워요.</p>`:''}
+   <p class="note">미래는 아무도 몰라서 하나의 숫자 대신 범위로 보여 줘요. ${esc(f.t)}의 지난 ${lenT(Math.round(F.yrs*12))} 기록(${cur}, 연평균 ${pc(F.cagr,1)})에서 1년치 흐름을 무작위로 뽑아 이어 붙이는 식으로 앞으로 ${lenT(n)}을 2,000번 만들어 봤어요. "중간"은 그 가운데 딱 중간, "나쁠 때·좋을 때"는 아래·위 10% 지점이에요. 지난 기록이 되풀이된다는 보장은 없고, 세금·수수료는 빠져 있어요. 배당은 다시 투자한다고 봤어요.</p></div>
+   <div class="card" id="e-roll"></div>`;
+  drawFut();paintRoll(f,eLast.F,n,krw);}
+function drawFut(){const box=$('#e-chart');if(!box||!eLast)return;const {ok,n,from}=eLast,A=Math.max(1,+ES.amt||0),f=ok.find(x=>x.t===ES.foc)||ok[0],W=Math.max(280,box.clientWidth),H=W>560?280:210,T=16,B=22,L=2,R=2;
+  const mx=Math.max(n,...ok.map(x=>x.fut.q[n][x===f?4:2]))*A*1.04,X=k=>L+k*(W-L-R)/n,Y=v=>T+(1-v/mx)*(H-T-B);
+  const step=nice(mx/3);let g='';for(let v=step;v<mx;v+=step)g+=`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="0" y="${Y(v)-4}" font-size="11" fill="var(--ink2)">${man(v)}</text>`;
+  const yrs=n/12,ys=yrs>12?5:yrs>6?2:1;let tx='';
+  if(n>=24){for(let k=1;k<=n;k++){const m=from+k-1;if(m%12===11&&Math.floor(m/12)%ys===0&&X(k)>14&&X(k)<W-14)tx+=`<text x="${X(k)}" y="${H-5}" font-size="11" fill="var(--ink2)" text-anchor="middle">${Math.floor(m/12)}</text>`;}}
+  else tx=`<text x="0" y="${H-5}" font-size="11" fill="var(--ink2)">${ymt(from)}</text><text x="${W}" y="${H-5}" font-size="11" fill="var(--ink2)" text-anchor="end">${ymt(from+n-1)}</text>`;
+  const line=fn=>{let s='';for(let k=0;k<=n;k++)s+=(k?'L':'M')+X(k).toFixed(1)+','+Y(fn(k)).toFixed(1);return s;};
+  const band=(a,b)=>{let s='';for(let k=0;k<=n;k++)s+=(k?'L':'M')+X(k).toFixed(1)+','+Y(f.fut.q[k][a]*A).toFixed(1);for(let k=n;k>=0;k--)s+='L'+X(k).toFixed(1)+','+Y(f.fut.q[k][b]*A).toFixed(1);return s+'Z';};
+  const others=ok.filter(x=>x!==f);
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(f.t)} ${lenT(n)} 뒤 예상: 중간 ${man(f.fut.q[n][2]*A)} 원, 범위 ${man(f.fut.q[n][0]*A)}~${man(f.fut.q[n][4]*A)} 원, 넣은 돈 ${man(n*A)} 원">${g}${tx}<line x1="0" x2="${W}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/>
+   <path d="${band(0,4)}" fill="${ECOL[f.c]}" opacity=".13"/><path d="${band(1,3)}" fill="${ECOL[f.c]}" opacity=".18"/>
+   <path d="${line(k=>k*A)}" fill="none" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="5 4"/>
+   ${others.map(x=>`<path d="${line(k=>x.fut.q[k][2]*A)}" fill="none" stroke="${ECOL[x.c]}" stroke-width="1.6" opacity=".65"/>`).join('')}
+   <path d="${line(k=>f.fut.q[k][2]*A)}" fill="none" stroke="${ECOL[f.c]}" stroke-width="2.2" stroke-linejoin="round"/>
+   <line class="cx" y1="${T}" y2="${H-B}" stroke="var(--ink)" opacity="0"/><circle class="cd" r="4.5" fill="${ECOL[f.c]}" stroke="var(--surface)" stroke-width="2" opacity="0"/></svg><div class="e-tip" hidden></div>`;
+  const svg=box.querySelector('svg'),cx=box.querySelector('.cx'),cd=box.querySelector('.cd'),tp=box.querySelector('.e-tip');
+  const mv=e=>{const r=svg.getBoundingClientRect(),k=Math.max(1,Math.min(n,Math.round((e.clientX-r.left)/r.width*n))),x=X(k),z=f.fut.q[k];
+    cx.setAttribute('x1',x);cx.setAttribute('x2',x);cx.setAttribute('opacity',.35);cd.setAttribute('cx',x);cd.setAttribute('cy',Y(z[2]*A));cd.setAttribute('opacity',1);
+    tp.innerHTML=`<b>${ymt(from+k-1)} (${lenT(k)} 뒤)</b><span>좋을 때<b>${man(z[4]*A)}</b></span><span><i style="background:${ECOL[f.c]}"></i>${esc(f.t)} 중간<b>${man(z[2]*A)}</b></span><span>나쁠 때<b>${man(z[0]*A)}</b></span>${others.map(o=>`<span><i style="background:${ECOL[o.c]}"></i>${esc(o.t)} 중간<b>${man(o.fut.q[k][2]*A)}</b></span>`).join('')}<span><i class="e-dash"></i>넣은 돈<b>${man(k*A)}</b></span>`;
+    tp.hidden=false;const w=tp.offsetWidth,px=x/W*r.width;tp.style.left=Math.max(0,Math.min(r.width-w,px>r.width/2?px-w-12:px+12))+'px';};
+  const out=()=>{tp.hidden=true;cx.setAttribute('opacity',0);cd.setAttribute('opacity',0);};
+  svg.addEventListener('pointerdown',mv);svg.addEventListener('pointermove',mv);svg.addEventListener('pointerleave',out);}
+
 // 대표 ETF 목록
 const ESORT={y1:['1년 수익률',-1],off:['고점 대비',1],er:['보수',1]};
 function paintList(){const c=(ETF.cats||[]).find(x=>x.k===ES.lcat);if(!c){$('#el-list').innerHTML=`<p class="empty">${FAILMSG}</p>`;return;}
@@ -148,7 +217,7 @@ function paintList(){const c=(ETF.cats||[]).find(x=>x.k===ES.lcat);if(!c){$('#el
 let eInit=false;
 function etfStart(){if(eInit){drawEChart();return;}eInit=true;
   $('#e-amt').value=ES.amt;$('#e-yrs').value=ES.yrs;$('#e-cus').value=ES.cus;$('#e-reinv').checked=ES.reinv;
-  const sync=()=>{$('#e-cusw').hidden=ES.yrs!=='x';$$('[data-ecur]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.ecur==='krw')===ES.krw));};sync();
+  const sync=()=>{$('#e-cusw').hidden=ES.yrs!=='x';$$('[data-emode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.emode===ES.mode));$('#e-reinvw').hidden=ES.mode==='fut';$$('[data-ecur]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.ecur==='krw')===ES.krw));};sync();
   $('#e-sel').addEventListener('click',e=>{const d=e.target.closest('[data-edel]');if(d)return pickE(d.dataset.edel);if(e.target.closest('#e-add')){ES.open=!ES.open;paintPick();}});
   $('#e-items').addEventListener('click',e=>{const b=e.target.closest('[data-epick]');if(b)pickE(b.dataset.epick);});
   $$('[data-ecat]').forEach(b=>b.onclick=()=>{ES.cat=b.dataset.ecat;$('#e-q').value='';paintCat();});
@@ -156,6 +225,7 @@ function etfStart(){if(eInit){drawEChart();return;}eInit=true;
   $('#e-amt').addEventListener('input',e=>{ES.amt=Math.max(1,Math.min(100000,+e.target.value||1));saveE();paintE();});
   $('#e-yrs').onchange=e=>{ES.yrs=e.target.value;saveE();sync();calcE();};
   $('#e-cus').addEventListener('input',e=>{ES.cus=Math.max(1,Math.min(40,Math.round(+e.target.value)||1));saveE();calcE();});
+  $$('[data-emode]').forEach(b=>b.onclick=()=>{ES.mode=b.dataset.emode;eLast=null;saveE();sync();calcE();});
   $$('[data-ecur]').forEach(b=>b.onclick=()=>{ES.krw=b.dataset.ecur==='krw';saveE();sync();calcE();});
   $('#e-reinv').onchange=e=>{ES.reinv=e.target.checked;saveE();calcE();};
   $('#e-out').addEventListener('click',e=>{const b=e.target.closest('[data-efoc]');if(b){ES.foc=b.dataset.efoc;paintE();}});
