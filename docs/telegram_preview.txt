@@ -1,10 +1,10 @@
 <b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-18 장)
 ⚠️ 오늘은 미국 휴장일이라 마지막 거래일 기준입니다.
 
-<b>📌 소비·AI 심리 개선에 3대 지수 일제히 상승 마감</b>
-• 소비자 심리와 인공지능(AI) 관련 투자 심리가 살아나며 주가가 랠리를 이어갔어요 [64]
-• 뉴욕 연은 총재의 AI발 인플레이션과 고금리 필요성 언급 등 금리 경계감이 남아있어요 [75]
-• 마이크론이 AI 설비투자에 대해 안도감을 주었으나 시장 회의론에 주가는 급락했어요 [70]
+<b>📌 나스닥 1.92% 급등하며 3대 지수 동반 랠리 마감</b>
+• AI 생태계에 대한 지속적 베팅과 기술주 관련 낙관론이 투자 심리를 뒷받침했어요 [18]
+• 마이크론(MU)은 실적 발표 이후 뱅크오브아메리카의 목표주가 조정 속에 6.22% 급락했어요 [41]
+• 주요 지수가 일제히 반등했으나 시장 전체를 이끈 뚜렷한 단일 원인은 확인되지 않음이에요 [44]
 
 <b>지수</b>
 🔺 S&amp;P 500 7,301.33 (+1.46%)
@@ -14,7 +14,7 @@
 🔻 반도체(SOXX) 148.74 (-0.03%)
 😨 VIX 17.4 (-14.7%) · 공포탐욕 40 공포
 📊 200일선 위 50%(50일선 42%) · 신고가 3·신저가 3 · AAII 낙관 39%/비관 40%
-💵 10년물 4.99%(+9bp, FRED 12-17) · 달러 106.29(+0.2%) · 환율 1,347.00(+0.6%) · 유가 81.25(-0.3%) · 금 3,677.90(-1.5%)
+💵 10년물 4.99%(+9bp, FRED 12-17) · 달러 106.29(+0.2%) · 환율 1,347.00(+0.6%) · 유가 80.69(-1.0%) · 금 3,677.90(-1.5%)
 🏭 강한 섹터 커뮤니케이션 +2.6% / 약한 섹터 헬스케어 +0.1%
 
 <b>💰 거래대금 상위</b>
@@ -37,25 +37,22 @@
 🎲 SPY 감마 플러스·전환점 710 · 콜월 725 · 풋월 665 · 예상폭 ±0.7%
 🎲 QQQ 감마 플러스·전환점 653 · 콜월 650 · 풋월 640 · 예상폭 ±0.9%
 
-<b>📰 주요 뉴스</b> (전체 96건은 대시보드)
-• <a href="https://www.tikr.com/blog/ai-capex-is-about-half-of-sp-earnings-growth-in-2026-per-goldman-any-capex-cut-hits-the-whole-index?ref=yahoofinance&amp;tlnk=yf-261219-mrh65fh9&amp;.tsrc=rss">골드만삭스 &quot;2026년 S&amp;P 500 이익 성장의 절반은 AI 설비투자 덕분…투자 감축 시 지수 전체 타격&quot;</a>
-• <a href="https://www.wsj.com/finance/currencies/yen-consolidates-ahead-of-bojs-rate-decision-5fe5dadf?mod=rss_markets_main">WSJ 달러 인덱스, 이번 주 0.69% 상승한 100.65 기록</a>
-• <a href="https://www.wsj.com/finance/stocks/u-s-stocks-extend-rally-amid-improving-consumer-and-ai-sentiment-930a981b?mod=rss_markets_main">미국 증시 랠리 지속… 소비 심리 및 AI 투자 심리 개선 효과</a>
-• <a href="https://www.cnbc.com/2026/12/18/micron-closes-2026-on-reassuring-note-for-ai-buildout-skeptics-remain.html">마이크론(MU), AI 인프라 투자 지속 확인했으나 시장 회의론은 여전</a>
-• <a href="https://www.wsj.com/finance/commodities-futures/oil-declines-market-caught-between-geopolitical-risk-rising-supply-503db0a4?mod=rss_markets_main">국제유가, 중동 지역 긴장 고조에 주간 상승 마감</a>
-• <a href="https://www.cnbc.com/2026/12/18/fed-williams-ai-inflation-interest-rates.html">존 윌리엄스 뉴욕 연은 총재 &quot;AI發 인플레이션 대응 위해 기준금리 추가 인상 필요할 수도&quot;</a>
-• <a href="https://www.cnbc.com/2026/12/18/google-gemini-helium-ai-model.html">구글(GOOGL), 코딩 비용 대폭 낮추는 신규 AI 모델 &#x27;제미나이 헬륨&#x27; 출시</a>
+<b>📰 주요 뉴스</b> (전체 58건은 대시보드)
+• <a href="https://www.thestreet.com/investing/stocks/wells-fargo-resets-nvidia-stock-price-target?.tsrc=rss">웰스파고, 엔비디아(NVDA) 목표주가 재산정</a>
+• <a href="https://seekingalpha.com/news/4684807-senate-passes-farm-bill-allowing-year-round-e15-gasoline-trump-says-he-will-sign?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">상원, 연중 E15 휘발유 허용하는 농업법 통과… 트럼프 서명 예정</a>
+• <a href="https://finance.yahoo.com/markets/stocks/articles/why-roivant-sciences-roiv-joining-010816895.html?.tsrc=rss">로이반트 사이언스(ROIV)의 S&amp;P 500 편입이 그토록 중요한 이유는?</a>
+• <a href="https://www.investing.com/news/stock-market-news/techs-perfect-storm-isnt-over-why-yorkville-is-still-betting-on-ai-5096660">테크주의 완벽한 폭풍우는 끝나지 않았다: 요크빌이 여전히 AI에 베팅하는 이유</a>
+• <a href="https://www.marketwatch.com/story/why-cybersecurity-stocks-are-a-contra-ai-trade-built-to-win-in-almost-any-scenario-according-to-bofa-3e4ebaee?mod=mw_rss_topstories">뱅크오브아메리카(BofA)에 따르면 사이버보안 주는 어떤 시나리오에서도 승리하도록 설계된 &#x27;반(反)AI 투자처&#x27;</a>
+• <a href="https://www.thestreet.com/investing/stocks/bank-of-america-resets-micron-stock-price-target-after-earnings?.tsrc=rss">뱅크오브아메리카, 실적 발표 후 마이크론 테크놀로지(MU) 목표주가 재조정</a>
+• <a href="https://seekingalpha.com/news/4684761-real-estate-stocks-rise-alongside-broader-markets-2027-may-hold-positive-surprises?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">부동산 관련주, 전체 시장과 함께 상승… 2027년에 긍정적 서프라이즈 있을 수도</a>
 
-<b>🏦 연준</b>
-• 보우먼 연준 이사 기조연설 — 정책 라운드테이블: 연방·주 금융 규제기관 및 업계 리더와의 대화
-
-<b>📑 중요 공시</b> (전체 8-K 202건)
+<b>📑 중요 공시</b> (전체 8-K 143건)
 • APP: 기타 중요 사항
-• ICE: 자산 인수·매각 완료, 공정공시(Reg FD), 기타 중요 사항
 • DASH: 임원·이사 변동
 • KMB: 임원·이사 변동
-• VYLR: 임원·이사 변동
 • FIX: 임원·이사 변동
+• OKTA: 임원·이사 변동, 정관 변경
+• DGX: 기타 중요 사항
 
 <b>🕵️ 임원 큰 매수</b>
 • DAL +$308,416,553 (10%)
@@ -70,12 +67,40 @@
 • 12/25 미국 증시 휴장 (크리스마스)
 • 12/30 FOMC 의사록 공개 (한국 12/31 04:00)
 • 01/01 미국 증시 휴장 (새해 첫날)
-👀 12월 22일 발표 예정인 PAYX 실적 발표
-👀 12월 23일 한국시간 22시 30분 발표되는 미국 PCE 물가 및 GDP 지표
-👀 12월 24일 크리스마스 이브 미국 증시 조기 폐장(한국 25일 03시)
+👀 2026-12-22 PAYX 실적 발표
+👀 2026-12-23 미국 PCE 물가·개인소득 및 GDP 발표 (한국 22:30)
+👀 2026-12-24 크리스마스 이브 조기 폐장 (한국 25일 03:00)
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#sentiment">심리·수급</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
 
 <i>일부 자료 수집 실패 2건 (대시보드 맨 아래 참고)</i>
+
+<i>※ 이 자료는 투자 권유가 아니라 정보 제공용이에요. 투자 판단과 책임은 본인에게 있어요.</i>
+
+────────
+
+<b>🗓 주간 리포트</b> (12/14~12/18)
+<b>S&amp;P 500 +3.33%, 나스닥 +5.51% · 가장 강한 섹터 기술 +7.8%</b>
+
+🔺 S&amp;P 500 +3.33%
+🔺 나스닥 +5.51%
+🔺 다우 +1.19%
+🔺 러셀2000 +1.55%
+🔺 반도체(SOXX) +11.21%
+
+🏭 강한 섹터 기술 +7.8%, 유틸리티 +2.8% / 약한 섹터 소재 -1.8%, 헬스케어 -0.8%
+🚀 많이 오른 큰 회사: CRWV +36.2%, JBL +34.3%, ALAB +28.6%, P +27.0%
+🧊 많이 내린 큰 회사: LEN -15.7%, CMG -10.7%, TTWO -9.5%, DHI -9.1%
+🔥 강한 테마: AI 서버·데이터센터 +21.2%, 양자컴퓨터 +18.9%, AI 반도체 +15.4%
+💵 10년물 금리 +10bp · 달러인덱스 +0.7% · 원/달러 +1.0% · WTI 유가 +4.5% · 금 -1.8% · 비트코인 -4.0%
+😨 공포탐욕 40 (1주 전 28) · VIX 23.2→17.4
+
+<b>📅 다음 주 볼 것</b>
+• 12/22(화) 실적 PAYX
+• 12/23(수) PCE 물가·개인소득 · GDP
+• 12/24(목) 조기 폐장 (크리스마스 이브)
+• 12/25(금) 미국 증시 휴장 (크리스마스)
+
+👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/#weekly">주간 리포트 그림으로 보기</a>
 
 <i>※ 이 자료는 투자 권유가 아니라 정보 제공용이에요. 투자 판단과 책임은 본인에게 있어요.</i>
