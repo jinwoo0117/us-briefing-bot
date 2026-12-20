@@ -1392,6 +1392,23 @@ def write_manifests(out_dir) -> None:
             "background_color": color, "theme_color": color, "icons": icons}, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def market_switch(active: str, base: str = "") -> str:
+    """맨 위 [미국증시] [국내증시] 버튼. 누르면 그 페이지로 가고, 이번 방문 동안은 자동 전환을 멈춤."""
+    items = (("us", "index.html", "미국증시", "미장"), ("kr", "kr.html", "국내증시", "국장"))
+    return ('<nav class="mkt" aria-label="시장 고르기">' +
+            "".join(f'<a href="{base}{href}" data-mkt="{k}" onclick="try{{sessionStorage.setItem(\'mkt-pick\',\'{k}\')}}catch(e){{}}"'
+                    f'{" aria-current=page" if k == active else ""}><span class="lg">{lg}</span><span class="sh">{sh}</span></a>'
+                    for k, href, lg, sh in items) + "</nav>")
+
+
+def market_autopick(me: str) -> str:
+    """처음 열 때 한국 시간 낮(6시~18시)이면 국내증시, 밤이면 미국증시를 먼저 보여 줌.
+    버튼을 눌렀거나 주소에 #화면이 있으면(직접 고른 것) 그대로 둠."""
+    return ("<script>(function(){try{if(sessionStorage.getItem('mkt-pick')||location.hash)return;"
+            "var h=new Date(Date.now()+324e5).getUTCHours(),want=h>=6&&h<18?'kr':'us';sessionStorage.setItem('mkt-pick','auto');"
+            f"if(want!=='{me}')location.replace(want==='kr'?'kr.html':'index.html');}}catch(e){{}}}})();</script>")
+
+
 def _icon(path):
     return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg>'
 
@@ -1471,6 +1488,7 @@ def render_page(d: dict, archive: bool = False) -> str:
             f'<link rel="manifest" href="{base}manifest.webmanifest"><link rel="apple-touch-icon" href="{base}icons/icon-180.png">'
             f'<link rel="icon" type="image/png" href="{base}icons/icon-192.png"><meta name="mobile-web-app-capable" content="yes">'
             '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="미장 브리핑">'
+            + (market_autopick("us") if d.get("has_kr") and not archive else "") +
             f'<title>미국증시 브리핑 {e(d.get("market_date"))}</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="{FONT}">')
     menu = lambda icon: "".join(f'<button class="tab" data-tab="{subs[0][0]}" data-group="{" ".join(k for k, _ in subs)}" aria-selected="false" aria-label="{name}">{_icon(ic) if icon else ""}'  # noqa: E731
                                 f'<span class="en">{GROUP_EN.get(name, name)}</span>{"" if icon else f"<small>{name}</small>"}</button>'
@@ -1480,7 +1498,7 @@ def render_page(d: dict, archive: bool = False) -> str:
                      for name, _, subs in GROUPS if len(subs) > 1)
     return (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}{CSS_LIVE}{CSS_EXTRA}</style></head><body data-tab="market">'
             '<header class="appbar"><div class="wrap"><button class="brand" onclick="openTab(\'market\',true)">미장 브리핑</button>'
-            f'<span class="asof">{e((d.get("market_date") or "")[5:].replace("-", "."))} 마감</span><nav class="tabs" aria-label="메뉴">{menu(False)}</nav>'
+            f'<span class="asof">{e((d.get("market_date") or "")[5:].replace("-", "."))} 마감</span>{market_switch("us", base) if d.get("has_kr") else ""}<nav class="tabs" aria-label="메뉴">{menu(False)}</nav>'
             f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{SEARCH_SVG}<span>종목·용어·뉴스 검색</span></button></div></header>'
             f'{past}<main class="wrap">{subnav}{panels}</main><footer class="wrap">{foot}{disc}</footer>'
             f'<nav class="bnav" aria-label="메뉴">{menu(True)}</nav>{search_box}{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script><script>{JS_DIV}</script><script>{JS_TOOLS}</script><script>{JS_LIVE}</script></body></html>')

@@ -161,7 +161,7 @@ function heatSvg(rows,W,H,per,label){
     if(head){const max=Math.floor((S.w-6)/11.5),nm=S.s.length>max?S.s.slice(0,Math.max(1,max-1))+'…':S.s;
       svg+=`<text x="${S.x+3}" y="${S.y+13}" font-size="11.5" font-weight="700" fill="var(--ink)">${esc(nm)}</text>`;}
     for(const t of squarify(S.rs,S.x+1,S.y+head,Math.max(S.w-2,0),Math.max(S.h-head-1,0))){const v=t[per],bg=heatColor(v,per),fg=inkOn(bg);
-      const fs=Math.min(26,t.w/(t.t.length*0.72+0.5),t.h/1.5),pct=sgn(v,1)+(v==null?'':'%'),two=t.h>fs*2.5&&fs>=10;
+      const fs=Math.min(26,t.w/([...t.t].reduce((a,c)=>a+(c>'\u3000'?1.02:0.72),0)+0.5),t.h/1.5),pct=sgn(v,1)+(v==null?'':'%'),two=t.h>fs*2.5&&fs>=10;
       svg+=`<rect class="tile" data-stock="${t.t}" data-tip="${esc(t.t+' '+t.n)}\n${sgn(v,2)}% (${PER[per][1]})" x="${t.x+0.5}" y="${t.y+0.5}" width="${Math.max(t.w-1,0)}" height="${Math.max(t.h-1,0)}" rx="2" fill="${bg}"/>`;
       if(fs>=8.5){const cx=t.x+t.w/2,cy=t.y+t.h/2;
         svg+=`<text x="${cx}" y="${cy+(two?-fs*0.08:fs*0.35)}" font-size="${fs.toFixed(1)}" font-weight="700" fill="${fg}" text-anchor="middle">${esc(t.t)}</text>`;

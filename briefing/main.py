@@ -309,6 +309,7 @@ def main():
                                  fundamentals.sector_medians(d.get("_fund", {}), uni_s), d.get("_est"))
     if d.get("market_date"):  # 달력에서 열 수 있는 지난 브리핑 날짜 (오늘 것 포함)
         d["archive"] = sorted({p.stem for p in (out_dir / "archive").glob("20??-??-??.html")} | {d["market_date"]})
+    d["has_kr"] = (out_dir / "kr.html").exists()  # 국내증시 페이지가 생긴 뒤부터 전환 버튼을 보여 줌
     (out_dir / "index.html").write_text(render_page(d), encoding="utf-8")
     write_manifests(out_dir)
     (out_dir / "b.html").write_text(MOVED, encoding="utf-8")  # 예전 B안 주소로 와도 같은 화면이 열리게
