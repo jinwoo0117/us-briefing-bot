@@ -17,6 +17,7 @@ from .calendar_events import HOLIDAYS
 from .glossary import CATEGORIES, all_terms
 from .screener import SCREENS
 from .styles import CSS
+from .render_extra import CSS_EXTRA, emove_card, macro_board, panel_weekly
 from .util import DISCLAIMER, KST
 
 GL = all_terms()
@@ -370,7 +371,7 @@ def panel_market(d):
     g = [{"label": q["name"], "value": q["chg_pct"], "tip": f'{q["name"]} {num(q["price"])}\n{q["date"]} 기준'} for q in gq]
     F.append(fold("세계 증시", f'{diverging_bars(g)}<p class="note">아시아·유럽은 각 시장의 마지막 거래일 기준이에요.</p>', " · ".join(f'{q["name"]} {q["chg_pct"]:+.1f}%' for q in gq[:2])))
     demo = ('<div class="demo"><b>샘플 화면이에요.</b> 숫자와 뉴스는 화면 확인용 가짜 데이터라 실제 시장과 관계없어요.</div>' if d.get("demo") else "")
-    return (f'{demo}<div class="home">{one_line(d)}{index_chart_card(d)}{heat_card(d)}{index_list(d)}{mood_card(d)}{themes_card(d)}{money_flow_card(d)}{news_card(d)}{tonight_card(d)}</div>'
+    return (f'{demo}<div class="home">{one_line(d)}{index_chart_card(d)}{heat_card(d)}{index_list(d)}{mood_card(d)}{themes_card(d)}{money_flow_card(d)}{macro_board(d)}{news_card(d)}{tonight_card(d)}</div>'
             f'<h2 class="more-h">더 자세히</h2><div class="folds">{"".join(F)}</div>')
 
 
@@ -814,7 +815,7 @@ def panel_fed(d):
                   "CPIAUCSL": "CPI (소비자물가지수)", "UNRATE": "실업률", "ICSA": "신규 실업수당 청구건수"}
     fr = "".join(f'<tr><td>{T(r["name"], fred_terms.get(r.get("id")))}</td><td class="r"><b>{num(r["value"])}</b></td>'
                  f'<td class="r sm">{num(r["prev"])}</td><td class="r sm" style="white-space:nowrap">FRED<br>{e(str(r["date"])[5:])}</td></tr>' for r in d.get("fred", []))
-    return ('<div class="split2"><div>' + econ_fc_card(d) +
+    return (macro_board(d) + '<div class="split2"><div>' + econ_fc_card(d) +
             f'<div class="card"><h2>앞으로 7일 발표 일정</h2>{cal or none_or_fail(d, "발표 일정", "큰 지표 발표가 없어요.")}'
             f'<p class="note">{T("FOMC", "FOMC (연방공개시장위원회)")} 일정은 <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">연준 공식 달력</a>에서 확인하세요. '
             '더 자세한 경제 일정: <a href="https://www.econoday.com" target="_blank" rel="noopener">econoday</a></p></div></div><div>'
@@ -1018,7 +1019,7 @@ def panel_earnings(d):
     up_html = strip + ("".join(days) or '<p class="empty">2주 안에 실적을 발표할 회사 자료가 아직 없어요.</p>')
     return (f'<div class="card"><h2>{recent_title}</h2>' + recent_html +
             '<p class="note">막대는 실제 EPS가 애널리스트 평균 예상보다 몇 % 높거나 낮았는지예요(서프라이즈). 회사를 누르면 종목 화면에서 예상 vs 실제 그래프를 볼 수 있어요. '
-            '예상을 넘어도 앞으로의 전망(가이던스)이 나쁘면 주가가 내릴 수 있어요.</p></div>'
+            '예상을 넘어도 앞으로의 전망(가이던스)이 나쁘면 주가가 내릴 수 있어요.</p></div>' + emove_card(d) +
             '<div class="card"><h2>다가오는 실적 <span>2주 · 미국 날짜</span></h2>' + up_html +
             '<p class="note"><b>예상 EPS</b>는 애널리스트 예상 평균(아래 작은 글씨는 가장 낮은~높은 예상), <b>30일 변화</b>는 한 달 동안 예상치를 올렸는지(▲) 내렸는지(▼), '
             '<b>지난 4번</b>은 최근 4분기 결과예요(빨강 = 예상 넘음, 파랑 = 못 미침, 왼쪽이 오래된 것). 출처: 야후파이낸스</p></div>')
@@ -1346,7 +1347,7 @@ GROUPS = [("시장", "M3 12l3-3 4 4 7-8 4 4", [("market", "오늘 시장"), ("li
           ("종목", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4", [("stock", "종목 찾기"), ("rank", "순위"), ("discover", "발굴"), ("options", "옵션")]),
           ("기관·내부자", "M4 20V10l8-6 8 6v10zM9 20v-6h6v6", [("insider", "임원 매매"), ("congress", "의원·대통령"), ("funds", "투자 대가")]),
           ("서학개미", "M4 18h16M6 15l4-4 3 3 5-6M18 8h-3M18 8v3", [("seohak", "서학개미 데일리")]),
-          ("뉴스·일정", "M5 5h14v14H5zM8 9h8M8 13h8M8 17h5", [("news", "뉴스"), ("filings", "공시"), ("calendar", "일정"), ("earnings", "실적"), ("fed", "경제·연준")]),
+          ("뉴스·일정", "M5 5h14v14H5zM8 9h8M8 13h8M8 17h5", [("weekly", "주간 리포트"), ("news", "뉴스"), ("filings", "공시"), ("calendar", "일정"), ("earnings", "실적"), ("fed", "경제·연준")]),
           ("도구", "M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z", [("portfolio", "내 포트폴리오"), ("etf", "ETF 적립식"), ("dividend", "배당 시뮬레이션"), ("sizer", "포지션 계산기"), ("glossary", "용어사전")])]
 # 메뉴 이름: 영어를 크게, 한글을 작게 (2026-12-19 사용자 선택). 휴대폰 아래 메뉴는 아이콘 + 영어
 GROUP_EN = {"시장": "Market", "종목": "Stocks", "기관·내부자": "Smart Money", "서학개미": "K-Flow", "뉴스·일정": "Insights", "도구": "Toolkit"}
@@ -1446,6 +1447,7 @@ def render_page(d: dict, archive: bool = False) -> str:
               f'<section class="panel" id="p-discover">{panel_discover()}</section>'
               f'<section class="panel" id="p-options">{panel_options(d)}</section>'
               f'<section class="panel" id="p-calendar">{panel_calendar(d)}</section>'
+              f'<section class="panel" id="p-weekly">{panel_weekly(d, diverging_bars, none_or_fail)}</section>'
               f'<section class="panel" id="p-news">{panel_news(d)}</section>'
               f'<section class="panel" id="p-filings">{panel_filings(d)}</section>'
               f'<section class="panel" id="p-insider">{panel_insider(d)}</section>'
@@ -1476,7 +1478,7 @@ def render_page(d: dict, archive: bool = False) -> str:
     subnav = "".join(f'<nav class="subnav" data-sub="{" ".join(k for k, _ in subs)}" aria-label="{name} 안의 화면" hidden>' +
                      "".join(f'<button class="stab" data-tab="{k}" aria-selected="false">{v}</button>' for k, v in subs) + "</nav>"
                      for name, _, subs in GROUPS if len(subs) > 1)
-    return (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}{CSS_LIVE}</style></head><body data-tab="market">'
+    return (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}{CSS_LIVE}{CSS_EXTRA}</style></head><body data-tab="market">'
             '<header class="appbar"><div class="wrap"><button class="brand" onclick="openTab(\'market\',true)">미장 브리핑</button>'
             f'<span class="asof">{e((d.get("market_date") or "")[5:].replace("-", "."))} 마감</span><nav class="tabs" aria-label="메뉴">{menu(False)}</nav>'
             f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{SEARCH_SVG}<span>종목·용어·뉴스 검색</span></button></div></header>'

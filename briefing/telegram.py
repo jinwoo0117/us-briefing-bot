@@ -149,6 +149,49 @@ def build_message(d: dict) -> str:
     return "\n".join(L)
 
 
+def build_weekly(d: dict) -> str:
+    """금요일 장 마감 뒤(한국 토요일 아침) 따로 보내는 주간 리포트."""
+    from .weekly import say
+    w = d.get("weekly") or {}
+    if not w.get("idx"):
+        return ""
+    L = [f"<b>🗓 주간 리포트</b> ({_e(w['from'][5:].replace('-', '/'))}~{_e(w['to'][5:].replace('-', '/'))})", f"<b>{_e(say(w))}</b>", ""]
+    for x in w["idx"]:
+        st = x.get("streak") or 0
+        tail = f" · {abs(st)}주 연속 {'상승' if st > 0 else '하락'}" if abs(st) >= 2 else ""
+        L.append(f"{_arrow(x['ch'])} {_e(x['n'])} {x['ch']:+.2f}%{tail}")
+    if w.get("sectors"):
+        s = w["sectors"]
+        L.append(f"\n🏭 강한 섹터 " + ", ".join(f"{_e(x['n'])} {x['ch']:+.1f}%" for x in s[:2]) +
+                 " / 약한 섹터 " + ", ".join(f"{_e(x['n'])} {x['ch']:+.1f}%" for x in s[::-1][:2]))
+    if w.get("top"):
+        L.append("🚀 많이 오른 큰 회사: " + ", ".join(f"{x['t']} {x['ch']:+.1f}%" for x in w["top"][:4]))
+        L.append("🧊 많이 내린 큰 회사: " + ", ".join(f"{x['t']} {x['ch']:+.1f}%" for x in w["bottom"][:4]))
+    if w.get("themes"):
+        L.append("🔥 강한 테마: " + ", ".join(f"{_e(x['n'])} {x['w']:+.1f}%" for x in w["themes"][:3]))
+    if w.get("macro"):
+        L.append("💵 " + " · ".join(f"{_e(x['n'])} {x['v']:+.0f}bp" if x["unit"] == "bp" else f"{_e(x['n'])} {x['v']:+.1f}%" for x in w["macro"]))
+    m = w.get("mood") or {}
+    mood = []
+    if m.get("fg"):
+        mood.append(f"공포탐욕 {m['fg']['now']}" + (f" (1주 전 {m['fg']['week']})" if m["fg"].get("week") is not None else ""))
+    if m.get("vix"):
+        mood.append(f"VIX {m['vix']['prev']:.1f}→{m['vix']['now']:.1f}")
+    if mood:
+        L.append("😨 " + " · ".join(mood))
+    nx = [x for x in w.get("next") or [] if x["ev"] or x["earn"]]
+    if nx:
+        L.append("\n<b>📅 다음 주 볼 것</b>")
+        for x in nx:
+            bits = [e["title"] for e in x["ev"][:3]] + ([("실적 " + ", ".join(x["earn"][:4]))] if x["earn"] else [])
+            L.append(f"• {x['d'][5:].replace('-', '/')}({x['wd']}) " + _e(" · ".join(bits)))
+    url = d.get("page_url") or ""
+    if url:
+        L.append(f"\n👉 <a href=\"{_e(url)}#weekly\">주간 리포트 그림으로 보기</a>")
+    L.append(f"\n<i>※ {DISCLAIMER}</i>")
+    return "\n".join(L)
+
+
 def _chunks(text: str, size=3900):
     buf = ""
     for line in text.split("\n"):

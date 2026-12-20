@@ -12,10 +12,10 @@ import sys
 import json as _json
 from datetime import timedelta
 
-from . import (breaking, live, calendar_events, caps, congress, digest, dividends, seohak, econ_fc, estimates, etf, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
+from . import (breaking, earn_move, weekly, live, calendar_events, caps, congress, digest, dividends, seohak, econ_fc, estimates, etf, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
                prices, screener, sec, sentiment, themes, universe)
 from .render_html import MOVED, render_page, write_manifests
-from .telegram import build_message, send_telegram
+from .telegram import build_message, build_weekly, send_telegram
 from .util import FAILED, NY, PROBLEMS, ROOT, load_config, load_state, now_kst, now_utc, safe, save_state, tidy_problems
 
 
@@ -167,6 +167,13 @@ def collect(cfg: dict, state: dict) -> dict:
     # 경제지표 예상치 (ForexFactory 주간 일정): 일정과 경제·연준 화면에 붙임
     d["econ_fc"] = safe("경제지표 예상치", econ_fc.refresh, ny_today, default=[]) or []
     econ_fc.attach(d["events"], d["econ_fc"])
+    # 실적 전 옵션이 예상한 움직임 vs 실제 (earn_move.py) · 금리·달러 그림판 · 주간 리포트 (weekly.py)
+    spots = {t: (m or {}).get("p") for t, m in met.items()}
+    emv = safe("실적 예상 변동폭", earn_move.refresh, d["_season"], cap, spots, ny_today)
+    d["emove"] = earn_move.board(emv if emv is not None else earn_move.load(), d["_season"], d.get("market_date") or ny_today.isoformat())
+    d["curve"] = safe("금리 곡선", macro.curve)
+    d["mlines"] = macro.lines(frames, [t for t, *_ in weekly.MACRO])
+    d["weekly"] = safe("주간 리포트", weekly.build, frames, d, cfg, default={}) or {}
     d["filings_all"] = safe("SEC 공시", sec.latest_filings, default={}) or {}
     d["filings"] = d["filings_all"].get("8-K", [])
 
@@ -309,7 +316,8 @@ def main():
         (out_dir / "archive" / f"{d['market_date']}.html").write_text(render_page(d, archive=True), encoding="utf-8")
 
     msg = build_message(d)
-    (out_dir / "telegram_preview.txt").write_text(msg, encoding="utf-8")
+    wmsg = build_weekly(d) if weekly.is_week_end(d) or demo else ""  # 그 주 마지막 거래일 기준이면 주간 리포트도 따로
+    (out_dir / "telegram_preview.txt").write_text(msg + ("\n\n────────\n\n" + wmsg if wmsg else ""), encoding="utf-8")
     if not demo:
         once = ROOT / "state" / "no_send_once"  # 이 파일이 있으면 이번 한 번만 텔레그램을 보내지 않음
         if once.exists():
@@ -318,6 +326,10 @@ def main():
             err = send_telegram(msg)
             if err:
                 PROBLEMS.append(f"텔레그램 전송 실패: {err}")
+            if wmsg:
+                err = send_telegram(wmsg)
+                if err:
+                    PROBLEMS.append(f"주간 리포트 전송 실패: {err}")
         d["problems"] = tidy_problems()
         (ROOT / "state" / "last_run.json").write_text(
             json.dumps({k: d.get(k) for k in ("generated_kst", "market_date", "problems")}, ensure_ascii=False, indent=1),

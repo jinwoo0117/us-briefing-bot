@@ -318,6 +318,26 @@ def demo_data(cfg):
                  "oi": 500000, "net_oi": None, "idx": int(rng.integers(0, 101)), "spark": []} for c, n, k in sentiment.COT_MARKETS]
     for i, o in enumerate(d["options"].values()):
         o["ivr"] = {"iv_n": 45, "iv_rank": int(rng.integers(5, 95)), "iv_pct": 50, "iv_lo": 14.0, "iv_hi": 48.0} if i % 3 else {"iv_n": 7}
+    # 주간 리포트 · 금리·달러 그림판 · 실적 예상 변동폭 (가짜)
+    from . import earn_move, weekly
+    allf = {**frames, **ixf}
+    d["weekly"] = weekly.build(allf, d, cfg)
+    d["mlines"] = macro.lines(allf, [t for t, *_ in weekly.MACRO])
+    base = [4.32, 4.25, 4.10, 3.95, 3.70, 3.78, 4.12, 4.72]
+    d["curve"] = {"asof": "2026-12-10", "pts": [{"k": k, "id": sid, "now": v, "d1": v + 0.02, "m1": v + float(r2.normal(0.08, 0.05)), "y1": v + 0.55 - i * 0.07}
+                                               for i, ((sid, k), v) in enumerate(zip(macro.CURVE, base))]}
+    rec = {}
+    ts = [t for t in stocks_only if (caps.get(t) or 0) > 1e10][:22]
+    for i, t in enumerate(ts):
+        em = round(float(rng.uniform(3, 11)), 1)
+        if i < 10:
+            dd = (date(2026, 12, 14) + timedelta(days=i % 5)).isoformat()
+            rec[t + "|" + dd] = {"t": t, "d": dd, "when": "장 전" if i % 2 else "장 후", "em": em, "exp": dd, "spot": 100, "k": 100, "asof": "2026-12-11"}
+        else:
+            dd = (date(2026, 12, 11) - timedelta(days=i - 9)).isoformat()
+            rec[t + "|" + dd] = {"t": t, "d": dd, "when": "장 후", "em": em, "exp": dd, "spot": 100, "k": 100, "asof": dd}
+            d["_season"][t]["last"].update(d=dd, rx=round(float(rng.normal(0, em * 0.9)), 2))
+    d["emove"] = earn_move.board(rec, d["_season"], d["market_date"])
     d["digest"] = digest.build(d)
     d["experts"] = [{"source": "하워드 막스 메모 (오크트리)", "title": "Sample memo", "link": "https://www.oaktreecapital.com",
                      "title_ko": "(샘플) 새 메모 제목 번역", "summary": ["핵심 1", "핵심 2", "핵심 3"], "takeaway": "생각해 볼 점"}]

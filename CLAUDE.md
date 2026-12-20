@@ -38,6 +38,9 @@ python3 -m briefing.options_now TSLA,AMD         # 옵션 즉시 계산 → docs
 - 주도테마 목록(`.thx`)·섹터 로테이션(색 칸 `.rt`, 단계 이름은 그대로) 12-19 다시 꾸밈
 - 메뉴 (12-19): 공시는 Insights(뉴스·일정)로, Smart Money 한글은 '기관·내부자'. 순위 화면은 표 모양(`.rkt`)
 - IV 순위: `options_store.py`가 옵션 계산 때마다 ATM IV를 `state/iv_hist.json`에 기록, 20일 넘게 쌓이면 순위를 보여 줌
+- 주간 리포트(Insights 첫 화면 `#weekly`, 2026-12-20): `weekly.py`가 매일 받은 1년 일봉(frames)으로 지난주 마지막 종가 → 이번 주 종가를 계산(지수·섹터·시총 100억$ 이상 종목·테마·금리/달러·심리) + 다음 주 일정. 화면은 `render_extra.py`의 `panel_weekly`. 그 주 마지막 거래일 기준 실행(`weekly.is_week_end`, 보통 토요일 아침)이면 텔레그램으로 `telegram.build_weekly`를 따로 한 번 더 보냄
+- 금리·달러 그림판(`render_extra.macro_board`, 오늘 시장과 경제·연준 맨 위): 금리 곡선은 `macro.curve()`(FRED 1개월~30년 8개, 오늘·1달 전·1년 전), 못 받으면 2·10·30년만. 작은 차트는 `macro.lines`(frames의 1년 종가), 1달·3달·1년 버튼은 CSS로 전환
+- 실적 예상 변동폭(실적 화면, `render_extra.emove_card`): `earn_move.py`가 7일 안에 발표하는 시총 100억$ 이상 회사(하루 40곳)의 발표 직후 첫 만기 ATM 스트래들 ÷ 주가를 `state/earn_moves.json`에 쌓고, 발표가 끝나면 `estimates.reaction`의 실제 반응(rx)과 비교
 - 시장 탭의 지수 차트 자료는 `market.py`의 `index_charts`(5분봉 + 일봉), 그리기는 `app_js.py`의 `drawIx`
 - 실시간 주도주(시장 › 실시간 주도주): 장중 1분마다 Cloudflare Workers(`cloudflare/worker.js`, 설정법은 `cloudflare/README.md`)가 야후 상승 종목 목록을 받아 KV에 하루 기록을 쌓음. 페이지는 `config.yaml`의 `live_url`(비면 `docs/live/`)에서 `index.json`·`날짜.json`을 읽음. 화면 동작·모양은 `live_js.py`. 파이썬 `live.py`는 같은 형식의 자료를 만드는 시험용(`python3 -m briefing.live --force --dry`)·데모 생성·테마표(`docs/live/themes.json`, 매일 브리핑 때) 담당. 기준(8% 입장, 단계, 20%+$500M 확정)을 바꾸면 worker.js의 RULE과 live.py의 DEFAULT를 같이 바꾸기
 - 개장 전 리포트(`premarket.py`)와 장중 속보(`alerts.py`)는 무거운 수집을 다시 하지 않고, 매일 브리핑이 남긴 `state/lite.json`(`lite.py`)을 읽음. 장 시간·휴장 계산도 `lite.py`

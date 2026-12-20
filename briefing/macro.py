@@ -107,3 +107,47 @@ def release_calendar(keywords: dict, days=7, back=0) -> list[dict]:
                 seen.add((ko, d["date"]))
                 out.append({"date": d["date"], "name": ko})
     return sorted(out, key=lambda x: x["date"])
+
+
+# ── 금리·달러 그림판 ─────────────────────────
+CURVE = [("DGS1MO", "1개월"), ("DGS3MO", "3개월"), ("DGS6MO", "6개월"), ("DGS1", "1년"), ("DGS2", "2년"),
+         ("DGS5", "5년"), ("DGS10", "10년"), ("DGS30", "30년")]
+
+
+def curve() -> dict:
+    """미국 국채 금리 곡선: 만기별 최근 값과 한 달 전·1년 전 값 (FRED 공식 값)."""
+    from datetime import date
+    start = (now_utc().date() - timedelta(days=400)).isoformat()
+    pts, asof = [], ""
+    for sid, label in CURVE:
+        r = http_get(f"{FRED}/series/observations", params={
+            "series_id": sid, "api_key": _key(), "file_type": "json", "observation_start": start})
+        obs = [(o["date"], float(o["value"])) for o in r.json()["observations"] if o["value"] not in (".", "")]
+        if not obs:
+            continue
+        last_d, now = obs[-1]
+        ld = date.fromisoformat(last_d)
+
+        def ago(days):
+            cut = (ld - timedelta(days=days)).isoformat()
+            older = [v for dd, v in obs if dd <= cut]
+            return older[-1] if older else None
+        pts.append({"k": label, "id": sid, "now": now, "d1": obs[-2][1] if len(obs) > 1 else None, "m1": ago(30), "y1": ago(365)})
+        asof = max(asof, last_d)
+    if len(pts) < 4:
+        raise RuntimeError("금리 곡선 자료가 모자라요")
+    return {"asof": asof, "pts": pts}
+
+
+def lines(frames: dict, tickers, n=252) -> dict:
+    """달러·환율·유가·금·비트코인·10년물 금리의 1년 종가 (그림판의 작은 차트)."""
+    out = {}
+    for t in tickers:
+        f = frames.get(t)
+        if f is None or "Close" not in f:
+            continue
+        c = f["Close"].dropna().iloc[-n:]
+        if len(c) < 5:
+            continue
+        out[t] = {"d": [x.strftime("%Y-%m-%d") for x in c.index], "c": [float(f"{v:.5g}") for v in c.values]}
+    return out
