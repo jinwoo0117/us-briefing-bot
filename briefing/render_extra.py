@@ -270,53 +270,52 @@ def macro_board(d) -> str:
 
 # ── 실적: 옵션이 예상한 움직임 vs 실제 ─────────────
 def emove_card(d) -> str:
+    """다가오는 발표: 카드마다 '옵션이 보는 하루 움직임 ±%'와 그만큼의 주가 범위.
+    발표 결과: 예상 폭(회색 막대)과 실제 움직임(색 막대)을 0에서 시작하는 같은 눈금으로 나란히 비교."""
     em = d.get("emove") or {}
     up, done = em.get("up") or [], em.get("done") or []
     names = {r["t"]: r.get("n") or "" for r in d.get("uni_rows", [])}
     if not up and not done:
         return ('<div class="card"><h2>옵션이 예상한 실적 움직임</h2><p class="empty">앞으로 7일 안에 실적을 발표하는 큰 회사의 옵션 자료가 아직 없어요. 다음 브리핑 때 채워져요.</p></div>')
-    X = max([x["em"] for x in up + done] + [abs(x.get("rx") or 0) for x in done] + [abs(x.get("last_rx") or 0) for x in up] + [5])
-    X = min(X * 1.1, 35)
-    pos = lambda v: 50 + max(-X, min(X, v)) / X * 50  # noqa: E731
-    gs = 5 if X <= 16 else 10
-    ticks = [k * gs for k in range(1, int(X // gs) + 1)]
-    grid = "".join(f'<i class="em-gl" style="left:{pos(v):.1f}%"></i><i class="em-gl" style="left:{pos(-v):.1f}%"></i>' for v in ticks)
+    money = lambda v: f"${v:,.0f}" if v >= 100 else f"${v:,.2f}"  # noqa: E731
 
-    def track(x, rx=None, ghost=None):
-        band = f'<i class="em-b" style="left:{pos(-x["em"]):.1f}%;width:{x["em"] / X * 100:.1f}%"></i>'
-        dot = ""
-        if rx is not None:
-            out = abs(rx) > x["em"]
-            dot = f'<i class="em-d {"u" if rx >= 0 else "d"}{" out" if out else ""}" style="left:{pos(rx):.1f}%"></i>'
-        gh = f'<i class="em-g" style="left:{pos(ghost):.1f}%" title="지난번 실제 {_sg(ghost)}"></i>' if ghost is not None else ""
-        return f'<div class="em-t">{grid}<i class="em-0"></i>{band}{gh}{dot}</div>'
+    tiles = []
+    for x in up[:12]:
+        lo, hi = x["spot"] * (1 - x["em"] / 100), x["spot"] * (1 + x["em"] / 100)
+        last = x.get("last_rx")
+        cmp = ""
+        if last is not None:
+            mm = max(x["em"], abs(last), 1)
+            cmp = (f'<div class="em2-cmp"><div><span>이번 예상</span><i class="g" style="width:{x["em"] / mm * 100:.0f}%"></i><b>±{x["em"]:.1f}%</b></div>'
+                   f'<div><span>지난번 실제</span><i class="{"u" if last >= 0 else "d"}" style="width:{abs(last) / mm * 100:.0f}%"></i><b class="{_cls(last)}">{_sg(last)}</b></div></div>')
+        tiles.append(f'<div class="em2-t" data-go-stock="{e(x["t"])}"><div class="em2-h"><div><b>{e(x["t"])}</b><span>{e(names.get(x["t"], "")[:22])}</span></div>'
+                     f'<span class="em2-d">{e(_md(x["d"]))} {e(x.get("when") or "")}</span></div>'
+                     f'<div class="em2-big">±{x["em"]:.1f}<small>%</small></div>'
+                     f'<div class="em2-rng"><span>{money(lo)}</span><i></i><b>{money(x["spot"])}</b><i></i><span>{money(hi)}</span></div>'
+                     f'{cmp}</div>')
 
-    def name(x):
-        return (f'<div class="em-n"><b>{e(x["t"])}</b><span>{e(names.get(x["t"], "")[:20])}</span></div>')
-
-    up_rows = "".join(
-        f'<div class="em-r" data-go-stock="{e(x["t"])}">{name(x)}<span class="em-w mini">{e(_md(x["d"]))}<br>{e(x.get("when") or "")}</span>{track(x, ghost=x.get("last_rx"))}'
-        f'<div class="em-v"><b>±{x["em"]:.1f}%</b>' + (f'<span class="mini">지난번 {_sg(x["last_rx"])}</span>' if x.get("last_rx") is not None else "") + "</div></div>"
-        for x in up[:20])
-    sm = ""
+    res = ""
     if done:
         big = sum(1 for x in done if abs(x["rx"]) > x["em"])
-        sm = (f'<div class="em-sum"><div><b>{len(done)}곳</b> 중 <b class="up">{big}곳</b>이 옵션 예상보다 크게, '
-              f'<b class="down">{len(done) - big}곳</b>은 예상 안에서 움직였어요.</div>'
-              f'<div class="em-sb"><i style="width:{big / len(done) * 100:.1f}%"></i></div></div>')
-    done_rows = "".join(
-        f'<div class="em-r" data-go-stock="{e(x["t"])}">{name(x)}<span class="em-w mini">{e(_md(x["d"]))}</span>{track(x, rx=x["rx"])}'
-        f'<div class="em-v"><b class="{_cls(x["rx"])}">{_sg(x["rx"])}</b><span class="mini">예상 ±{x["em"]:.1f}%</span></div></div>'
-        for x in done[:20])
-    labs = "".join(f'<span style="left:{pos(v):.1f}%">{"+" if v > 0 else "−" if v < 0 else ""}{abs(v)}%</span>' for v in [-t for t in ticks[::-1]] + [0] + ticks)
-    axis = f'<div class="em-ax mini"><span></span><span class="em-w"></span><div class="em-axl">{labs}</div><span></span></div>'
-    leg = ('<div class="em-leg mini"><span><i class="em-lb"></i>옵션이 예상한 폭</span><span><i class="em-lg"></i>지난번 실제</span>'
-           '<span><i class="em-ld"></i>이번 실제</span><span><i class="em-lo"></i>예상 밖으로 나감</span></div>')
-    return ('<div class="card em"><h2>옵션이 예상한 실적 움직임 <span>발표 직전 옵션 가격 기준</span></h2>' + leg
-            + (f'<h3>다가오는 발표</h3>{axis}{up_rows}' if up_rows else "")
-            + (f'<h3>발표 결과: 예상 vs 실제</h3>{sm}{axis}{done_rows}' if done_rows else "")
-            + '<p class="note">회색 띠는 옵션 시장이 "발표 뒤 이 정도는 움직일 수 있다"고 본 폭이에요. 발표 직후 첫 만기의 ATM 콜과 풋 가격을 더한 값(스트래들)을 주가로 나눠 계산했어요. '
-              '속이 빈 점은 지난번 발표 때 실제로 움직인 폭, 색 점은 이번 발표 다음 날 실제 움직임이에요. 테두리가 굵은 점은 띠 밖으로 나간 경우(옵션이 움직임을 작게 봤던 것)예요. '
+        M = max([max(x["em"], abs(x["rx"])) for x in done] + [1])
+        rows = []
+        for x in done[:16]:
+            out = abs(x["rx"]) > x["em"]
+            verdict = (f'<span class="em2-v out">예상보다 크게</span>' if out else '<span class="em2-v in">예상 안</span>')
+            rows.append(f'<div class="em2-r" data-go-stock="{e(x["t"])}"><div class="em2-n"><b>{e(x["t"])}</b><span>{e(_md(x["d"]))}</span>'
+                        f'<em class="em2-vm {"out" if out else "in"}">{"예상보다 크게" if out else "예상 안"}</em></div>'
+                        f'<div class="em2-bars"><div><span>예상</span><div class="em2-tr"><i class="g" style="width:{x["em"] / M * 100:.1f}%"></i></div><b>±{x["em"]:.1f}%</b></div>'
+                        f'<div><span>실제</span><div class="em2-tr"><i class="{"u" if x["rx"] >= 0 else "d"}" style="width:{abs(x["rx"]) / M * 100:.1f}%"></i></div>'
+                        f'<b class="{_cls(x["rx"])}">{_sg(x["rx"])}</b></div></div>{verdict}</div>')
+        res = (f'<h3>발표 결과: 예상 vs 실제</h3><div class="em2-sum"><div class="em2-pie" style="--p:{big / len(done) * 100:.0f}"><b>{big}</b><span>/{len(done)}</span></div>'
+               f'<p>최근 발표한 <b>{len(done)}곳</b> 중 <b class="up">{big}곳</b>은 옵션이 예상한 것보다 <b>크게</b> 움직였고, '
+               f'<b>{len(done) - big}곳</b>은 예상 안에서 움직였어요.</p></div>'
+               f'<div class="em2-rs">{"".join(rows)}</div>')
+    return ('<div class="card em2"><h2>옵션이 예상한 실적 움직임 <span>발표 직전 옵션 가격 기준</span></h2>'
+            + (f'<h3>다가오는 발표</h3><p class="em2-say">큰 숫자는 옵션 시장이 "발표 뒤 하루에 이 정도는 오르거나 내릴 수 있다"고 보는 폭이고, 그 아래는 주가로 바꾼 범위예요.<span class="em2-sw"> 옆으로 밀면 더 있어요.</span></p><div class="em2-ts">{"".join(tiles)}</div>' if tiles else "")
+            + res
+            + '<p class="note">옵션 가격에는 "실적 발표 뒤 주가가 얼마나 크게 움직일까"에 대한 시장의 예상이 들어 있어요. 발표 직후 첫 만기의 ATM 콜과 풋 가격을 더한 값(스트래들)을 주가로 나눠 계산했어요. '
+              '방향(오를지 내릴지)은 알려 주지 않고 크기만 알려 줘요. 실제 움직임은 발표 다음 거래일 종가 기준이에요. 회사를 누르면 종목 화면이 열려요. '
               '시가총액 100억 달러 이상 회사만, 하루 40곳까지 계산해요. 출처: 야후파이낸스 옵션</p></div>')
 
 
@@ -382,21 +381,36 @@ CSS_EXTRA = """
 .mb-sp{display:block;width:100%;height:auto;margin-top:6px;overflow:visible}.mb-sp .ln{fill:none;stroke-width:2;stroke-linejoin:round}.mb-sp .bs{stroke:#b9c1cd;stroke-dasharray:3 3}.mb-sp .pt{stroke:#fff;stroke-width:2}.mb-sp.u .pt{fill:var(--up)}.mb-sp.d .pt{fill:var(--down)}
 .mb-hl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:11px;color:var(--ink2);margin-top:3px;font-variant-numeric:tabular-nums}
 .mb-sp.u .ln{stroke:var(--up)}.mb-sp.d .ln{stroke:var(--down)}.mb-sp.u .ar{fill:var(--up-soft)}.mb-sp.d .ar{fill:var(--down-soft)}
-/* 실적 예상 변동폭 */
-.em-r{display:grid;grid-template-columns:minmax(0,150px) 64px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
-.em-n{display:flex;flex-direction:column;min-width:0}.em-n b{font-size:14px}.em-n span{font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.em-w{line-height:1.3}
-.em-t{position:relative;height:26px}.em-t i{position:absolute;top:50%;transform:translateY(-50%)}
-.em-0{left:50%;width:2px;height:26px;background:#c3cad6;margin-left:-1px}
-.em-b{height:14px;border-radius:7px;background:linear-gradient(90deg,#dfe4ec,#eef1f5 50%,#dfe4ec);border:1px solid #cfd6e0}
-.em-g{width:10px;height:10px;border-radius:50%;border:2px solid #5b6576;background:var(--surface);margin-left:-5px}
-.em-d{width:12px;height:12px;border-radius:50%;margin-left:-6px;border:2px solid var(--surface)}.em-d.u{background:var(--up)}.em-d.d{background:var(--down)}
-.em-d.out{width:14px;height:14px;margin-left:-7px;border:3px solid #141a24}
-.em-v{text-align:right;display:flex;flex-direction:column;white-space:nowrap}.em-v b{font-variant-numeric:tabular-nums}
-.em-ax{display:grid;grid-template-columns:minmax(0,150px) 64px minmax(0,1fr) 92px;gap:10px;margin-top:4px}.em-axl{position:relative;height:16px}.em-axl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
-.em-gl{width:1px;height:26px;background:#eef1f5}
-.em-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:-2px 0 4px}.em-leg span{display:inline-flex;align-items:center;gap:6px}.em-leg i{display:inline-block;border-radius:50%}
-.em-lb{width:22px;height:9px;border-radius:5px!important;background:#e6eaf0;border:1px solid #cfd6e0}.em-lg{width:9px;height:9px;border:2px solid #5b6576}.em-ld{width:10px;height:10px;background:var(--up)}.em-lo{width:10px;height:10px;background:var(--up);border:3px solid #141a24}
-.em-sum{font-size:14px;margin:4px 0 10px}.em-sb{height:8px;border-radius:4px;background:var(--track);overflow:hidden;margin-top:6px}.em-sb i{display:block;height:100%;background:#141a24}
-@media (max-width:640px){.em-r,.em-ax{grid-template-columns:52px minmax(0,1fr) 86px;gap:8px}.em-w{display:none}.em-n span{display:none}}
+/* 실적 예상 변동폭 (카드 + 막대 비교) */
+.em2 h2 span{font-size:12.5px;font-weight:600;color:var(--ink2);margin-left:6px}.em2 h3{font-size:14px;margin:16px 0 8px;color:var(--ink2)}
+.em2-ts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.em2-t{background:var(--sunk);border-radius:14px;padding:14px;cursor:pointer;display:flex;flex-direction:column;min-width:0}
+.em2-t:hover{box-shadow:0 0 0 2px var(--accent-soft)}
+.em2-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.em2-h>div{display:flex;flex-direction:column;min-width:0}
+.em2-h b{font-size:16px}.em2-h>div span{font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.em2-d{font-size:11.5px;font-weight:700;background:var(--surface);border-radius:999px;padding:3px 9px;white-space:nowrap;color:var(--ink2)}
+.em2-big{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:8px 0 2px;color:var(--ink)}.em2-big small{font-size:17px;margin-left:1px}
+.em2-rng{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.em2-rng i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--down-soft),#d6dce5)}.em2-rng i:last-of-type{background:linear-gradient(90deg,#d6dce5,var(--up-soft))}
+.em2-rng b{color:var(--ink);font-size:12.5px}
+.em2-say{font-size:12.5px;color:var(--ink2);margin:-2px 0 10px}.em2-sw{display:none}
+.em2-cmp{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.em2-cmp>div{display:grid;grid-template-columns:62px minmax(0,1fr) 58px;align-items:center;gap:8px;font-size:12px}.em2-cmp span{color:var(--ink2)}
+.em2-cmp i{display:block;height:8px;border-radius:4px}.em2-cmp b{text-align:right;font-variant-numeric:tabular-nums}
+.em2 i.g{background:#b9c1cd}.em2 i.u{background:var(--up)}.em2 i.d{background:var(--down)}
+.em2-sum{display:flex;align-items:center;gap:14px;background:var(--sunk);border-radius:14px;padding:12px 14px;margin-bottom:6px}.em2-sum p{margin:0;font-size:14px;line-height:1.5}
+.em2-pie{flex:none;width:62px;height:62px;border-radius:50%;background:conic-gradient(var(--up) calc(var(--p)*1%),#d6dce5 0);display:flex;align-items:center;justify-content:center;position:relative}
+.em2-pie::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--sunk)}.em2-pie b,.em2-pie span{position:relative;font-weight:800}.em2-pie b{font-size:18px}.em2-pie span{font-size:12px;color:var(--ink2)}
+.em2-rs{display:grid;grid-template-columns:minmax(0,1fr);column-gap:28px}@media (min-width:1000px){.em2-rs{grid-template-columns:1fr 1fr}}
+.em2-r{display:grid;grid-template-columns:64px minmax(0,1fr) 86px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.em2-n{display:flex;flex-direction:column}.em2-n b{font-size:14.5px}.em2-n span{font-size:11.5px;color:var(--ink2)}
+.em2-bars{display:flex;flex-direction:column;gap:5px}.em2-bars>div{display:grid;grid-template-columns:28px minmax(0,1fr) 56px;align-items:center;gap:6px;font-size:12px}
+.em2-bars span{color:var(--ink2)}.em2-bars b{text-align:right;font-variant-numeric:tabular-nums}
+.em2-tr{height:10px;background:var(--track);border-radius:5px;overflow:hidden}.em2-tr i{display:block;height:100%;border-radius:5px}
+.em2-v{font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 8px;text-align:center;white-space:nowrap}
+.em2-v.out{background:#141a24;color:#fff}.em2-v.in{background:var(--sunk);color:var(--ink2)}
+@media (max-width:640px){.em2-ts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}.em2-t{flex:0 0 78%;scroll-snap-align:start}.em2-sw{display:inline}}
+.em2-n span{white-space:nowrap}.em2-vm{display:none}
+@media (max-width:520px){.em2-r{grid-template-columns:76px minmax(0,1fr)}.em2-v{display:none}.em2-vm{display:inline-block;font-style:normal;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 7px;margin-top:4px;width:max-content}
+.em2-vm.out{background:#141a24;color:#fff}.em2-vm.in{background:var(--sunk);color:var(--ink2)}}
 """
