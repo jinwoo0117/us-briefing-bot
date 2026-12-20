@@ -26,20 +26,24 @@ def _cls(v, eps=0.0):
 
 # ── 주간 리포트 ─────────────────────────────
 def _daybars(daily):
-    """한 주 하루하루 등락 막대 (월~금 다섯 칸, 없는 날은 빈칸)."""
+    """한 주 하루하루 등락 막대 (월~금 다섯 칸). 막대 위·아래에 등락 숫자, 아래에 요일."""
     wd = "월화수목금"
     by = {date.fromisoformat(x["d"]).weekday(): x["ch"] for x in daily}
     m = max([abs(v) for v in by.values()] + [0.5])
-    W, H, mid = 110, 40, 20
-    o = [f'<svg class="wk-db" viewBox="0 0 {W} {H + 12}" aria-hidden="true"><line x1="0" x2="{W}" y1="{mid}" y2="{mid}" class="wk-ax"/>']
+    W, top, bh = 170, 14, 26  # bh: 0선에서 위·아래로 쓸 수 있는 높이
+    mid = top + bh
+    H = mid + bh + 28
+    o = [f'<svg class="wk-db" viewBox="0 0 {W} {H}" role="img" aria-label="요일별 등락"><line x1="0" x2="{W}" y1="{mid}" y2="{mid}" class="wk-ax"/>']
     for i in range(5):
-        x = 4 + i * 21.5
+        cx = 17 + i * 34
         if i in by:
             v = by[i]
-            h = max(abs(v) / m * (mid - 2), 1.5)
+            h = max(abs(v) / m * bh, 2)
             y = mid - h if v >= 0 else mid
-            o.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="14" height="{h:.1f}" rx="2" class="{"u" if v >= 0 else "d"}"><title>{wd[i]} {_sg(v, 2)}</title></rect>')
-        o.append(f'<text x="{x + 7:.1f}" y="{H + 10}" text-anchor="middle">{wd[i]}</text>')
+            ty = y - 4 if v >= 0 else y + h + 11
+            o.append(f'<g data-tip="{wd[i]}요일 {_sg(v, 2)}"><rect x="{cx - 11}" y="{y:.1f}" width="22" height="{h:.1f}" rx="3" class="{"u" if v >= 0 else "d"}"/>'
+                     f'<text x="{cx}" y="{ty:.1f}" text-anchor="middle" class="wk-dv">{"+" if v > 0 else ""}{v:.1f}</text></g>')
+        o.append(f'<text x="{cx}" y="{H - 3}" text-anchor="middle" class="wk-dl">{wd[i]}</text>')
     return "".join(o) + "</svg>"
 
 
@@ -161,17 +165,24 @@ MB = [("^TNX", "10년물 금리", "{:.2f}%"), ("DX-Y.NYB", "달러인덱스", "{
 PERS = (("m", "1달", 22), ("q", "3달", 63), ("y", "1년", 260))
 
 
-def _area(vals, W=160, H=46):
+def _area(vals, fmt, W=200, H=64):
+    """작은 차트: 영역 + 선 + 마지막 점, 아래에 기간 최고·최저."""
     if len(vals) < 2:
         return ""
     step = max(1, len(vals) // 90)
     vs = vals[::step] if (len(vals) - 1) % step == 0 else vals[::step] + [vals[-1]]
     lo, hi = min(vs), max(vs)
-    pts = [(i * W / (len(vs) - 1), 3 + (hi - v) / ((hi - lo) or 1) * (H - 6)) for i, v in enumerate(vs)]
+    pad = 6
+    pts = [(i * (W - 8) / (len(vs) - 1), pad + (hi - v) / ((hi - lo) or 1) * (H - 2 * pad)) for i, v in enumerate(vs)]
     line = "M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
     col = "u" if vs[-1] >= vs[0] else "d"
-    return (f'<svg class="mb-sp {col}" viewBox="0 0 {W} {H}" preserveAspectRatio="none" aria-hidden="true">'
-            f'<path d="{line}L{W},{H}L0,{H}Z" class="ar"/><path d="{line}" class="ln"/></svg>')
+    lx, ly = pts[-1]
+    y0 = pts[0][1]
+    return (f'<svg class="mb-sp {col}" viewBox="0 0 {W} {H}" role="img" aria-label="추이">'
+            f'<line x1="0" x2="{W}" y1="{y0:.1f}" y2="{y0:.1f}" class="bs"/>'
+            f'<path d="{line}L{lx:.1f},{H}L0,{H}Z" class="ar"/><path d="{line}" class="ln"/>'
+            f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="3.6" class="pt"/></svg>'
+            f'<div class="mb-hl"><span>최저 {fmt.format(lo)}</span><span>최고 {fmt.format(hi)}</span></div>')
 
 
 def _curve_svg(cv) -> str:
@@ -183,7 +194,7 @@ def _curve_svg(cv) -> str:
     lo, hi = min(vals), max(vals)
     pad = max((hi - lo) * 0.12, 0.1)
     lo, hi = lo - pad, hi + pad
-    x = lambda i: L + i * (W - L - R) / max(n - 1, 1)  # noqa: E731
+    x = lambda i: L + 22 + i * (W - L - R - 34) / max(n - 1, 1)  # noqa: E731
     y = lambda v: T + (hi - v) / (hi - lo) * (H - T - B)  # noqa: E731
     o = [f'<svg class="mb-cv" viewBox="0 0 {W} {H}" role="img" aria-label="미국 국채 금리 곡선">']
     step = 0.25 if hi - lo < 1.2 else 0.5 if hi - lo < 3 else 1.0
@@ -247,12 +258,12 @@ def macro_board(d) -> str:
             else:
                 ch = (sub[-1] / sub[0] - 1) * 100
                 txt = f'{"▲" if ch > 0 else "▼" if ch < 0 else ""}{abs(ch):.1f}%'
-            per.append(f'<div class="mb-p" data-p="{k}"><em class="{_cls(ch, 0.05)}">{txt} <span class="mini">{lab}</span></em>{_area(sub)}</div>')
+            per.append(f'<div class="mb-p" data-p="{k}"><em class="{_cls(ch, 0.05)}">{txt} <span class="mini">{lab}</span></em>{_area(sub, fmt)}</div>')
         cards.append(f'<div class="mb-c"><span class="mb-n">{e(n)}</span><b>{fmt.format(cs[-1])}</b>{"".join(per)}</div>')
     seg = "".join(f'<button data-per="{k}" aria-pressed="{str(k == "q").lower()}">{lab}</button>' for k, lab, _ in PERS)
     js = "const c=this.closest('.mb');c.dataset.per=event.target.dataset.per;this.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===event.target))"
     right = (f'<div class="mb-r"><div class="mb-rh"><h3>달러·원자재·비트코인</h3><div class="seg mb-seg" onclick="if(event.target.dataset.per){{{js}}}">{seg}</div></div>'
-             f'<div class="mb-cs">{"".join(cards)}</div><p class="note">빨강은 그 기간에 오른 것, 파랑은 내린 것이에요. 금리는 bp(0.01%p) 단위예요.</p></div>') if cards else ""
+             f'<div class="mb-cs">{"".join(cards)}</div><p class="note">빨강은 그 기간에 오른 것, 파랑은 내린 것이에요. 점선은 기간 첫날 값, 점은 마지막 값이에요. 금리는 bp(0.01%p) 단위예요.</p></div>') if cards else ""
     return (f'<section class="card mb mbc" data-per="q"><div class="ch"><h2>금리·달러 한눈에</h2></div>'
             f'<div class="mb-g{" one" if not (left and right) else ""}">{left}{right}</div></section>')
 
@@ -267,6 +278,9 @@ def emove_card(d) -> str:
     X = max([x["em"] for x in up + done] + [abs(x.get("rx") or 0) for x in done] + [abs(x.get("last_rx") or 0) for x in up] + [5])
     X = min(X * 1.1, 35)
     pos = lambda v: 50 + max(-X, min(X, v)) / X * 50  # noqa: E731
+    gs = 5 if X <= 16 else 10
+    ticks = [k * gs for k in range(1, int(X // gs) + 1)]
+    grid = "".join(f'<i class="em-gl" style="left:{pos(v):.1f}%"></i><i class="em-gl" style="left:{pos(-v):.1f}%"></i>' for v in ticks)
 
     def track(x, rx=None, ghost=None):
         band = f'<i class="em-b" style="left:{pos(-x["em"]):.1f}%;width:{x["em"] / X * 100:.1f}%"></i>'
@@ -275,7 +289,7 @@ def emove_card(d) -> str:
             out = abs(rx) > x["em"]
             dot = f'<i class="em-d {"u" if rx >= 0 else "d"}{" out" if out else ""}" style="left:{pos(rx):.1f}%"></i>'
         gh = f'<i class="em-g" style="left:{pos(ghost):.1f}%" title="지난번 실제 {_sg(ghost)}"></i>' if ghost is not None else ""
-        return f'<div class="em-t"><i class="em-0"></i>{band}{gh}{dot}</div>'
+        return f'<div class="em-t">{grid}<i class="em-0"></i>{band}{gh}{dot}</div>'
 
     def name(x):
         return (f'<div class="em-n"><b>{e(x["t"])}</b><span>{e(names.get(x["t"], "")[:20])}</span></div>')
@@ -294,7 +308,8 @@ def emove_card(d) -> str:
         f'<div class="em-r" data-go-stock="{e(x["t"])}">{name(x)}<span class="em-w mini">{e(_md(x["d"]))}</span>{track(x, rx=x["rx"])}'
         f'<div class="em-v"><b class="{_cls(x["rx"])}">{_sg(x["rx"])}</b><span class="mini">예상 ±{x["em"]:.1f}%</span></div></div>'
         for x in done[:20])
-    axis = (f'<div class="em-ax mini"><span></span><span class="em-w"></span><div class="em-axl"><span>−{X:.0f}%</span><span>0</span><span>+{X:.0f}%</span></div><span></span></div>')
+    labs = "".join(f'<span style="left:{pos(v):.1f}%">{"+" if v > 0 else "−" if v < 0 else ""}{abs(v)}%</span>' for v in [-t for t in ticks[::-1]] + [0] + ticks)
+    axis = f'<div class="em-ax mini"><span></span><span class="em-w"></span><div class="em-axl">{labs}</div><span></span></div>'
     leg = ('<div class="em-leg mini"><span><i class="em-lb"></i>옵션이 예상한 폭</span><span><i class="em-lg"></i>지난번 실제</span>'
            '<span><i class="em-ld"></i>이번 실제</span><span><i class="em-lo"></i>예상 밖으로 나감</span></div>')
     return ('<div class="card em"><h2>옵션이 예상한 실적 움직임 <span>발표 직전 옵션 가격 기준</span></h2>' + leg
@@ -314,7 +329,7 @@ CSS_EXTRA = """
 .wk-t{background:#16202f;padding:12px 14px 8px;display:flex;flex-direction:column;gap:1px;min-width:0}
 .wk-tn{font-size:12px;color:#9fb3c8}.wk-t>b{font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .wk-t>b.up{color:#ff8a97}.wk-t>b.down{color:#7fa8ff}.wk-t em{font-style:normal;font-size:11.5px;color:#bcccdc}
-.wk-db{width:100%;max-width:150px;margin-top:6px}.wk-db .wk-ax{stroke:rgba(255,255,255,.25)}.wk-db rect.u{fill:#ff6b7c}.wk-db rect.d{fill:#6d9bff}.wk-db text{font-size:9px;fill:#9fb3c8}
+.wk-db{width:100%;max-width:220px;margin-top:8px}.wk-db .wk-ax{stroke:rgba(255,255,255,.3)}.wk-db rect.u{fill:#ff6b7c}.wk-db rect.d{fill:#6d9bff}.wk-db .wk-dl{font-size:11px;fill:#9fb3c8;font-weight:600}.wk-db .wk-dv{font-size:10.5px;fill:#e6edf5;font-weight:700}
 @media (max-width:760px){.wk-ts{grid-template-columns:repeat(2,minmax(0,1fr))}.wk-t:first-child{grid-column:1/-1}.wk-hero{padding:18px 16px 14px}.wk-hero h2{font-size:21px}}
 .wk-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px}
 @media (min-width:1000px){.wk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -352,6 +367,7 @@ CSS_EXTRA = """
 .mb h3{font-size:14.5px;margin:0 0 8px}.mb h3 .mini{font-weight:500;margin-left:6px}
 .mb-cv{display:block;width:100%}.mb-cv .gl{stroke:var(--line)}.mb-cv .gt{font-size:12px;fill:var(--ink2)}.mb-cv .vt{font-size:12.5px;font-weight:700;fill:var(--ink)}
 .mb-cv path{fill:none;stroke-linejoin:round;stroke-linecap:round}.mb-cv .c-n{stroke:var(--accent);stroke-width:3}.mb-cv .c-m{stroke:#8a93a3;stroke-width:1.8;stroke-dasharray:5 4}.mb-cv .c-y{stroke:#c9d0db;stroke-width:1.8}
+@media (min-width:1000px){.mb-cv .gt{font-size:9.5px}.mb-cv .vt{font-size:10px}}
 .mb-cv .dt{fill:var(--accent);stroke:var(--surface);stroke-width:2}
 .mb-leg{display:flex;gap:14px;font-size:12.5px;color:var(--ink2);margin-bottom:2px}.mb-leg span{display:inline-flex;align-items:center;gap:6px}.mb-leg i{width:16px;height:3px;border-radius:2px;display:inline-block}
 .mb-leg i.c-n{background:var(--accent)}.mb-leg i.c-m{background:#8a93a3}.mb-leg i.c-y{background:#c9d0db}
@@ -363,20 +379,22 @@ CSS_EXTRA = """
 .mb-n{font-size:12px;color:var(--ink2)}.mb-c>b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mb-p{display:none}.mb[data-per=m] .mb-p[data-p=m],.mb[data-per=q] .mb-p[data-p=q],.mb[data-per=y] .mb-p[data-p=y]{display:block}
 .mb-p em{font-style:normal;font-weight:700;font-size:12.5px}.mb-p em.flat{color:var(--ink2)}
-.mb-sp{display:block;width:100%;height:40px;margin-top:4px}.mb-sp .ln{fill:none;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.mb-sp{display:block;width:100%;height:auto;margin-top:6px;overflow:visible}.mb-sp .ln{fill:none;stroke-width:2;stroke-linejoin:round}.mb-sp .bs{stroke:#b9c1cd;stroke-dasharray:3 3}.mb-sp .pt{stroke:#fff;stroke-width:2}.mb-sp.u .pt{fill:var(--up)}.mb-sp.d .pt{fill:var(--down)}
+.mb-hl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:11px;color:var(--ink2);margin-top:3px;font-variant-numeric:tabular-nums}
 .mb-sp.u .ln{stroke:var(--up)}.mb-sp.d .ln{stroke:var(--down)}.mb-sp.u .ar{fill:var(--up-soft)}.mb-sp.d .ar{fill:var(--down-soft)}
 /* 실적 예상 변동폭 */
-.em-r{display:grid;grid-template-columns:minmax(0,150px) 64px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.em-r{display:grid;grid-template-columns:minmax(0,150px) 64px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .em-n{display:flex;flex-direction:column;min-width:0}.em-n b{font-size:14px}.em-n span{font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .em-w{line-height:1.3}
-.em-t{position:relative;height:22px}.em-t i{position:absolute;top:50%;transform:translateY(-50%)}
-.em-0{left:50%;width:1px;height:22px;background:var(--line)}
-.em-b{height:12px;border-radius:6px;background:linear-gradient(90deg,#dfe4ec,#eef1f5 50%,#dfe4ec);border:1px solid #cfd6e0}
+.em-t{position:relative;height:26px}.em-t i{position:absolute;top:50%;transform:translateY(-50%)}
+.em-0{left:50%;width:2px;height:26px;background:#c3cad6;margin-left:-1px}
+.em-b{height:14px;border-radius:7px;background:linear-gradient(90deg,#dfe4ec,#eef1f5 50%,#dfe4ec);border:1px solid #cfd6e0}
 .em-g{width:10px;height:10px;border-radius:50%;border:2px solid #5b6576;background:var(--surface);margin-left:-5px}
 .em-d{width:12px;height:12px;border-radius:50%;margin-left:-6px;border:2px solid var(--surface)}.em-d.u{background:var(--up)}.em-d.d{background:var(--down)}
 .em-d.out{width:14px;height:14px;margin-left:-7px;border:3px solid #141a24}
 .em-v{text-align:right;display:flex;flex-direction:column;white-space:nowrap}.em-v b{font-variant-numeric:tabular-nums}
-.em-ax{display:grid;grid-template-columns:minmax(0,150px) 64px minmax(0,1fr) 92px;gap:10px}.em-axl{display:flex;justify-content:space-between}
+.em-ax{display:grid;grid-template-columns:minmax(0,150px) 64px minmax(0,1fr) 92px;gap:10px;margin-top:4px}.em-axl{position:relative;height:16px}.em-axl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.em-gl{width:1px;height:26px;background:#eef1f5}
 .em-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:-2px 0 4px}.em-leg span{display:inline-flex;align-items:center;gap:6px}.em-leg i{display:inline-block;border-radius:50%}
 .em-lb{width:22px;height:9px;border-radius:5px!important;background:#e6eaf0;border:1px solid #cfd6e0}.em-lg{width:9px;height:9px;border:2px solid #5b6576}.em-ld{width:10px;height:10px;background:var(--up)}.em-lo{width:10px;height:10px;background:var(--up);border:3px solid #141a24}
 .em-sum{font-size:14px;margin:4px 0 10px}.em-sb{height:8px;border-radius:4px;background:var(--track);overflow:hidden;margin-top:6px}.em-sb i{display:block;height:100%;background:#141a24}
