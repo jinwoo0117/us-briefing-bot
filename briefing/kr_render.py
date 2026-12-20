@@ -122,10 +122,21 @@ def overnight_card(d) -> str:
             '<p class="note">한국 장은 전날 밤 미국 장, 특히 반도체 지수의 영향을 많이 받아요.</p></section>')
 
 
-def flow_bars(t) -> str:
-    m = max(abs(t["frg"]), abs(t["inst"]), abs(t["ind"]), 1)
+WHO = (("frg", "외국인", "#0b7a70"), ("inst", "기관", "#e8930c"), ("ind", "개인", "#8a94a6"), ("prog", "프로그램", "#6d4bd8"))
+MKTS = (("kospi", "코스피"), ("kosdaq", "코스닥"))
+
+
+def flow_series(d, key) -> list[dict]:
+    """한 시장의 날짜별 수급 (최근 날짜부터): 외국인·기관·개인 + 프로그램 전체 순매수."""
+    pg = {r["date"]: r for r in (d.get("program") or {}).get(key) or []}
+    return [{**r, "prog": (pg.get(r["date"]) or {}).get("tot")} for r in (d.get("flows") or {}).get(key) or []]
+
+
+def flow_bars(t, keys=WHO) -> str:
+    vals = [(nm, t.get(k)) for k, nm, _ in keys if t.get(k) is not None]
+    m = max([abs(v) for _, v in vals] + [1])
     out = []
-    for name, v in (("외국인", t["frg"]), ("기관", t["inst"]), ("개인", t["ind"])):
+    for name, v in vals:
         w = abs(v) / m * 50
         pos = f"left:50%;width:{w:.1f}%;background:var(--up)" if v >= 0 else f"right:50%;width:{w:.1f}%;background:var(--down)"
         out.append(f'<div class="flowbar"><span>{name}</span><div class="tr"><i style="{pos}"></i></div>'
@@ -134,15 +145,14 @@ def flow_bars(t) -> str:
 
 
 def flows_card(d) -> str:
-    fl = d.get("flows") or {}
     body = ""
-    for key, name in (("kospi", "코스피"), ("kosdaq", "코스닥")):
-        x = fl.get(key) or []
+    for key, name in MKTS:
+        x = flow_series(d, key)
         if x:
             body += f'<h3>{name} <span class="mini">{e(x[0]["date"][5:].replace("-", "/"))}</span></h3>{flow_bars(x[0])}'
-    return (f'<section class="card thc"><div class="ch"><h2>오늘 누가 샀나</h2><button class="lk" onclick="openTab(\'flows\',true)">10일 흐름 ›</button></div>'
+    return (f'<section class="card thc"><div class="ch"><h2>오늘 누가 샀나</h2><button class="lk" onclick="openTab(\'flows\',true)">수급 자세히 ›</button></div>'
             f'{body or none_or_fail(d, "투자자 매매(코스피)", "자료가 없어요.")}'
-            '<p class="note">순매수 = 산 금액 − 판 금액 (억 원). 빨강은 많이 산 것, 파랑은 많이 판 것이에요.</p></section>')
+            '<p class="note">순매수 = 산 금액 − 판 금액 (억 원). 빨강은 많이 산 것, 파랑은 많이 판 것이에요. 프로그램은 컴퓨터가 정해진 규칙으로 한꺼번에 사고파는 주문이에요.</p></section>')
 
 
 def movers_card(d, n=5) -> str:
@@ -218,12 +228,167 @@ def panel_themes(d) -> str:
             f'<div class="card"><h2>테마 안 종목</h2>{tbl}<p class="note">테마 수익률은 안의 종목 등락률을 똑같은 비중으로 평균한 값이에요. 1주·1달을 같이 보면 돈이 어느 테마로 옮겨 가는지 알 수 있어요. 종목 묶음은 config.yaml의 kr.themes에서 바꿀 수 있어요.</p></div>')
 
 
-def deals_html(d, who) -> str:
-    dl = d.get("deals") or {}
-    li = lambda rs: "".join(f'<a class="mv" href="https://m.stock.naver.com/domestic/stock/{r["code"]}/total" target="_blank" rel="noopener"><span class="mv-n"><b>{e(r["name"])}</b></span>'  # noqa: E731
-                            f'<span class="v">{r["amt"]:,.0f}억</span></a>' for r in rs) or '<p class="empty">자료가 없어요.</p>'
-    return (f'<div class="pair"><div><h3 class="up">많이 산 종목</h3>{li(dl.get(who + "_buy") or [])}</div>'
-            f'<div><h3 class="down">많이 판 종목</h3>{li(dl.get(who + "_sell") or [])}</div></div>')
+def deals_html(d, key, who) -> str:
+    dl = ((d.get("deals") or {}).get(key) or {})
+    def li(rs, side):
+        if not rs:
+            return '<p class="empty">자료가 없어요.</p>'
+        m = max(r["amt"] for r in rs) or 1
+        return "".join(f'<a class="dl" href="https://m.stock.naver.com/domestic/stock/{e(r["code"])}/total" target="_blank" rel="noopener">'
+                       f'<span class="r">{i + 1}</span><b>{e(r["name"])}</b><span class="g"><i class="{side}" style="width:{r["amt"] / m * 100:.0f}%"></i></span>'
+                       f'<span class="v">{r["amt"]:,.0f}억</span></a>' for i, r in enumerate(rs[:10]))
+    return (f'<div class="pair"><div><h3 class="up">많이 산 종목</h3>{li(dl.get(who + "_buy") or [], "u")}</div>'
+            f'<div><h3 class="down">많이 판 종목</h3>{li(dl.get(who + "_sell") or [], "d")}</div></div>')
+
+
+def _streak(vals) -> str:
+    """최근부터 같은 방향이 며칠째인지: '3일 연속 순매수'."""
+    if not vals or vals[0] in (None, 0):
+        return ""
+    sg, n = vals[0] > 0, 0
+    for v in vals:
+        if v is None or (v > 0) != sg or v == 0:
+            break
+        n += 1
+    return f'{n}일 연속 {"순매수" if sg else "순매도"}' if n >= 2 else ("순매수로 돌아섬" if sg else "순매도로 돌아섬") if len(vals) > 1 and vals[1] is not None and (vals[1] > 0) != sg else ""
+
+
+def _mini_bars(vals, color, w=150, h=34) -> str:
+    """최근 20일 막대 (왼쪽이 오래된 날). 위는 순매수, 아래는 순매도."""
+    v = [x or 0 for x in vals[:20]][::-1]
+    if not v:
+        return ""
+    m, bw = max(abs(x) for x in v) or 1, w / len(v)
+    bars = "".join(f'<rect x="{i * bw + 1:.1f}" y="{h / 2 - max(x, 0) / m * h / 2:.1f}" width="{max(bw - 2, 1):.1f}" height="{max(abs(x) / m * h / 2, .8):.1f}" rx="1" '
+                   f'fill="{"var(--up)" if x >= 0 else "var(--down)"}" opacity="{.45 + .55 * (i == len(v) - 1)}"/>' for i, x in enumerate(v))
+    return f'<svg class="mb" viewBox="0 0 {w} {h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="{w}" y1="{h / 2}" y2="{h / 2}" stroke="var(--line)"/>{bars}</svg>'
+
+
+def who_tiles(x) -> str:
+    """외국인·기관·개인·프로그램 네 칸: 오늘, 5일·20일 합, 연속 며칠, 20일 막대."""
+    out = []
+    for k, nm, col in WHO:
+        vals = [r.get(k) for r in x]
+        if vals[0] is None:
+            continue
+        s5, s20 = sum(v or 0 for v in vals[:5]), sum(v or 0 for v in vals[:20])
+        c = "up" if vals[0] > 0 else "down" if vals[0] < 0 else ""
+        out.append(f'<div class="wt"><div class="wt-h"><i style="background:{col}"></i>{nm}</div><div class="sk">{_streak(vals) or "&nbsp;"}</div>'
+                   f'<div class="wt-v {c}">{eok(vals[0])}</div>{_mini_bars(vals, col)}'
+                   f'<div class="wt-s"><span>5일 <b class="{"up" if s5 > 0 else "down"}">{eok(s5)}</b></span><span>20일 <b class="{"up" if s20 > 0 else "down"}">{eok(s20)}</b></span></div></div>')
+    return f'<div class="wts">{"".join(out)}</div>'
+
+
+def cum_chart(x, W=560, H=240) -> str:
+    """누적 순매수 선 (최근 30거래일, 왼쪽이 오래된 날)."""
+    x = x[:30][::-1]
+    if len(x) < 2:
+        return ""
+    lines, ends = [], []
+    series = []
+    for k, nm, col in WHO:
+        if x[-1].get(k) is None:
+            continue
+        acc, ys = 0, []
+        for r in x:
+            acc += r.get(k) or 0
+            ys.append(acc)
+        series.append((nm, col, ys))
+    lo, hi = min(min(s[2]) for s in series + [("", "", [0])]), max(max(s[2]) for s in series + [("", "", [0])])
+    hi, lo = hi + (hi - lo) * .08 + 1, lo - (hi - lo) * .08 - 1
+    L, R, T, B = 6, 104, 12, 24
+    X = lambda i: L + i * (W - L - R) / (len(x) - 1)  # noqa: E731
+    Y = lambda v: T + (hi - v) / (hi - lo) * (H - T - B)  # noqa: E731
+    grid = f'<line x1="{L}" x2="{W - R}" y1="{Y(0):.1f}" y2="{Y(0):.1f}" stroke="var(--ink2)" stroke-opacity=".35" stroke-dasharray="3 3"/>'
+    for nm, col, ys in series:
+        pts = " ".join(f"{X(i):.1f},{Y(v):.1f}" for i, v in enumerate(ys))
+        lines.append(f'<polyline points="{pts}" fill="none" stroke="{col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'
+                     f'<circle cx="{X(len(ys) - 1):.1f}" cy="{Y(ys[-1]):.1f}" r="3.5" fill="{col}"/>')
+        ends.append([Y(ys[-1]), nm, col, ys[-1]])
+    ends.sort()  # 끝 이름표가 겹치지 않게 아래로 밀어 냄
+    for i in range(1, len(ends)):
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 16)
+    labels = "".join(f'<text x="{W - R + 8}" y="{y + 4:.1f}" font-size="13" font-weight="700" fill="{col}">{nm} {eok(v)}</text>' for y, nm, col, v in ends)
+    ticks = "".join(f'<text x="{X(i):.1f}" y="{H - 6}" font-size="12.5" text-anchor="middle" fill="var(--ink2)">{int(x[i]["date"][5:7])}/{int(x[i]["date"][8:])}</text>'
+                    for i in range(0, len(x), max(1, len(x) // 6)))
+    return f'<svg class="cum" viewBox="0 0 {W} {H}" role="img" aria-label="누적 순매수">{grid}{"".join(lines)}{labels}{ticks}</svg>'
+
+
+INST = (("pension", "연기금"), ("fin", "금융투자"), ("trust", "투신"), ("ins", "보험"), ("bank", "은행"), ("etcfin", "기타금융"), ("corp", "기타법인"))
+
+
+def inst_card(x) -> str:
+    if not x or x[0].get("pension") is None:
+        return ""
+    body = ""
+    for i, (n, nm) in enumerate(((1, "오늘"), (5, "5일 합"), (20, "20일 합"))):
+        t = {k: sum(r.get(k) or 0 for r in x[:n]) for k, _ in INST}
+        body += f'<div data-ip="{n}"{"" if i == 0 else " hidden"}>{flow_bars(t, [(k, nm2, "") for k, nm2 in INST])}</div>'
+    seg = "".join(f'<button data-ipb="{n}" aria-pressed="{str(i == 0).lower()}">{nm}</button>' for i, (n, nm) in enumerate(((1, "오늘"), (5, "5일"), (20, "20일"))))
+    return (f'<div class="card"><h2>기관 속을 보면</h2><div class="seg">{seg}</div>{body}'
+            '<p class="note">기관 = 연기금(국민연금 등) + 금융투자(증권사) + 투신(펀드) + 보험 + 은행 + 기타금융. 연기금은 길게 보고 사는 돈이라 '
+            '며칠씩 이어서 사면 눈여겨볼 만해요. 금융투자는 선물·옵션과 묶인 매매(차익거래)가 많아 하루하루 크게 흔들려요. 기타법인은 일반 회사예요.</p></div>')
+
+
+def prog_card(d, key) -> str:
+    p = ((d.get("program") or {}).get(key) or [])[:20]
+    if not p:
+        return ""
+    t = p[0]
+    v = p[::-1]
+    W, H, T, B = 1100, 190, 10, 22
+    m = max(max(abs(r["arb"]) + abs(r["non"]) for r in v), 1)
+    mid, bw = T + (H - T - B) / 2, (W - 10) / len(v)
+    sc = lambda a: a / m * (H - T - B) / 2  # noqa: E731
+    bars = ""
+    for i, r in enumerate(v):
+        x0 = 5 + i * bw + bw * .18
+        # 비차익을 먼저, 그 위(같은 방향)에 차익을 쌓음
+        y_pos, y_neg = mid, mid
+        for k, col in (("non", "#6d4bd8"), ("arb", "#b9a6f3")):
+            a = r[k] or 0
+            h = abs(sc(a))
+            if a >= 0:
+                y_pos -= h; y = y_pos
+            else:
+                y = y_neg; y_neg += h
+            bars += f'<rect x="{x0:.1f}" y="{y:.1f}" width="{bw * .64:.1f}" height="{max(h, .6):.1f}" rx="1.5" fill="{col}"><title>{r["date"][5:]} {"차익" if k == "arb" else "비차익"} {eok(a)}</title></rect>'
+    # 날짜 글자는 그림 밖 HTML로 (그림은 화면 폭에 맞춰 늘어나도 글자는 그대로)
+    ticks = "".join(f'<span style="left:{(5 + i * bw + bw * .5) / W * 100:.1f}%">{int(r["date"][5:7])}/{int(r["date"][8:])}</span>'
+                    for i, r in enumerate(v) if i % 4 == (len(v) - 1) % 4)
+    svg = (f'<svg class="prg" viewBox="0 0 {W} {H - B}" preserveAspectRatio="none" role="img" aria-label="프로그램 순매수">'
+           f'<line x1="0" x2="{W}" y1="{mid}" y2="{mid}" stroke="var(--ink2)" stroke-opacity=".35" vector-effect="non-scaling-stroke"/>{bars}</svg><div class="prg-x">{ticks}</div>')
+    return (f'<div class="card full"><h2>프로그램 매매 <span>{e(t["date"][5:].replace("-", "/"))}</span></h2>'
+            f'{flow_bars(t, (("tot", "전체", ""), ("non", "비차익", ""), ("arb", "차익", "")))}'
+            f'<div class="lg2"><span><i style="background:#6d4bd8"></i>비차익</span><span><i style="background:#b9a6f3"></i>차익</span><span>최근 {len(v)}거래일 · 위는 순매수, 아래는 순매도</span></div>{svg}'
+            '<p class="note">프로그램 매매는 컴퓨터가 정해진 규칙으로 여러 종목을 한꺼번에 사고파는 주문이에요. 비차익은 주로 외국인·기관이 지수 바구니를 통째로 사고파는 것이라 '
+            '외국인 수급과 방향이 비슷하게 움직여요. 차익은 선물과 현물의 가격 차이를 노리는 매매라 선물옵션 만기일 근처에 크게 나와요.</p></div>')
+
+
+def panel_flows(d) -> str:
+    seg = "".join(f'<button data-km="{k}" aria-pressed="{str(i == 0).lower()}">{nm}</button>' for i, (k, nm) in enumerate(MKTS))
+    ai = (d.get("ai") or {}).get("foreign")
+    out = f'<div class="km-bar"><div class="seg wide">{seg}</div></div>' + (f'<div class="card aiq"><h2>AI 해석</h2><p>{e(ai)}</p></div>' if ai else "")
+    for key, name in MKTS:
+        x = flow_series(d, key)
+        blk = ""
+        if not x:
+            blk = f'<div class="card"><h2>{name}</h2>{none_or_fail(d, f"투자자 매매({name})", "자료가 없어요.")}</div>'
+        else:
+            rows = "".join(f'<tr><td>{e(r["date"][5:].replace("-", "/"))}</td>' +
+                           "".join(f'<td class="r {"up" if (r.get(k) or 0) > 0 else "down" if (r.get(k) or 0) < 0 else ""}">{eok(r.get(k))}</td>'
+                                   for k in ("frg", "inst", "ind", "prog", "pension", "fin")) + "</tr>" for r in x[:30])
+            blk = (f'<div class="card full"><div class="ch"><h2>{name} 수급 한눈에</h2><span class="mini">{e(x[0]["date"][5:].replace("-", "/"))} · 억 원</span></div>{who_tiles(x)}</div>'
+                   f'<div class="card"><h2>누가 계속 사고 있나 <span>최근 {min(len(x), 30)}거래일 누적</span></h2>{cum_chart(x)}'
+                   '<p class="note">날마다 순매수를 더해 간 선이에요. 선이 오른쪽 위로 가면 그 투자자가 꾸준히 사는 중, 아래로 가면 꾸준히 파는 중이에요. '
+                   '외국인 선과 지수가 같이 움직일 때가 많아요.</p>'
+                   f'<details class="more"><summary>날짜별 표</summary><div class="scroll"><table class="tbl"><tr><th>날짜</th><th class="r">외국인</th><th class="r">기관</th><th class="r">개인</th>'
+                   f'<th class="r">프로그램</th><th class="r">연기금</th><th class="r">금융투자</th></tr>{rows}</table></div></details></div>'
+                   f'{inst_card(x)}{prog_card(d, key)}')
+        blk += (f'<div class="card"><h2>외국인 순매매 상위 <span>{name}</span></h2>{deals_html(d, key, "frg")}</div>'
+                f'<div class="card"><h2>기관 순매매 상위 <span>{name}</span></h2>{deals_html(d, key, "inst")}</div>')
+        out += f'<div class="kmb" data-kmp="{key}"{"" if key == "kospi" else " hidden"}>{blk}</div>'
+    return out + '<p class="note">단위는 억 원이에요. 출처: 네이버 증권 투자자별 매매동향·프로그램 매매동향·순매매 상위. 장이 끝난 뒤 확정값 기준이에요.</p>'
 
 
 def panel_market(d) -> str:
@@ -240,27 +405,6 @@ def panel_heatmap() -> str:
             '<div class="hm" id="hm"></div><div class="scalebar" id="hm-scale"></div><p class="sub" id="hm-sum"></p></div>'
             '<div class="card"><div class="pair" id="hm-top"></div>'
             '<p class="note">네모 크기는 시가총액, 색은 등락률이에요 (빨강 상승, 파랑 하락). 네모를 누르면 네이버 증권이 열려요.</p></div>')
-
-
-def panel_flows(d) -> str:
-    fl = d.get("flows") or {}
-    out = ""
-    for key, name in (("kospi", "코스피"), ("kosdaq", "코스닥")):
-        x = fl.get(key) or []
-        if not x:
-            out += f'<div class="card"><h2>{name}</h2>{none_or_fail(d, f"투자자 매매({name})", "자료가 없어요.")}</div>'
-            continue
-        tot = {k: sum(r[k] for r in x) for k in ("frg", "inst", "ind")}
-        rows = "".join(f'<tr><td>{e(r["date"][5:].replace("-", "/"))}</td>' +
-                       "".join(f'<td class="r {"up" if r[k] > 0 else "down" if r[k] < 0 else ""}">{eok(r[k])}</td>' for k in ("frg", "inst", "ind")) + "</tr>" for r in x)
-        out += (f'<div class="card"><h2>{name} 투자자별 순매수</h2><h3>최근 {len(x)}거래일 합계</h3>{flow_bars(tot)}'
-                f'<div class="fl-chart" data-flow="{key}"></div>'
-                f'<details class="more"><summary>날짜별 표</summary><div class="scroll"><table class="tbl"><tr><th>날짜</th><th class="r">외국인</th><th class="r">기관</th><th class="r">개인</th></tr>{rows}</table></div></details></div>')
-    ai = (d.get("ai") or {}).get("foreign")
-    out = ((f'<div class="card"><h2>AI 해석</h2><p>{e(ai)}</p></div>' if ai else "") + out +
-           f'<div class="card"><h2>외국인 순매매 상위 <span>코스피</span></h2>{deals_html(d, "frg")}</div>'
-           f'<div class="card"><h2>기관 순매매 상위 <span>코스피</span></h2>{deals_html(d, "inst")}</div>')
-    return out + '<p class="note">단위는 억 원이에요. 출처: 네이버 증권 투자자별 매매동향·순매매 상위. 기관은 금융투자·보험·투신·연기금 등을 모두 더한 값이에요.</p>'
 
 
 def panel_rank() -> str:
@@ -353,6 +497,8 @@ function drawRank(){const q=($('#rk-q').value||'').trim();let rs=UNI.filter(r=>(
 $$('[data-rm]').forEach(b=>b.onclick=()=>{rkM=b.dataset.rm;$$('[data-rm]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRank();});
 $$('[data-rs]').forEach(b=>b.onclick=()=>{rkS=b.dataset.rs;$$('[data-rs]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRank();});
 $('#rk-q').addEventListener('input',drawRank);
+$$('[data-km]').forEach(b=>b.onclick=()=>{$$('[data-km]').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('[data-kmp]').forEach(x=>x.hidden=x.dataset.kmp!==b.dataset.km);});
+$$('[data-ipb]').forEach(b=>b.onclick=()=>{const box=b.closest('.card');box.querySelectorAll('[data-ipb]').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelectorAll('[data-ip]').forEach(x=>x.hidden=x.dataset.ip!==b.dataset.ipb);});
 $$('[data-tk]').forEach(b=>b.onclick=()=>{$$('[data-tk]').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('[data-tkp]').forEach(x=>x.hidden=x.dataset.tkp!==b.dataset.tk);});
 // 공시: 중요만 / 전체
 $$('[data-fi]').forEach(b=>b.onclick=()=>{const imp=b.dataset.fi==='1';$$('[data-fi]').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('#fil li').forEach(li=>li.hidden=imp&&li.dataset.imp!=='1');});
@@ -364,7 +510,7 @@ openTab(location.hash.slice(1)||'market');
 
 def render_kr(d: dict) -> str:
     probs = d.get("problems") or []
-    foot = ('<p class="note">출처: 야후파이낸스(지수·환율·주가), 네이버 증권(시가총액 순위·투자자별 매매), 금융감독원 DART(공시), 각 언론사 RSS.</p>' +
+    foot = ('<p class="note">출처: 야후파이낸스(지수·환율·주가), 네이버 증권(시가총액 순위·투자자별·프로그램 매매), 금융감독원 DART(공시), 각 언론사 RSS.</p>' +
             (f'<details class="more"><summary>수집하지 못한 자료 {len(probs)}건</summary><ul class="note">' + "".join(f"<li>{e(p)}</li>" for p in probs) + "</ul></details>"
              if probs else '<p class="note">모든 자료를 정상으로 가져왔어요.</p>') + f'<p class="note"><b>{DISCLAIMER}</b></p>')
     uni = [{k: r.get(k) for k in ("t", "n", "m", "c", "tv", "p", "ch", "w", "m1", "ytd")} for r in d.get("stocks", [])]
@@ -388,7 +534,7 @@ def render_kr(d: dict) -> str:
             '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" href="icons/icon-192.png">'
             + ("" if d.get("demo_noauto") else market_autopick("kr")) +
             f'<title>국내증시 브리핑 {e(d.get("market_date"))}</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="{FONT}">')
-    page = (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}{CSS_EXTRA}</style></head><body data-tab="market">'
+    page = (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}{CSS_EXTRA}</style></head><body class="kr" data-tab="market">'
             '<header class="appbar"><div class="wrap"><button class="brand" onclick="openTab(\'market\',true)">국장 브리핑</button>'
             f'<span class="asof">{e((d.get("market_date") or "")[5:].replace("-", "."))} 마감</span>{market_switch("kr")}<nav class="tabs" aria-label="메뉴">{menu(False)}</nav></div></header>'
             f'<main class="wrap">{subnav}{panels}</main><footer class="wrap">{foot}</footer>'

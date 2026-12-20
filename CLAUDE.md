@@ -51,6 +51,7 @@ python3 -m briefing.kr_main --demo               # 국내증시 페이지 가짜
 - 자동 실행: `briefing.yml`(화~토 06:40), `premarket.yml`(평일 22:00), `alerts.yml`(정규장 30분마다), `options-now.yml`(직접 누를 때). 봇이 커밋을 push하므로 내 작업을 push하기 전에 `git pull --rebase`
 
 - 국내증시 페이지(`docs/kr.html`): `kr.py`(수집: 야후 지수·주가, 네이버 시가총액 순위·투자자별 매매·외국인/기관 순매매 상위, DART 공시는 `DART_API_KEY` 있을 때만, 국내 RSS, AI 해석) → `kr_render.py`(화면, 히트맵·지수 차트 JS는 `app_js.py`에서 잘라 씀) → `kr_main.py`(실행·텔레그램). 설정은 `config.yaml`의 `kr:`(테마·기본 종목·중요 공시 낱말·telegram). 자동 실행 `kr-briefing.yml`(평일 16:05)
+- 국장 수급(Smart Money): `kr.investor_flows`(외국인·기관·개인 + 기관 안 연기금·금융투자·투신 등, 3쪽 ≈ 30거래일), `kr.program_flows`(프로그램 차익·비차익), 순매매 상위는 코스피·코스닥 둘 다(`d['deals'][시장]`). 화면은 `kr_render.panel_flows`(네 칸 요약·누적 선·기관 속·프로그램 막대)
 - 국내증시 메뉴는 `kr_render.GROUPS`(미국처럼 영어 크게 + 한글 작게: Market·Stocks·Smart Money(외국인·기관)·Insights(뉴스·공시)). 네이버를 못 받으면 `config.kr.fallback_stocks` + 야후 시가총액(`kr._yahoo_caps`)으로 히트맵을 그림
 - 미국/국내 전환 버튼: `render_html.market_switch`, 처음 열 때 한국 시간 6~18시는 국내, 밤은 미국으로 자동(`market_autopick`, 이번 방문 동안 한 번만). 미국 페이지는 `docs/kr.html`이 있을 때만 버튼을 보여 줌(`has_kr`)
 

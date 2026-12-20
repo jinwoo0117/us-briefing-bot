@@ -729,3 +729,35 @@ a.mv{color:inherit;text-decoration:none}
 @media (min-width:1000px){.home .aic{grid-column:span 8}}a.lk{text-decoration:none}
 
 """
+
+# 국장 수급 화면 (외국인·기관·개인·프로그램)
+CSS += """
+.km-bar{margin-bottom:12px}.km-bar .seg{margin:0;max-width:360px}
+.kr #p-flows.on{columns:auto}
+.kmb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.kmb[hidden]{display:none}
+.kmb>.card{margin:0}.kmb>.full{grid-column:1/-1}.kr #p-flows .aiq{margin-bottom:14px}
+@media (max-width:860px){.kmb{grid-template-columns:minmax(0,1fr)}}
+.wts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.wts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wt{background:var(--sunk);border-radius:14px;padding:12px 14px}
+.wt-h{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--ink2)}
+.wt-h i{width:8px;height:8px;border-radius:50%;flex:none}
+.wt .sk{font-size:11.5px;font-weight:600;color:var(--ink2);margin-top:2px;white-space:nowrap}
+.wt-v{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.wt-v.up{color:var(--up-text)}.wt-v.down{color:var(--down-text)}
+.wt .mb{width:100%;height:34px;display:block}
+.wt-s{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:12px;color:var(--ink2);margin-top:6px;white-space:nowrap}
+.wt-s b{font-weight:700}.wt-s b.up{color:var(--up-text)}.wt-s b.down{color:var(--down-text)}
+svg.cum{width:100%;height:auto;display:block;margin-top:6px}
+svg.prg{width:100%;height:170px;display:block;margin-top:8px}@media (max-width:640px){svg.prg{height:130px}}
+.prg-x{position:relative;height:18px;font-size:11.5px;color:var(--ink2)}.prg-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.lg2{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin-top:10px}
+.lg2 i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+a.dl{display:grid;grid-template-columns:18px minmax(0,1fr) 64px 64px;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
+a.dl .r{font-size:12px;color:var(--ink2);text-align:right}
+a.dl b{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+a.dl .g{height:6px;background:var(--track);border-radius:3px;overflow:hidden}a.dl .g i{display:block;height:100%;border-radius:3px}
+a.dl .g i.u{background:var(--up)}a.dl .g i.d{background:var(--down)}
+a.dl .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.aiq p{margin:0}
+"""

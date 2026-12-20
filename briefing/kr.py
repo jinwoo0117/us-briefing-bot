@@ -57,23 +57,59 @@ def top_stocks(mkt: str, n: int) -> list[dict]:
     return out[:n]
 
 
-def investor_flows(sosok: str) -> list[dict]:
-    """네이버 '투자자별 매매동향' 표 (단위: 억 원). sosok: 01 코스피, 02 코스닥. 최근 날짜부터."""
-    html = http_get(FLOW.format(day=now_kst().strftime("%Y%m%d"), sosok=sosok), headers={"Referer": "https://finance.naver.com/"})
-    html.encoding = "euc-kr"
-    soup = BeautifulSoup(html.text, "lxml")
+# 투자자별 매매동향 표의 열 순서 (네이버): 개인, 외국인, 기관계, 금융투자, 보험, 투신(사모), 은행, 기타금융, 연기금 등, 기타법인
+FLOW_COLS = ["ind", "frg", "inst", "fin", "ins", "trust", "bank", "etcfin", "pension", "corp"]
+# 프로그램 매매동향 표: 차익(매수·매도·순매수), 비차익(매수·매도·순매수), 전체(매수·매도·순매수)
+PROG = "https://finance.naver.com/sise/programDealTrendDay.naver?bizdate={day}&sosok={sosok}&page={page}"
+
+
+def _day_rows(url: str, pages: int = 3) -> list[tuple[str, list]]:
+    """네이버 일별 표(날짜 YY.MM.DD + 숫자 칸들)를 여러 쪽 읽어 [(날짜, [숫자...])]로. 최근 날짜부터."""
+    out, seen = [], set()
+    for page in range(1, pages + 1):
+        r = http_get(url.format(day=now_kst().strftime("%Y%m%d"), page=page), headers={"Referer": "https://finance.naver.com/"})
+        r.encoding = "euc-kr"
+        for tr in BeautifulSoup(r.text, "lxml").select("tr"):
+            tds = [td.get_text(strip=True) for td in tr.find_all("td")]
+            if len(tds) < 4 or not re.fullmatch(r"\d{2}\.\d{2}\.\d{2}", tds[0]):
+                continue
+            day = "20" + tds[0].replace(".", "-")
+            if day in seen:
+                continue
+            seen.add(day)
+            out.append((day, [_n(x) for x in tds[1:]]))
+    return out
+
+
+def investor_flows(sosok: str, pages: int = 3) -> list[dict]:
+    """네이버 '투자자별 매매동향' (단위: 억 원). sosok: 01 코스피, 02 코스닥. 최근 날짜부터 약 30거래일.
+    외국인·기관·개인에 더해 기관 안(금융투자·연기금·투신 …)과 기타법인도 담음."""
     out = []
-    for tr in soup.select("tr"):
-        tds = [td.get_text(strip=True) for td in tr.find_all("td")]
-        if len(tds) < 4 or not re.fullmatch(r"\d{2}\.\d{2}\.\d{2}", tds[0]):
+    for day, v in _day_rows(FLOW.replace("&sosok={sosok}", f"&sosok={sosok}") + "&page={page}", pages):
+        if len(v) < 3 or None in v[:3]:
             continue
-        v = [_n(x) for x in tds[1:4]]
-        if None in v:
-            continue
-        out.append({"date": "20" + tds[0].replace(".", "-"), "ind": v[0], "frg": v[1], "inst": v[2]})
+        out.append({"date": day, **{k: x for k, x in zip(FLOW_COLS, v) if x is not None}})
     if not out:
         raise RuntimeError("투자자별 매매 표를 찾지 못했어요")
-    return out[:10]
+    return out
+
+
+def program_flows(sosok: str, pages: int = 3) -> list[dict]:
+    """네이버 '프로그램 매매동향' 순매수 (억 원): 차익(arb)·비차익(non)·전체(tot). 최근 날짜부터."""
+    rows = _day_rows(PROG.replace("{sosok}", sosok), pages)
+    out = []
+    for day, v in rows:
+        if len(v) < 9 or v[2] is None or v[5] is None or v[8] is None:
+            continue
+        out.append({"date": day, "arb": v[2], "non": v[5], "tot": v[8], "buy": v[6], "sell": v[7]})
+    if not out:
+        raise RuntimeError("프로그램 매매 표를 찾지 못했어요")
+    # 표 단위가 백만 원으로 나오는 경우가 있어서, 하루 거래가 너무 크면 억 원으로 바꿈
+    if max(abs(r["buy"] or 0) for r in out) > 300000:
+        for r in out:
+            for k in ("arb", "non", "tot", "buy", "sell"):
+                r[k] = round((r[k] or 0) / 100, 1)
+    return out
 
 
 def deal_rank(sosok: str, who: str, side: str, n=10) -> list[dict]:
@@ -123,10 +159,15 @@ def opinion(d: dict, cfg: dict) -> dict | None:
     for key, nm in (("kospi", "코스피"), ("kosdaq", "코스닥")):
         f = d["flows"].get(key) or []
         if f:
+            p = (d.get("program") or {}).get(key) or []
+            if p:
+                L.append(f'{nm} 프로그램 순매수(억 원) 오늘 {p[0]["tot"]:+,.0f} (차익 {p[0]["arb"]:+,.0f}, 비차익 {p[0]["non"]:+,.0f})')
+            if f[0].get("pension") is not None:
+                L.append(f'{nm} 기관 안: 연기금 {f[0]["pension"]:+,.0f} 금융투자 {f[0].get("fin", 0):+,.0f} 투신 {f[0].get("trust", 0):+,.0f}')
             L.append(f'{nm} 순매수(억 원) 오늘 외국인 {f[0]["frg"]:+,.0f} 기관 {f[0]["inst"]:+,.0f} 개인 {f[0]["ind"]:+,.0f}; '
-                     f'최근 {len(f)}일 합계 외국인 {sum(r["frg"] for r in f):+,.0f} 기관 {sum(r["inst"] for r in f):+,.0f}')
+                     f'최근 {len(f[:10])}일 합계 외국인 {sum(r["frg"] for r in f[:10]):+,.0f} 기관 {sum(r["inst"] for r in f[:10]):+,.0f}')
     for side, nm in (("buy", "순매수"), ("sell", "순매도")):
-        x = (d.get("deals") or {}).get(f"frg_{side}") or []
+        x = ((d.get("deals") or {}).get("kospi") or {}).get(f"frg_{side}") or []
         if x:
             L.append(f"외국인 {nm} 상위: " + ", ".join(f'{r["name"]} {r["amt"]:,.0f}억' for r in x[:6]))
     L += [f'테마 {t["name"]}: 1일 {t["ch"]:+.1f}% 1주 {t["w"]:+.1f}% 1달 {t["m1"]:+.1f}%' for t in d.get("themes", [])]
@@ -134,7 +175,7 @@ def opinion(d: dict, cfg: dict) -> dict | None:
     prompt = (f"당신은 한국 주식시장 해설가예요. 아래 오늘 숫자와 뉴스 제목만 근거로, 주식 초보도 이해하게 쉬운 한국어로 써 주세요. "
               f"없는 사실을 지어내지 말고, 사라/팔라는 말은 하지 마세요.\n\n[숫자]\n" + "\n".join(L) + f"\n\n[뉴스 제목]\n{heads}\n\n"
               '다음 JSON으로: {"headline": "오늘 장을 한 문장(30자 안)", "points": ["오늘 무슨 일이 있었나 3개, 각 60자 안"], '
-              '"foreign": "외국인 수급 흐름 해석 2문장", "theme": "테마 흐름 해석 2문장 (돈이 어디서 어디로)", "watch": ["다음 장에서 볼 것 2~3개"]}')
+              '"foreign": "외국인·기관·프로그램 수급 흐름 해석 2문장", "theme": "테마 흐름 해석 2문장 (돈이 어디서 어디로)", "watch": ["다음 장에서 볼 것 2~3개"]}')
     return llm.ask_json(prompt, cfg)
 
 
@@ -227,14 +268,15 @@ def collect(cfg: dict, safe) -> dict:
         rows.append(r)
     d["stocks"] = rows
 
-    # 3) 투자자별 매매
-    d["flows"] = {"kospi": safe("투자자 매매(코스피)", investor_flows, "01", default=[]) or [],
-                  "kosdaq": safe("투자자 매매(코스닥)", investor_flows, "02", default=[]) or []}
-
-    d["deals"] = {}
-    for who, wn in (("9000", "frg"), ("1000", "inst")):
-        for side in ("buy", "sell"):
-            d["deals"][f"{wn}_{side}"] = safe(f"{'외국인' if wn == 'frg' else '기관'} 순매매 상위", deal_rank, "01", who, side, default=[]) or []
+    # 3) 투자자별 매매·프로그램 매매·외국인/기관 순매매 상위 (코스피 01, 코스닥 02)
+    d["flows"], d["program"], d["deals"] = {}, {}, {}
+    for key, sosok, nm in (("kospi", "01", "코스피"), ("kosdaq", "02", "코스닥")):
+        d["flows"][key] = safe(f"투자자 매매({nm})", investor_flows, sosok, default=[]) or []
+        d["program"][key] = safe(f"프로그램 매매({nm})", program_flows, sosok, default=[]) or []
+        d["deals"][key] = {}
+        for who, wn in (("9000", "frg"), ("1000", "inst")):
+            for side in ("buy", "sell"):
+                d["deals"][key][f"{wn}_{side}"] = safe(f"{'외국인' if wn == 'frg' else '기관'} 순매매 상위({nm})", deal_rank, sosok, who, side, default=[]) or []
     d["themes"] = safe("테마", themes, cfg, frames, default=[]) or []
 
     # 4) 공시·뉴스

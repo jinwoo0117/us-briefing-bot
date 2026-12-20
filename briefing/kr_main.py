@@ -23,6 +23,11 @@ def build_message(d: dict, url: str = "") -> str:
     f = (d.get("flows") or {}).get("kospi") or []
     if f:
         L.append(f"\n<b>코스피 수급</b> 외국인 {eok(f[0]['frg'])} · 기관 {eok(f[0]['inst'])} · 개인 {eok(f[0]['ind'])}")
+        p = (d.get("program") or {}).get("kospi") or []
+        if p:
+            L.append(f"<b>프로그램</b> {eok(p[0]['tot'])} (차익 {eok(p[0]['arb'])} · 비차익 {eok(p[0]['non'])})")
+        if f[0].get("pension") is not None:
+            L.append(f"<b>기관 안</b> 연기금 {eok(f[0]['pension'])} · 금융투자 {eok(f[0].get('fin'))} · 투신 {eok(f[0].get('trust'))}")
     rows = sorted((r for r in d.get("stocks", []) if r.get("ch") is not None), key=lambda r: -r["ch"])
     if rows:
         L.append("\n<b>많이 오른 대형주</b> " + ", ".join(f"{html.escape(r['t'])} {r['ch']:+.1f}%" for r in rows[:4]))
@@ -34,7 +39,7 @@ def build_message(d: dict, url: str = "") -> str:
     th = d.get("themes") or []
     if th:
         L.append("\n<b>테마</b> 강세 " + ", ".join(f"{t['name']} {t['ch']:+.1f}%" for t in th[:3]) + " · 약세 " + ", ".join(f"{t['name']} {t['ch']:+.1f}%" for t in th[::-1][:2]))
-    dl = (d.get("deals") or {}).get("frg_buy") or []
+    dl = ((d.get("deals") or {}).get("kospi") or {}).get("frg_buy") or []
     if dl:
         L.append("<b>외국인 많이 산 종목</b> " + ", ".join(html.escape(r["name"]) for r in dl[:4]))
     ai = d.get("ai") or {}
@@ -75,14 +80,31 @@ def demo_data(cfg: dict) -> dict:
         d["stocks"].append({"t": n, "n": c, "m": m, "c": caps[i] if i < len(caps) else float(rng.integers(30000, 280000)), "p": float(rng.integers(20, 900)) * 1000,
                             "ch": round(ch, 2), "w": round(ch + rng.normal(0, 3), 2), "m1": round(rng.normal(0, 8), 2), "ytd": round(rng.normal(10, 25), 2),
                             "tv": float(rng.integers(500, 30000)) * 100})
-    days = [f"2026-12-{x:02d}" for x in (18, 17, 16, 15, 12, 11, 10, 9, 8, 5)]
-    fl = lambda: [{"date": t, "frg": round(rng.normal(0, 3000)), "inst": round(rng.normal(0, 2000))} for t in days]  # noqa: E731
-    d["flows"] = {}
-    for key in ("kospi", "kosdaq"):
-        rows = fl()
-        for r in rows:
-            r["ind"] = -(r["frg"] + r["inst"]) + round(rng.normal(0, 200))
+    # 30거래일 (최근 날짜부터). 주말은 건너뜀
+    import datetime as _dt
+    days, t = [], _dt.date(2026, 12, 18)
+    while len(days) < 30:
+        if t.weekday() < 5:
+            days.append(t.isoformat())
+        t -= _dt.timedelta(days=1)
+    d["flows"], d["program"] = {}, {}
+    for key, sc in (("kospi", 1.0), ("kosdaq", 0.35)):
+        rows = []
+        for i, day in enumerate(days):
+            frg = round(rng.normal(-600 + i * 40, 2600) * sc)  # 최근 들어 외국인이 사는 쪽으로 돌아선 모양
+            parts = {"fin": rng.normal(0, 900), "ins": rng.normal(0, 150), "trust": rng.normal(-80, 300), "bank": rng.normal(0, 60),
+                     "etcfin": rng.normal(0, 60), "pension": rng.normal(250, 400)}
+            parts = {k2: round(v * sc) for k2, v in parts.items()}
+            inst = sum(parts.values())
+            corp = round(rng.normal(0, 250) * sc)
+            rows.append({"date": day, "frg": frg, "inst": inst, "ind": -(frg + inst + corp), "corp": corp, **parts})
         d["flows"][key] = rows
+        pr = []
+        for r in rows:
+            arb, non = round(rng.normal(0, 300) * sc), round((r["frg"] * 0.6 + rng.normal(0, 800)) * sc)
+            buy = round(abs(rng.normal(30000, 4000)) * sc)
+            pr.append({"date": r["date"], "arb": arb, "non": non, "tot": arb + non, "buy": buy, "sell": buy - arb - non})
+        d["program"][key] = pr
     d["filings"] = [{"name": n, "code": c, "mkt": "코스피", "title": t, "date": "20261218", "by": n, "imp": i < 3, "link": "https://dart.fss.or.kr/"}
                     for i, (n, c, t) in enumerate([("삼성전자", "005930", "자기주식취득결과보고서"), ("한화오션", "042660", "단일판매ㆍ공급계약체결"),
                                                     ("셀트리온", "068270", "연결재무제표기준영업(잠정)실적(공정공시)"), ("현대차", "005380", "임원ㆍ주요주주특정증권등소유상황보고서"),
@@ -100,7 +122,7 @@ def demo_data(cfg: dict) -> dict:
         d["themes"].append({"name": name, "ch": avg("ch"), "w": avg("w"), "m1": avg("m1"), "stocks": sorted(rs, key=lambda r: -r["ch"])})
     d["themes"].sort(key=lambda x: -x["ch"])
     pick = lambda: [{"name": n, "code": t[:6], "amt": float(rng.integers(50, 2500))} for t, n in rng.permutation(names)[:8]]  # noqa: E731
-    d["deals"] = {k2: sorted(pick(), key=lambda r: -r["amt"]) for k2 in ("frg_buy", "frg_sell", "inst_buy", "inst_sell")}
+    d["deals"] = {m: {k2: sorted(pick(), key=lambda r: -r["amt"]) for k2 in ("frg_buy", "frg_sell", "inst_buy", "inst_sell")} for m in ("kospi", "kosdaq")}
     d["ai"] = {"headline": "외국인 반도체 매수에 코스피 강보합",
                "points": ["밤사이 미국 반도체 지수가 올라 삼성전자·SK하이닉스에 외국인 매수가 들어왔어요.", "조선·방산은 수주 기대로 강했고, 2차전지는 차익 실현으로 약했어요.", "원/달러 환율이 1,340원대로 올라 외국인 매수 폭은 크지 않았어요."],
                "foreign": "외국인은 오늘 반도체 대형주를 사고 2차전지를 팔았어요. 최근 10일 합계로는 아직 순매도라 방향이 바뀌었다고 보기엔 일러요.",
