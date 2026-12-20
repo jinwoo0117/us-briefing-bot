@@ -1,10 +1,10 @@
 <b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-18 장)
 ⚠️ 오늘은 미국 휴장일이라 마지막 거래일 기준입니다.
 
-<b>📌 나스닥 1.92% 급등하며 3대 지수 동반 랠리 마감</b>
-• AI 생태계에 대한 지속적 베팅과 기술주 관련 낙관론이 투자 심리를 뒷받침했어요 [18]
-• 마이크론(MU)은 실적 발표 이후 뱅크오브아메리카의 목표주가 조정 속에 6.22% 급락했어요 [41]
-• 주요 지수가 일제히 반등했으나 시장 전체를 이끈 뚜렷한 단일 원인은 확인되지 않음이에요 [44]
+<b>📌 3대 지수 일제히 반등, 기술주와 커뮤니케이션 주도</b>
+• 최근 급락세 이후 톰 리 등 시장 일각의 강세 신호 포착과 반등 기대감 부각 [1]
+• 뱅크오브아메리카의 마이크론 실적 후 목표주가 조정 속 반도체 종목별 차별화 [43]
+• 전반적인 주식시장 급반등세 속에서도 뚜렷한 단일 상승 원인은 확인되지 않음 [44]
 
 <b>지수</b>
 🔺 S&amp;P 500 7,301.33 (+1.46%)
@@ -38,21 +38,21 @@
 🎲 QQQ 감마 플러스·전환점 653 · 콜월 650 · 풋월 640 · 예상폭 ±0.9%
 
 <b>📰 주요 뉴스</b> (전체 58건은 대시보드)
-• <a href="https://www.thestreet.com/investing/stocks/wells-fargo-resets-nvidia-stock-price-target?.tsrc=rss">웰스파고, 엔비디아(NVDA) 목표주가 재산정</a>
-• <a href="https://seekingalpha.com/news/4684807-senate-passes-farm-bill-allowing-year-round-e15-gasoline-trump-says-he-will-sign?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">상원, 연중 E15 휘발유 허용하는 농업법 통과… 트럼프 서명 예정</a>
-• <a href="https://finance.yahoo.com/markets/stocks/articles/why-roivant-sciences-roiv-joining-010816895.html?.tsrc=rss">로이반트 사이언스(ROIV)의 S&amp;P 500 편입이 그토록 중요한 이유는?</a>
-• <a href="https://www.investing.com/news/stock-market-news/techs-perfect-storm-isnt-over-why-yorkville-is-still-betting-on-ai-5096660">테크주의 완벽한 폭풍우는 끝나지 않았다: 요크빌이 여전히 AI에 베팅하는 이유</a>
-• <a href="https://www.marketwatch.com/story/why-cybersecurity-stocks-are-a-contra-ai-trade-built-to-win-in-almost-any-scenario-according-to-bofa-3e4ebaee?mod=mw_rss_topstories">뱅크오브아메리카(BofA)에 따르면 사이버보안 주는 어떤 시나리오에서도 승리하도록 설계된 &#x27;반(反)AI 투자처&#x27;</a>
-• <a href="https://www.thestreet.com/investing/stocks/bank-of-america-resets-micron-stock-price-target-after-earnings?.tsrc=rss">뱅크오브아메리카, 실적 발표 후 마이크론 테크놀로지(MU) 목표주가 재조정</a>
-• <a href="https://seekingalpha.com/news/4684761-real-estate-stocks-rise-alongside-broader-markets-2027-may-hold-positive-surprises?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">부동산 관련주, 전체 시장과 함께 상승… 2027년에 긍정적 서프라이즈 있을 수도</a>
+• <a href="https://stocktwits.com/news-articles/markets/equity/tom-lee-bullish-signal-sp-500-after-brutal-stock-rout/cNdBvcIRadL?.tsrc=rss">톰 리, 폭락장 이후 강세 신호 포착… &#x27;지금 약세론자가 되는 게 정말 맞습니까?&#x27;</a>
+• <a href="https://www.thestreet.com/investing/stocks/wells-fargo-resets-nvidia-stock-price-target?.tsrc=rss">웰스파고, 엔비디아(NVDA) 목표주가 재조정</a>
+• <a href="https://seekingalpha.com/news/4684807-senate-passes-farm-bill-allowing-year-round-e15-gasoline-trump-says-he-will-sign?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">미 상원, 연중 E15 휘발유 판매 허용하는 농업법안 통과… 트럼프 서명 예정</a>
+• <a href="https://finance.yahoo.com/markets/stocks/articles/why-roivant-sciences-roiv-joining-010816895.html?.tsrc=rss">로이반트 사이언스(ROIV)의 S&amp;P 500 편입이 중요한 호재인 이유</a>
+• <a href="https://www.investing.com/news/stock-market-news/techs-perfect-storm-isnt-over-why-yorkville-is-still-betting-on-ai-5096660">빅테크 악재 끝나지 않았다… 그럼에도 요크빌이 AI에 베팅하는 이유</a>
+• <a href="https://www.marketwatch.com/story/why-cybersecurity-stocks-are-a-contra-ai-trade-built-to-win-in-almost-any-scenario-according-to-bofa-3e4ebaee?mod=mw_rss_topstories">BofA &quot;사이버보안주, 어떤 시나리오에서도 이길 수 있는 &#x27;반(反) AI 수혜주&#x27;&quot;</a>
+• <a href="https://www.thestreet.com/investing/stocks/bank-of-america-resets-micron-stock-price-target-after-earnings?.tsrc=rss">뱅크오브아메리카, 실적 발표 후 마이크론(MU) 목표주가 재조정</a>
 
-<b>📑 중요 공시</b> (전체 8-K 143건)
-• APP: 기타 중요 사항
+<b>📑 중요 공시</b> (전체 8-K 92건)
 • DASH: 임원·이사 변동
-• KMB: 임원·이사 변동
-• FIX: 임원·이사 변동
-• OKTA: 임원·이사 변동, 정관 변경
-• DGX: 기타 중요 사항
+• CPRT: 중요 계약 체결, 대규모 차입, 공정공시(Reg FD)
+• LNT: 대규모 차입
+• WMG: 임원·이사 변동
+• AHR: 공정공시(Reg FD), 기타 중요 사항
+• CG: 임원·이사 변동
 
 <b>🕵️ 임원 큰 매수</b>
 • DAL +$308,416,553 (10%)
@@ -68,12 +68,12 @@
 • 12/30 FOMC 의사록 공개 (한국 12/31 04:00)
 • 01/01 미국 증시 휴장 (새해 첫날)
 👀 2026-12-22 PAYX 실적 발표
-👀 2026-12-23 미국 PCE 물가·개인소득 및 GDP 발표 (한국 22:30)
-👀 2026-12-24 크리스마스 이브 조기 폐장 (한국 25일 03:00)
+👀 2026-12-23 발표 예정인 11월 PCE 물가지수 및 개인소득
+👀 2026-12-23 발표 예정인 3분기 GDP 확정치 지표
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#sentiment">심리·수급</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
 
-<i>일부 자료 수집 실패 2건 (대시보드 맨 아래 참고)</i>
+<i>일부 자료 수집 실패 1건 (대시보드 맨 아래 참고)</i>
 
 <i>※ 이 자료는 투자 권유가 아니라 정보 제공용이에요. 투자 판단과 책임은 본인에게 있어요.</i>
 

@@ -1,8 +1,7 @@
 {
- "generated_kst": "2026-12-20 16:46",
+ "generated_kst": "2026-12-20 18:03",
  "market_date": "2026-12-18",
  "problems": [
-  "서학개미: RuntimeError: 최근 10일 결제 자료가 없어요",
   "뉴스 나스닥닷컴: HTTPSConnectionPool(host='www.nasdaq.com', port=443): Read timed out. (read timeout=20)"
  ]
 }
