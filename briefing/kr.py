@@ -7,6 +7,7 @@
 - 뉴스: 국내 언론사 RSS
 모든 수집은 util.safe로 감싸서 하나가 실패해도 페이지는 만들어짐.
 """
+import json
 import os
 import re
 from datetime import timedelta
@@ -14,7 +15,7 @@ from datetime import timedelta
 from bs4 import BeautifulSoup
 
 from . import feeds, market, prices
-from .util import PROBLEMS, http_get, now_kst
+from .util import PROBLEMS, ROOT, http_get, now_kst
 
 NAVER = "https://m.stock.naver.com/api/stocks/marketValue/{mkt}?page={page}&pageSize={size}"
 FLOW = "https://finance.naver.com/sise/investorDealTrendDay.naver?bizdate={day}&sosok={sosok}"
@@ -128,6 +129,76 @@ def deal_rank(sosok: str, who: str, side: str, n=10) -> list[dict]:
     if not out:
         raise RuntimeError("순매매 상위 표를 찾지 못했어요")
     return out[:n]
+
+
+def _try(fn, *args):
+    """해외에서 막히는 게 보통인 PC 증권 표: 실패해도 '수집 문제'로 적지 않고 빈 목록."""
+    try:
+        return fn(*args)
+    except Exception:  # noqa: BLE001
+        return []
+
+
+# ── 네이버 모바일 API: 미국 서버(GitHub Actions)에서도 열림. PC 증권(finance.naver.com)은 해외에서 410으로 막힘 ──
+MOBILE = "https://m.stock.naver.com/api/{kind}/{code}/{what}"
+MOB_H = {"Referer": "https://m.stock.naver.com/", "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148"}
+FLOW_STATE = ROOT / "state" / "kr_flows.json"
+
+
+def mobile_market_flow(idx: str) -> tuple[dict, dict]:
+    """그날 시장 전체 투자자별 순매수(억 원)와 프로그램 매매(억 원). idx: KOSPI 또는 KOSDAQ. 하루치만 줌."""
+    j = http_get(MOBILE.format(kind="index", code=idx, what="integration"), headers=MOB_H).json()
+    t, p = j.get("dealTrendInfo") or {}, j.get("programTrendInfo") or {}
+    day = lambda b: f"{b[:4]}-{b[4:6]}-{b[6:8]}" if b and len(b) == 8 else None  # noqa: E731
+    flow = {"date": day(t.get("bizdate")), "ind": _n(t.get("personalValue")), "frg": _n(t.get("foreignValue")), "inst": _n(t.get("institutionalValue"))}
+    prog = {"date": day(p.get("bizdate")), "arb": _n(p.get("indexDifferenceReal")), "non": _n(p.get("indexBiDifferenceReal")), "tot": _n(p.get("indexTotalReal"))}
+    if not flow["date"] or None in (flow["ind"], flow["frg"], flow["inst"]):
+        raise RuntimeError(f"{idx} 투자자별 매매가 비어 있어요")
+    return flow, (prog if prog["date"] and prog["tot"] is not None else None)
+
+
+def merge_history(key: str, rows: list[dict], keep: int = 60) -> list[dict]:
+    """state/kr_flows.json에 날짜별로 쌓아 두고 최근 날짜부터 돌려줌 (모바일 API는 하루치만 줘서)."""
+    try:
+        st = json.loads(FLOW_STATE.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001  파일이 없거나 깨졌으면 새로 시작
+        st = {}
+    by = {r["date"]: r for r in st.get(key, [])}
+    for r in rows:
+        by[r["date"]] = {**by.get(r["date"], {}), **{k: v for k, v in r.items() if v is not None}}
+    st[key] = sorted(by.values(), key=lambda r: r["date"], reverse=True)[:keep]
+    FLOW_STATE.parent.mkdir(parents=True, exist_ok=True)
+    FLOW_STATE.write_text(json.dumps(st, ensure_ascii=False, indent=0), encoding="utf-8")
+    return st[key]
+
+
+def stock_deals(stocks: list[dict], mkt: str, n: int = 10) -> dict:
+    """시가총액 상위 종목마다 그날 외국인·기관 순매수 수량 × 종가로 금액(억 원)을 셈 → 순매매 상위.
+    네이버 '순매매 상위' 표(PC)를 해외에서 못 받을 때 씀. 목록 안 종목만이라 전체 순위와 조금 다를 수 있음."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(s):
+        try:
+            r = http_get(MOBILE.format(kind="stock", code=s["code"], what="trend") + "?pageSize=1", headers=MOB_H).json()[0]
+            px = _n(r.get("closePrice")) or 0
+            return {"name": s["name"], "code": s["code"], "date": r.get("bizdate"), "hold": r.get("foreignerHoldRatio"),
+                    "frg": (_n(r.get("foreignerPureBuyQuant")) or 0) * px / 1e8, "inst": (_n(r.get("organPureBuyQuant")) or 0) * px / 1e8}
+        except Exception:  # noqa: BLE001  한 종목 실패는 넘어감
+            return None
+
+    with ThreadPoolExecutor(6) as ex:
+        rows = [r for r in ex.map(one, [s for s in stocks if s["mkt"] == mkt]) if r]
+    if not rows:
+        raise RuntimeError("종목별 외국인·기관 매매를 받지 못했어요")
+    last = max(r["date"] or "" for r in rows)
+    rows = [r for r in rows if r["date"] == last]
+    out = {}
+    for who in ("frg", "inst"):
+        srt = sorted(rows, key=lambda r: -r[who])
+        out[f"{who}_buy"] = [{"name": r["name"], "code": r["code"], "amt": round(r[who], 1)} for r in srt if r[who] > 0][:n]
+        out[f"{who}_sell"] = [{"name": r["name"], "code": r["code"], "amt": round(-r[who], 1)} for r in srt[::-1] if r[who] < 0][:n]
+    out["approx"] = True
+    return out
 
 
 def themes(cfg: dict, frames: dict) -> list[dict]:
@@ -269,14 +340,25 @@ def collect(cfg: dict, safe) -> dict:
     d["stocks"] = rows
 
     # 3) 투자자별 매매·프로그램 매매·외국인/기관 순매매 상위 (코스피 01, 코스닥 02)
+    #    PC 증권 표(30일치, 기관 세부 포함)를 먼저 시도하고, 해외라서 막히면 모바일 API(하루치)를 기록에 쌓아서 씀
     d["flows"], d["program"], d["deals"] = {}, {}, {}
-    for key, sosok, nm in (("kospi", "01", "코스피"), ("kosdaq", "02", "코스닥")):
-        d["flows"][key] = safe(f"투자자 매매({nm})", investor_flows, sosok, default=[]) or []
-        d["program"][key] = safe(f"프로그램 매매({nm})", program_flows, sosok, default=[]) or []
-        d["deals"][key] = {}
+    for key, sosok, idx, mk, nm in (("kospi", "01", "KOSPI", "KS", "코스피"), ("kosdaq", "02", "KOSDAQ", "KQ", "코스닥")):
+        fl = _try(investor_flows, sosok) or []
+        pg = _try(program_flows, sosok) or []
+        if not fl or not pg:
+            mob = safe(f"투자자 매매({nm})", mobile_market_flow, idx)
+            if mob:
+                fl = fl or [mob[0]]
+                pg = pg or ([mob[1]] if mob[1] else [])
+        d["flows"][key] = merge_history(key, fl) if fl else []
+        d["program"][key] = merge_history(key + "_prog", pg) if pg else []
+        deals = {}
         for who, wn in (("9000", "frg"), ("1000", "inst")):
             for side in ("buy", "sell"):
-                d["deals"][key][f"{wn}_{side}"] = safe(f"{'외국인' if wn == 'frg' else '기관'} 순매매 상위({nm})", deal_rank, sosok, who, side, default=[]) or []
+                deals[f"{wn}_{side}"] = _try(deal_rank, sosok, who, side) or []
+        if not any(deals.values()):
+            deals = safe(f"외국인·기관 순매매 상위({nm})", stock_deals, stocks, mk, default={}) or {}
+        d["deals"][key] = deals
     d["themes"] = safe("테마", themes, cfg, frames, default=[]) or []
 
     # 4) 공시·뉴스

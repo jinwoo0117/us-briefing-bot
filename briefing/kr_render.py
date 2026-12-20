@@ -238,7 +238,8 @@ def deals_html(d, key, who) -> str:
                        f'<span class="r">{i + 1}</span><b>{e(r["name"])}</b><span class="g"><i class="{side}" style="width:{r["amt"] / m * 100:.0f}%"></i></span>'
                        f'<span class="v">{r["amt"]:,.0f}억</span></a>' for i, r in enumerate(rs[:10]))
     return (f'<div class="pair"><div><h3 class="up">많이 산 종목</h3>{li(dl.get(who + "_buy") or [], "u")}</div>'
-            f'<div><h3 class="down">많이 판 종목</h3>{li(dl.get(who + "_sell") or [], "d")}</div></div>')
+            f'<div><h3 class="down">많이 판 종목</h3>{li(dl.get(who + "_sell") or [], "d")}</div></div>'
+            + ('<p class="note">시가총액 상위 종목 안에서 종목별 순매수 수량 × 종가로 셈한 값이에요.</p>' if dl.get("approx") else ""))
 
 
 def _streak(vals) -> str:
@@ -258,8 +259,9 @@ def _mini_bars(vals, color, w=150, h=34) -> str:
     v = [x or 0 for x in vals[:20]][::-1]
     if not v:
         return ""
-    m, bw = max(abs(x) for x in v) or 1, w / len(v)
-    bars = "".join(f'<rect x="{i * bw + 1:.1f}" y="{h / 2 - max(x, 0) / m * h / 2:.1f}" width="{max(bw - 2, 1):.1f}" height="{max(abs(x) / m * h / 2, .8):.1f}" rx="1" '
+    m, bw = max(abs(x) for x in v) or 1, w / 20
+    off = (20 - len(v)) * bw  # 기록이 20일보다 적으면 오른쪽(최근)부터 채움
+    bars = "".join(f'<rect x="{off + i * bw + 1:.1f}" y="{h / 2 - max(x, 0) / m * h / 2:.1f}" width="{max(bw - 2, 1):.1f}" height="{max(abs(x) / m * h / 2, .8):.1f}" rx="1" '
                    f'fill="{"var(--up)" if x >= 0 else "var(--down)"}" opacity="{.45 + .55 * (i == len(v) - 1)}"/>' for i, x in enumerate(v))
     return f'<svg class="mb" viewBox="0 0 {w} {h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="{w}" y1="{h / 2}" y2="{h / 2}" stroke="var(--line)"/>{bars}</svg>'
 
@@ -275,7 +277,9 @@ def who_tiles(x) -> str:
         c = "up" if vals[0] > 0 else "down" if vals[0] < 0 else ""
         out.append(f'<div class="wt"><div class="wt-h"><i style="background:{col}"></i>{nm}</div><div class="sk">{_streak(vals) or "&nbsp;"}</div>'
                    f'<div class="wt-v {c}">{eok(vals[0])}</div>{_mini_bars(vals, col)}'
-                   f'<div class="wt-s"><span>5일 <b class="{"up" if s5 > 0 else "down"}">{eok(s5)}</b></span><span>20일 <b class="{"up" if s20 > 0 else "down"}">{eok(s20)}</b></span></div></div>')
+                   + (f'<div class="wt-s"><span>5일 <b class="{"up" if s5 > 0 else "down"}">{eok(s5)}</b></span>'
+                      + (f'<span>20일 <b class="{"up" if s20 > 0 else "down"}">{eok(s20)}</b></span>' if len(vals) >= 20 else f'<span>기록 {len(vals)}일</span>') + '</div>'
+                      if len(vals) >= 5 else f'<div class="wt-s"><span>기록 {len(vals)}일째 · 매일 쌓여요</span></div>') + '</div>')
     return f'<div class="wts">{"".join(out)}</div>'
 
 
@@ -283,7 +287,7 @@ def cum_chart(x, W=560, H=240) -> str:
     """누적 순매수 선 (최근 30거래일, 왼쪽이 오래된 날)."""
     x = x[:30][::-1]
     if len(x) < 2:
-        return ""
+        return '<p class="empty">기록이 쌓이는 중이에요. 이틀째부터 선이 그려지고, 매일 하루씩 길어져요.</p>'
     lines, ends = [], []
     series = []
     for k, nm, col in WHO:
@@ -338,11 +342,11 @@ def prog_card(d, key) -> str:
     v = p[::-1]
     W, H, T, B = 1100, 190, 10, 22
     m = max(max(abs(r["arb"]) + abs(r["non"]) for r in v), 1)
-    mid, bw = T + (H - T - B) / 2, (W - 10) / len(v)
+    mid, bw = T + (H - T - B) / 2, (W - 10) / 20
     sc = lambda a: a / m * (H - T - B) / 2  # noqa: E731
     bars = ""
     for i, r in enumerate(v):
-        x0 = 5 + i * bw + bw * .18
+        x0 = 5 + (20 - len(v) + i) * bw + bw * .18
         # 비차익을 먼저, 그 위(같은 방향)에 차익을 쌓음
         y_pos, y_neg = mid, mid
         for k, col in (("non", "#6d4bd8"), ("arb", "#b9a6f3")):
@@ -354,7 +358,7 @@ def prog_card(d, key) -> str:
                 y = y_neg; y_neg += h
             bars += f'<rect x="{x0:.1f}" y="{y:.1f}" width="{bw * .64:.1f}" height="{max(h, .6):.1f}" rx="1.5" fill="{col}"><title>{r["date"][5:]} {"차익" if k == "arb" else "비차익"} {eok(a)}</title></rect>'
     # 날짜 글자는 그림 밖 HTML로 (그림은 화면 폭에 맞춰 늘어나도 글자는 그대로)
-    ticks = "".join(f'<span style="left:{(5 + i * bw + bw * .5) / W * 100:.1f}%">{int(r["date"][5:7])}/{int(r["date"][8:])}</span>'
+    ticks = "".join(f'<span style="left:{(5 + (20 - len(v) + i) * bw + bw * .5) / W * 100:.1f}%">{int(r["date"][5:7])}/{int(r["date"][8:])}</span>'
                     for i, r in enumerate(v) if i % 4 == (len(v) - 1) % 4)
     svg = (f'<svg class="prg" viewBox="0 0 {W} {H - B}" preserveAspectRatio="none" role="img" aria-label="프로그램 순매수">'
            f'<line x1="0" x2="{W}" y1="{mid}" y2="{mid}" stroke="var(--ink2)" stroke-opacity=".35" vector-effect="non-scaling-stroke"/>{bars}</svg><div class="prg-x">{ticks}</div>')
@@ -379,7 +383,7 @@ def panel_flows(d) -> str:
                            "".join(f'<td class="r {"up" if (r.get(k) or 0) > 0 else "down" if (r.get(k) or 0) < 0 else ""}">{eok(r.get(k))}</td>'
                                    for k in ("frg", "inst", "ind", "prog", "pension", "fin")) + "</tr>" for r in x[:30])
             blk = (f'<div class="card full"><div class="ch"><h2>{name} 수급 한눈에</h2><span class="mini">{e(x[0]["date"][5:].replace("-", "/"))} · 억 원</span></div>{who_tiles(x)}</div>'
-                   f'<div class="card"><h2>누가 계속 사고 있나 <span>최근 {min(len(x), 30)}거래일 누적</span></h2>{cum_chart(x)}'
+                   f'<div class="card{"" if inst_card(x) else " full"}"><h2>누가 계속 사고 있나 <span>최근 {min(len(x), 30)}거래일 누적</span></h2>{cum_chart(x)}'
                    '<p class="note">날마다 순매수를 더해 간 선이에요. 선이 오른쪽 위로 가면 그 투자자가 꾸준히 사는 중, 아래로 가면 꾸준히 파는 중이에요. '
                    '외국인 선과 지수가 같이 움직일 때가 많아요.</p>'
                    f'<details class="more"><summary>날짜별 표</summary><div class="scroll"><table class="tbl"><tr><th>날짜</th><th class="r">외국인</th><th class="r">기관</th><th class="r">개인</th>'
