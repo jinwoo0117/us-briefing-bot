@@ -6,7 +6,10 @@
 결제일 기준이라 미국 거래일보다 하루 이틀 늦어요. ISIN(국제 종목 번호)을 티커로 바꿀 때는 OpenFIGI(무료)를 쓰고, 한 번 찾은 건 저장해 둬요.
 받은 결과와 날마다의 기록은 state/seohak.json에 두고, 실패하면 지난 결과를 그대로 보여 줘요.
 """
+from __future__ import annotations
+
 import json
+import os
 import re
 import time
 from datetime import date, datetime, timedelta
@@ -152,13 +155,24 @@ def refresh() -> dict:
     _figi([r["isin"] for r in allr], cache)
     out = {"setl": _ymd(last), "wk_from": _ymd(wk_from), "hold_day": _ymd(hd) if hd else None, "hold_prev_day": _ymd(hp) if hp else None,
            "day_net": day_net, "day_sell": day_sell, "wk_net": wk_net, "wk_sell": wk_sell, "hold": hrows, "hold_prev": hprev,
-           "days": days, "isin": cache}
+           "days": days, "isin": cache, "got": datetime.now(KST).isoformat(timespec="minutes")}
     FILE.parent.mkdir(parents=True, exist_ok=True)
     FILE.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return out
 
 
 def load_or_refresh() -> dict:
+    """SEIBro는 해외 IP를 막아서(2026-12 공지) GitHub Actions에서는 받지 않고, 맥이 올린 파일을 그대로 씀."""
+    if os.environ.get("GITHUB_ACTIONS"):
+        old = _load()
+        if not old.get("setl"):
+            raise RuntimeError("맥에서 받은 서학개미 자료가 아직 없어요")
+        try:
+            got = datetime.fromisoformat(old["got"]).date()
+            old["stale"] = (datetime.now(KST).date() - got).days > 3
+        except Exception:  # noqa: BLE001
+            old["stale"] = True
+        return old
     try:
         return refresh()
     except Exception:

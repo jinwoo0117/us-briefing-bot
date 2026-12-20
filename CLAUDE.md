@@ -34,7 +34,7 @@ python3 -m briefing.options_now TSLA,AMD         # 옵션 즉시 계산 → docs
 - 배당 시뮬레이션(도구 메뉴, `panel_dividend` + `div_js.py`의 `JS_DIV`): `dividends.py`가 배당 종목(config `etf_categories`의 배당·커버드콜·채권·리츠 + `dividend_symbols`)의 지난 배당을 야후에서 받아 `state/dividends.json`. 내 포트(브라우저에만 저장)·다가오는 배당(ETF는 작년 날짜로 '예상')·월별 지도. 목록 밖 종목은 `docs/etf/티커.json`의 월간 배당(`d`)으로 계산
 - 돈의 흐름 카드(오늘 시장): `moneyflow.summary`(20일선 대비, 거래량 ÷ 20일 평균, 상위 테마, SOXL/SOXS·TQQQ/SQQQ 상승 베팅 비중). 돈 몰린 업종(테마·섹터): `moneyflow.hot_sectors`(+5%·$5·시총 $3억 이상, 섹터별 거래대금). 순위 화면 위 업종 색 막대는 `app_js.py`의 `SECC`
 - ETF 적립식 '지금부터 넣으면(예상)': 지난 월간 수익률을 1년 묶음으로 무작위로 이어 붙여 2,000번 만든 범위(하위 10%·중간·상위 10%). '예전부터 넣었다면(기록)'은 예전 방식 그대로 (`ES.mode`)
-- 서학개미(맨 위 메뉴 K-Flow, `panel_seohak`, 짙은 요약 카드 + 오늘·1주·보유 전환): `seohak.py`가 예탁결제원 SEIBro 화면 BIP_CNTS10013V(websquare XML POST, 키 없음)에서 미국주식 결제(순매수·매도, 상위 50)·보관 상위를 받고, ISIN→티커는 OpenFIGI(무료). `state/seohak.json`에 30일 기록(연속 순매수·레버리지 쏠림). 결제일 기준이라 하루 이틀 늦음. 클라우드 세션에서는 seibro.or.kr이 막혀 실제 호출은 Actions에서 처음 확인
+- 서학개미(맨 위 메뉴 K-Flow, `panel_seohak`, 짙은 요약 카드 + 오늘·1주·보유 전환): `seohak.py`가 예탁결제원 SEIBro 화면 BIP_CNTS10013V(websquare XML POST, 키 없음)에서 미국주식 결제(순매수·매도, 상위 50)·보관 상위를 받고, ISIN→티커는 OpenFIGI(무료). `state/seohak.json`에 30일 기록(연속 순매수·레버리지 쏠림). 결제일 기준이라 하루 이틀 늦음. SEIBro는 해외 IP를 모두 막음(2026-12 공지) → Actions에서는 받지 않고, 사용자 맥이 `briefing/seohak_sync.py`로 받아 `state/seohak.json`을 커밋·push함(launchd, 켜질 때·깰 때·1시간마다 확인, 6시간에 한 번만 받음. 설정 `scripts/seohak_mac_setup.sh`, 기록 `~/Library/Logs/seohak_sync.log`). Actions는 그 파일만 읽고, 받은 지 3일 넘으면 '지난번 결과'
 - 주도테마 목록(`.thx`)·섹터 로테이션(색 칸 `.rt`, 단계 이름은 그대로) 12-19 다시 꾸밈
 - 메뉴 (12-19): 공시는 Insights(뉴스·일정)로, Smart Money 한글은 '기관·내부자'. 순위 화면은 표 모양(`.rkt`)
 - IV 순위: `options_store.py`가 옵션 계산 때마다 ATM IV를 `state/iv_hist.json`에 기록, 20일 넘게 쌓이면 순위를 보여 줌
