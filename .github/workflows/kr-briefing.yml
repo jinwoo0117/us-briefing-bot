@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "5 7 * * 1-5"   # 평일 16:05 (한국 시간), 장 마감 35분 뒤
   workflow_dispatch: {}
+  push:                      # 이 파일을 main에 고쳐 올리면 한 번 바로 실행 (첫 확인용)
+    branches: [main]
+    paths: [.github/workflows/kr-briefing.yml]
 
 permissions:
   contents: write
