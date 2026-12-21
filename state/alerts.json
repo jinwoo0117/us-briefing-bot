@@ -1,24 +1,6 @@
 {
  "sent": [
   {
-   "id": "https://finance.yahoo.com/markets/stocks/articles/nvidia-amd-dell-lead-broad-163058354.html?.tsrc=rss",
-   "title": "Nvidia, AMD and Dell Lead Broad Market Rally as Nasdaq Climbs 3%",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T16:44:02+00:00"
-  },
-  {
-   "id": "https://www.cnbc.com/2026/12/17/ai-inflation-goolsbee-fed.html",
-   "title": "Chicago Fed's Goolsbee warns AI is posing 'dangerous' inflation threat",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T16:44:02+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/m/3c604727-8e7d-32b3-af7c-af06a2d74d81/what-the-market-needs-to-fuel.html?.tsrc=rss",
-   "title": "What the Market Needs to Fuel New Highs as Stocks Skyrocket",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T16:44:02+00:00"
-  },
-  {
    "id": "https://www.marketwatch.com/story/lutnick-defends-his-handling-of-nvidias-advanced-chips-at-senate-hearing-touting-his-much-much-stronger-rules-dfeff4d5?mod=mw_rss_topstories",
    "title": "Lutnick hit with bipartisan backlash as he defends his handling of Nvidia’s advanced chips at Senate hearing",
    "kind": "1시간 이내 주요 뉴스",
@@ -239,6 +221,24 @@
    "title": "Stock markets firmer on AI recovery",
    "kind": "1시간 이내 주요 뉴스",
    "t": "2026-12-21T15:50:55+00:00"
+  },
+  {
+   "id": "https://www.investing.com/news/stock-market-news/us-house-to-vote-on-sweeping-chips-exportcontrol-legislation-5098584",
+   "title": "US House to vote on sweeping chips export-control legislation",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-21T16:49:39+00:00"
+  },
+  {
+   "id": "https://www.fool.com/investing/2026/12/21/president-donald-trump-is-about-to-enter-the-third-year-of-his-presidency-history-has-fantastic-news-for-stock-market-investors/?.tsrc=rss",
+   "title": "President Donald Trump Is About to Enter the Third Year of His Presidency. History Has Fantastic News for Stock Market Investors",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-21T16:49:39+00:00"
+  },
+  {
+   "id": "https://www.marketwatch.com/story/washingtons-on-track-to-curb-foreign-access-to-ai-chips-what-it-means-for-nvidia-and-the-u-s-china-trade-truce-a449ba26?mod=mw_rss_topstories",
+   "title": "Washington’s on track to curb foreign access to AI chips. What it means for Nvidia and the U.S.-China trade truce.",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-21T16:49:39+00:00"
   }
  ]
 }
