@@ -761,3 +761,33 @@ a.dl .g i.u{background:var(--up)}a.dl .g i.d{background:var(--down)}
 a.dl .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .aiq p{margin:0}
 """
+
+# 전체 메뉴(한눈에 보기): 위 메뉴에 마우스를 올리거나 '전체'를 누르면 모든 화면이 설명과 함께 나옴 (2026-12-21)
+CSS += """
+.all-btn{flex:none;display:flex;align-items:center;gap:5px;border:0;background:none;color:var(--ink2);font-weight:700;font-size:14px;height:40px;padding:0 8px;border-radius:10px;cursor:pointer}
+.all-btn svg{width:20px;height:20px}.all-btn:hover,.all-btn[aria-expanded=true]{background:var(--sunk);color:var(--ink)}
+.mega{position:absolute;left:0;right:0;top:100%;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 18px 40px rgba(15,25,40,.12);z-index:40}
+.appbar .mega-in{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px 10px;padding:16px 16px 12px;height:auto!important;align-items:start}
+.mg-col{border-radius:14px;padding:6px 4px 8px;transition:background .15s}
+.mg-col.hot{background:var(--sunk)}
+.mg-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;padding:4px 10px 8px}
+.mg-h b{font-size:15px;font-weight:800;letter-spacing:-.01em}.mg-h small{font-size:11.5px;color:var(--ink2);font-weight:600}
+.mg-i{display:block;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:7px 10px;cursor:pointer;color:var(--ink)}
+.mg-i b{display:block;font-size:14px;font-weight:700}
+.mg-i span{display:block;font-size:12px;color:var(--ink2);line-height:1.35;margin-top:1px}
+.mg-i:hover,.mg-i:focus-visible{background:var(--surface);box-shadow:0 1px 4px rgba(15,25,40,.10);outline:none}
+.mg-col:not(.hot) .mg-i:hover{background:var(--sunk);box-shadow:none}
+.mg-i.cur b{color:var(--accent)}.mg-i.cur b::after{content:" · 지금 화면";font-size:11px;font-weight:600}
+.mg-tip{grid-column:1/-1;margin:6px 10px 0;font-size:12px;color:var(--ink2)}
+.cmd-path{flex:none;font-size:11.5px;color:var(--ink2);font-weight:600}
+@media (max-width:1100px) and (min-width:760px){.appbar .mega-in{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:759px){
+ .all-btn{width:42px;padding:0;justify-content:center;margin-left:auto}.all-btn span{display:none}.all-btn+.tabs+.cmd-btn,.all-btn~.cmd-btn{margin-left:0}
+ .mega{position:fixed;top:52px;bottom:0;overflow:auto;box-shadow:none}
+ .appbar .mega-in{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:12px 10px calc(80px + env(safe-area-inset-bottom))}
+ .mg-col{background:var(--sunk);padding:4px 2px 6px}.mg-col.hot{background:var(--accent-soft)}
+ .mg-i{padding:7px 8px}.mg-i b{font-size:13.5px}.mg-i span{font-size:11.5px}
+ body.mega-on{overflow:hidden}
+}
+@media (max-width:360px){.appbar .mega-in{grid-template-columns:1fr}}
+"""

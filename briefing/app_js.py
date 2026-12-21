@@ -37,20 +37,40 @@ function openTab(name,push){
 }
 // 통합 검색
 if($('#cmd')){const cmd=$('#cmd'),cq=$('#cmd-q'),cr=$('#cmd-res');
-  const openCmd=()=>{cmd.hidden=false;cq.value='';cr.innerHTML='<p class="empty" style="padding:14px 16px">티커, 회사 이름, 용어, 뉴스 낱말을 입력해 보세요.</p>';setTimeout(()=>cq.focus(),30);};
+  const openCmd=()=>{cmd.hidden=false;cq.value='';cr.innerHTML='<p class="empty" style="padding:14px 16px">티커, 회사 이름, 화면 이름(예: 실적, 배당, 공매도), 용어, 뉴스 낱말을 입력해 보세요.</p>';setTimeout(()=>cq.focus(),30);};
   $('#cmd-open').onclick=openCmd;cmd.onclick=e=>{if(e.target===cmd)cmd.hidden=true;};
   document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openCmd();}if(e.key==='Escape')cmd.hidden=true;});
   cq.addEventListener('input',()=>{const q=cq.value.trim();if(!q){cr.innerHTML='';return;}const Q=q.toUpperCase(),ql=q.toLowerCase();
     const st=UNI.filter(r=>r.t.startsWith(Q)||r.n.toUpperCase().includes(Q)).sort((a,b)=>(b.t===Q)-(a.t===Q)||(b.c||0)-(a.c||0)).slice(0,6);
     const tm=GL.filter(g=>(g.t+g.e).toLowerCase().includes(ql)).slice(0,5);
     const nw=NEWS.filter(n=>((n.ko||'')+n.title).toLowerCase().includes(ql)).slice(0,5);
-    let h='';if(st.length)h+='<div class="cmd-g">종목</div>'+st.map(r=>`<button class="cmd-i" data-cs="${esc(r.t)}"><b>${esc(r.t)}</b><span class="nmline">${esc(r.n)}</span>${pill(r.ch)}</button>`).join('');
+    const sc=(META.screens||[]).map(s=>[s,s.n.toLowerCase().includes(ql)?3:(s.g+' '+s.en).toLowerCase().includes(ql)?2:(s.d+' '+s.w).toLowerCase().includes(ql)?1:0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
+    let h='';if(sc.length)h+='<div class="cmd-g">화면 바로 가기</div>'+sc.map(s=>`<button class="cmd-i" data-cp="${s.k}"><b>${esc(s.n)}</b><span class="nmline">${esc(s.d)}</span><span class="cmd-path">${esc(s.en)}</span></button>`).join('');if(st.length)h+='<div class="cmd-g">종목</div>'+st.map(r=>`<button class="cmd-i" data-cs="${esc(r.t)}"><b>${esc(r.t)}</b><span class="nmline">${esc(r.n)}</span>${pill(r.ch)}</button>`).join('');
     if(tm.length)h+='<div class="cmd-g">용어</div>'+tm.map(g=>`<button class="cmd-i" data-ct="${g.id}"><b>${esc(g.t)}</b><span class="nmline">${esc(g.e)}</span></button>`).join('');
     if(nw.length)h+='<div class="cmd-g">뉴스</div>'+nw.map(n=>`<button class="cmd-i" data-cn="${esc(n.link||'')}"><span>${esc(n.ko||n.title)}</span></button>`).join('');
     cr.innerHTML=h||'<p class="empty" style="padding:14px 16px">찾는 결과가 없어요.</p>';});
   cr.addEventListener('click',e=>{const b=e.target.closest('.cmd-i');if(!b)return;cmd.hidden=true;
-    if(b.dataset.cs){openTab('stock',true);renderStock(b.dataset.cs);}else if(b.dataset.ct)termSheet(b.dataset.ct);else if(b.dataset.cn)window.open(b.dataset.cn,'_blank','noopener');});}
-$$('.tab,.stab').forEach(b=>b.onclick=()=>openTab(b.dataset.tab,true));
+    if(b.dataset.cp)openTab(b.dataset.cp,true);else if(b.dataset.cs){openTab('stock',true);renderStock(b.dataset.cs);}else if(b.dataset.ct)termSheet(b.dataset.ct);else if(b.dataset.cn)window.open(b.dataset.cn,'_blank','noopener');});}
+$$('.tab,.stab').forEach(b=>b.onclick=()=>{megaHide();openTab(b.dataset.tab,true);});
+
+// ── 전체 메뉴: 위 메뉴에 마우스를 올리거나 '전체'를 누르면 모든 화면을 설명과 함께 한 장에 ──
+function megaHide(){const mg=$('#mega');if(mg&&!mg.hidden){mg.hidden=true;$('#all-open').setAttribute('aria-expanded','false');document.body.classList.remove('mega-on');}}
+if($('#mega')){const mg=$('#mega'),ab=$('#all-open'),SC=META.screens||[],G=[...new Set(SC.map(s=>s.g))];
+  mg.innerHTML='<div class="wrap mega-in">'+G.map(g=>{const ss=SC.filter(s=>s.g===g);
+    return `<div class="mg-col" data-g="${esc(g)}"><div class="mg-h"><b>${esc(ss[0].en)}</b><small>${esc(g)}</small></div>`+
+      ss.map(s=>`<button class="mg-i" data-tab="${s.k}"><b>${esc(s.n)}</b><span>${esc(s.d)}</span></button>`).join('')+'</div>';}).join('')+
+    '<p class="mg-tip">찾는 게 안 보이면 검색에 화면 이름이나 하고 싶은 일(예: 배당, 공매도, 금리)을 쳐 보세요.</p></div>';
+  let tmr;const fine=matchMedia('(hover:hover) and (min-width:760px)');
+  const show=g=>{clearTimeout(tmr);mg.hidden=false;ab.setAttribute('aria-expanded','true');document.body.classList.add('mega-on');
+    $$('.mg-col').forEach(c=>c.classList.toggle('hot',c.dataset.g===g));$$('.mg-i').forEach(b=>b.classList.toggle('cur',b.dataset.tab===document.body.dataset.tab));};
+  ab.onclick=()=>mg.hidden?show(null):megaHide();
+  mg.addEventListener('click',e=>{const b=e.target.closest('.mg-i');if(b){megaHide();openTab(b.dataset.tab,true);}else if(!e.target.closest('.mg-col'))megaHide();});
+  $$('.tabs .tab').forEach(t=>t.addEventListener('mouseenter',()=>{if(!fine.matches)return;clearTimeout(tmr);
+    tmr=setTimeout(()=>show(t.getAttribute('aria-label')),mg.hidden?260:0);}));
+  $('.tabs').addEventListener('mouseleave',()=>{if(mg.hidden)clearTimeout(tmr);});
+  $('.appbar').addEventListener('mouseleave',()=>{if(fine.matches&&!mg.hidden){clearTimeout(tmr);tmr=setTimeout(megaHide,300);}});
+  mg.addEventListener('mouseenter',()=>clearTimeout(tmr));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')megaHide();});}
 
 // ── 툴팁 ──
 const tip=$('#tip');

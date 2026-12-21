@@ -1357,6 +1357,42 @@ GROUPS = [("시장", "M3 12l3-3 4 4 7-8 4 4", [("market", "오늘 시장"), ("li
           ("도구", "M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z", [("portfolio", "내 포트폴리오"), ("etf", "ETF 적립식"), ("dividend", "배당 시뮬레이션"), ("sizer", "포지션 계산기"), ("glossary", "용어사전")])]
 # 메뉴 이름: 영어를 크게, 한글을 작게 (2026-12-19 사용자 선택). 휴대폰 아래 메뉴는 아이콘 + 영어
 GROUP_EN = {"시장": "Market", "종목": "Stocks", "기관·내부자": "Smart Money", "서학개미": "K-Flow", "뉴스·일정": "Insights", "도구": "Toolkit"}
+# 전체 메뉴(한눈에 보기)와 검색에 쓰는 화면 설명: 화면 키 → (한 줄 설명, 찾을 때 쓰는 낱말)
+# 새 화면을 GROUPS에 넣으면 여기에도 한 줄 넣기 (없으면 설명 없이 이름만 보임)
+SCREEN_INFO = {
+    "market": ("지수·히트맵·돈의 흐름·금리 등 오늘 한 장 요약", "요약 지수 차트 돈의 흐름 돈 몰린 업종 금리 달러 오늘의 한 줄"),
+    "live": ("장중 1분마다 많이 오르는 종목 레이스", "실시간 급등 주도주 장중"),
+    "heatmap": ("S&P500 큰 회사들을 색 칸으로 한눈에", "시장 지도 히트맵 맵"),
+    "themes": ("주도 테마, 섹터 로테이션, 업종별 거래대금", "테마 섹터 로테이션 거래대금 뉴스 관심도"),
+    "sentiment": ("시장 폭·공포탐욕·AAII·VIX·COT 선물 포지션", "심리 공포 탐욕 aaii vix cot 시장 폭 레버리지 쏠림 옵션 쏠림 풋콜"),
+    "stock": ("한 종목의 소개·재무·실적·계절성·뉴스", "종목 검색 재무 계절성 회사 소개 실적 그래프"),
+    "rank": ("시총·거래대금·거래 급증·상승·하락·공매도 순위", "순위 공매도 거래대금 상승률 하락률 거래 급증"),
+    "discover": ("조건에 맞는 종목 골라내기", "발굴 스크리너 조건 검색 저평가"),
+    "options": ("옵션 체인·맥스페인·IV 순위", "옵션 iv 맥스페인 풋콜 변동성 체인"),
+    "insider": ("회사 임원들이 직접 사고판 주식", "임원 내부자 insider 매수 매도"),
+    "congress": ("미국 의원·대통령의 주식 거래 공시", "의원 의회 펠로시 대통령 트럼프"),
+    "funds": ("헤지펀드·대가들의 13F 포트폴리오와 칼럼", "13f 버핏 헤지펀드 기관 대가 칼럼 구루"),
+    "seohak": ("한국 투자자(서학개미)가 산 미국 종목", "서학개미 한국인 순매수 예탁원 보관"),
+    "weekly": ("지난 한 주 정리와 다음 주 볼 것", "주간 리포트 한 주 요약"),
+    "news": ("주요 뉴스 전체 (번역·요약)", "뉴스 기사"),
+    "filings": ("SEC 공시: 8-K·대량 보유·자사주 등", "공시 sec 8-k 13d 자사주"),
+    "calendar": ("실적·경제지표·FOMC·휴장일 달력", "일정 달력 캘린더 휴장일 fomc"),
+    "earnings": ("실적 결과·서프라이즈·옵션 예상 변동폭", "실적 어닝 eps 서프라이즈 예상 변동폭"),
+    "fed": ("금리 곡선·경제지표 예상치·연준 일정", "경제 연준 금리 cpi 고용 fomc 지표 예상치 국채"),
+    "portfolio": ("내 종목 수익·비중·리밸런싱·상관관계", "포트폴리오 보유 리밸런싱 상관관계 내 종목"),
+    "etf": ("ETF 적립식으로 넣으면 얼마가 될까", "etf 적립식 dca 백테스트 예상"),
+    "dividend": ("내 배당금 달력과 월별 배당 계산", "배당 배당금 커버드콜 리츠"),
+    "sizer": ("손절에 맞춰 몇 주 살지 계산", "포지션 계산기 손절 리스크 몇 주"),
+    "glossary": ("모르는 주식 용어 쉬운 설명", "용어 사전 뜻"),
+}
+
+
+def screens_meta():
+    """전체 메뉴·검색용 화면 목록 (화면 동작은 app_js.py의 '전체 메뉴' 부분)."""
+    return [{"g": name, "en": GROUP_EN.get(name, name), "k": k, "n": v, "d": SCREEN_INFO.get(k, ("", ""))[0], "w": SCREEN_INFO.get(k, ("", ""))[1]}
+            for name, _, subs in GROUPS for k, v in subs]
+
+
 # 예전 주소(#flows 등)로 들어와도 맞는 화면이 열리게 (app_js.py의 openTab이 씀)
 TAB_ALIAS = {"flows": "filings", "gurus": "funds"}  # 대가 칼럼은 투자 대가(13F) 화면 아래로 옮김
 
@@ -1458,7 +1494,7 @@ def render_page(d: dict, archive: bool = False) -> str:
             f'<script type="application/json" id="forms-data">{jdump(forms)}</script>'
             f'<script type="application/json" id="ev-data">{jdump(d.get("events", []))}</script>'
             f'<script type="application/json" id="stk-data">{jdump(inline)}</script>'
-            f'<script type="application/json" id="meta-data">{jdump({"today": d.get("market_date"), "watch": st.get("watch", []), "failed": d.get("failed") or [], "archive": d.get("archive") or [], "base": base, "alias": TAB_ALIAS, "live": d.get("live_url") or ""})}</script>')
+            f'<script type="application/json" id="meta-data">{jdump({"today": d.get("market_date"), "watch": st.get("watch", []), "failed": d.get("failed") or [], "archive": d.get("archive") or [], "base": base, "alias": TAB_ALIAS, "screens": screens_meta(), "live": d.get("live_url") or ""})}</script>')
     panels = (f'<section class="panel" id="p-market">{panel_market(d)}</section>'
               f'<section class="panel" id="p-live"><div id="lv"><p class="empty">불러오는 중…</p></div></section>'
               f'<section class="panel" id="p-heatmap">{panel_heatmap()}</section>'
@@ -1484,7 +1520,7 @@ def render_page(d: dict, archive: bool = False) -> str:
               f'<section class="panel" id="p-sizer">{panel_sizer()}</section>'
               f'<section class="panel" id="p-glossary">{panel_glossary()}</section>')
     panels = fold_notes(panels)
-    search_box = ('<div class="cmd" id="cmd" hidden><div class="cmd-box"><input id="cmd-q" type="search" placeholder="종목, 용어, 뉴스 검색" autocomplete="off" aria-label="통합 검색">'
+    search_box = ('<div class="cmd" id="cmd" hidden><div class="cmd-box"><input id="cmd-q" type="search" placeholder="종목, 화면, 용어, 뉴스 검색" autocomplete="off" aria-label="통합 검색">'
                   '<div id="cmd-res"></div></div></div>')
 
     sheet = ('<div class="scrim"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheet-body"></div></div>'
@@ -1504,7 +1540,7 @@ def render_page(d: dict, archive: bool = False) -> str:
                      for name, _, subs in GROUPS if len(subs) > 1)
     return (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}{CSS_LIVE}{CSS_EXTRA}</style></head><body data-tab="market">'
             '<header class="appbar"><div class="wrap"><button class="brand" onclick="openTab(\'market\',true)">미장 브리핑</button>'
-            f'<span class="asof">{e((d.get("market_date") or "")[5:].replace("-", "."))} 마감</span>{market_switch("us", base) if d.get("has_kr") else ""}<nav class="tabs" aria-label="메뉴">{menu(False)}</nav>'
-            f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{SEARCH_SVG}<span>종목·용어·뉴스 검색</span></button></div></header>'
+            f'<span class="asof">{e((d.get("market_date") or "")[5:].replace("-", "."))} 마감</span>{market_switch("us", base) if d.get("has_kr") else ""}<button class="all-btn" id="all-open" aria-label="전체 메뉴" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>전체</span></button><nav class="tabs" aria-label="메뉴">{menu(False)}</nav>'
+            f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{SEARCH_SVG}<span>종목·화면·용어 검색</span></button></div><div class="mega" id="mega" hidden></div></header>'
             f'{past}<main class="wrap">{subnav}{panels}</main><footer class="wrap">{foot}{disc}</footer>'
             f'<nav class="bnav" aria-label="메뉴">{menu(True)}</nav>{search_box}{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script><script>{JS_DIV}</script><script>{JS_TOOLS}</script><script>{JS_LIVE}</script></body></html>')
