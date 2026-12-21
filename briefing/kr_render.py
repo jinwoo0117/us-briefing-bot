@@ -283,12 +283,11 @@ def who_tiles(x) -> str:
     return f'<div class="wts">{"".join(out)}</div>'
 
 
-def cum_chart(x, W=560, H=240) -> str:
-    """누적 순매수 선 (최근 30거래일, 왼쪽이 오래된 날)."""
+def cum_chart(x) -> str:
+    """누적 순매수 선 (최근 30거래일, 왼쪽이 오래된 날). 그리기는 화면 너비에 맞춰 JS(drawCum)가 함: 글씨 크기가 PC·휴대폰에서 같게."""
     x = x[:30][::-1]
     if len(x) < 2:
         return '<p class="empty">기록이 쌓이는 중이에요. 이틀째부터 선이 그려지고, 매일 하루씩 길어져요.</p>'
-    lines, ends = [], []
     series = []
     for k, nm, col in WHO:
         if x[-1].get(k) is None:
@@ -296,26 +295,10 @@ def cum_chart(x, W=560, H=240) -> str:
         acc, ys = 0, []
         for r in x:
             acc += r.get(k) or 0
-            ys.append(acc)
-        series.append((nm, col, ys))
-    lo, hi = min(min(s[2]) for s in series + [("", "", [0])]), max(max(s[2]) for s in series + [("", "", [0])])
-    hi, lo = hi + (hi - lo) * .08 + 1, lo - (hi - lo) * .08 - 1
-    L, R, T, B = 6, 104, 12, 24
-    X = lambda i: L + i * (W - L - R) / (len(x) - 1)  # noqa: E731
-    Y = lambda v: T + (hi - v) / (hi - lo) * (H - T - B)  # noqa: E731
-    grid = f'<line x1="{L}" x2="{W - R}" y1="{Y(0):.1f}" y2="{Y(0):.1f}" stroke="var(--ink2)" stroke-opacity=".35" stroke-dasharray="3 3"/>'
-    for nm, col, ys in series:
-        pts = " ".join(f"{X(i):.1f},{Y(v):.1f}" for i, v in enumerate(ys))
-        lines.append(f'<polyline points="{pts}" fill="none" stroke="{col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'
-                     f'<circle cx="{X(len(ys) - 1):.1f}" cy="{Y(ys[-1]):.1f}" r="3.5" fill="{col}"/>')
-        ends.append([Y(ys[-1]), nm, col, ys[-1]])
-    ends.sort()  # 끝 이름표가 겹치지 않게 아래로 밀어 냄
-    for i in range(1, len(ends)):
-        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 16)
-    labels = "".join(f'<text x="{W - R + 8}" y="{y + 4:.1f}" font-size="13" font-weight="700" fill="{col}">{nm} {eok(v)}</text>' for y, nm, col, v in ends)
-    ticks = "".join(f'<text x="{X(i):.1f}" y="{H - 6}" font-size="12.5" text-anchor="middle" fill="var(--ink2)">{int(x[i]["date"][5:7])}/{int(x[i]["date"][8:])}</text>'
-                    for i in range(0, len(x), max(1, len(x) // 6)))
-    return f'<svg class="cum" viewBox="0 0 {W} {H}" role="img" aria-label="누적 순매수">{grid}{"".join(lines)}{labels}{ticks}</svg>'
+            ys.append(round(acc, 1))
+        series.append({"n": nm, "c": col, "y": ys})
+    data = {"d": [f'{int(r["date"][5:7])}/{int(r["date"][8:])}' for r in x], "s": series}
+    return f'<div class="cum" data-cum="{e(jdump(data))}" role="img" aria-label="누적 순매수"></div>'
 
 
 INST = (("pension", "연기금"), ("fin", "금융투자"), ("trust", "투신"), ("ins", "보험"), ("bank", "은행"), ("etcfin", "기타금융"), ("corp", "기타법인"))
@@ -460,8 +443,8 @@ function openTab(name,push){if(!$('#p-'+name))name='market';
   $$('.stab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
   $$('.subnav').forEach(n=>n.hidden=name==='market'||!n.dataset.sub.split(' ').includes(name));
   $$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+name));
-  if(push){history.replaceState(null,'','#'+name);scrollTo({top:0});}document.body.dataset.tab=name;
-  if(name==='market'){drawMini();drawIx();}if(name==='heatmap')drawHeat();if(name==='flows')drawFlows();if(name==='rank')drawRank();}
+  if(push){if(location.hash!=='#'+name)history.pushState(null,'','#'+name);scrollTo({top:0});}document.body.dataset.tab=name;
+  if(name==='market'){drawMini();drawIx();}if(name==='heatmap')drawHeat();if(name==='flows'){drawFlows();drawCum();}if(name==='rank')drawRank();}
 $$('.tab,.stab').forEach(b=>b.onclick=()=>openTab(b.dataset.tab,true));
 // 툴팁
 const tip=$('#tip');function showTip(e,t){tip.textContent=t;tip.style.display='block';tip.style.left=Math.min(e.clientX+12,innerWidth-250)+'px';tip.style.top=Math.max(8,e.clientY-12-tip.offsetHeight)+'px';}
@@ -492,6 +475,21 @@ function drawFlows(){$$('[data-flow]').forEach(box=>{const x=(FL[box.dataset.flo
     s+=`<rect data-tip="${r.date.slice(5)} ${nm} ${(v>0?'+':'')+Math.round(v).toLocaleString()}억" x="${cx+dx}" y="${v>=0?mid-h:mid}" width="${bw}" height="${Math.max(h,1)}" rx="2" fill="${k==='frg'?'var(--accent)':'#f0a020'}"/>`;});
     if(cw>=40||i%2===(x.length-1)%2)s+=`<text x="${cx}" y="${H-6}" font-size="11" text-anchor="middle" fill="var(--ink2)">${+r.date.slice(5,7)}/${+r.date.slice(8)}</text>`;});
   box.innerHTML=s+`<text x="0" y="11" font-size="11.5" fill="var(--ink2)"><tspan fill="var(--accent)">■</tspan> 외국인 <tspan fill="#f0a020">■</tspan> 기관 · 위는 순매수, 아래는 순매도</text></svg>`;});}
+// 누적 순매수 선: 화면 너비에 맞춰 그려서 글씨 크기가 늘 같음
+const eokT=v=>{const a=Math.abs(v),g=v<0?'-':'+';return a>=1e4?g+(a/1e4).toFixed(1)+'조':g+Math.round(a).toLocaleString()+'억';};
+function drawCum(){$$('[data-cum]').forEach(box=>{const W=box.clientWidth;if(!W)return;const D=JSON.parse(box.dataset.cum),n=D.d.length,small=W<520;
+  const H=small?230:280,L=6,R=small?120:128,T=14,B=26,fs=small?12:13.5;
+  let lo=Math.min(0,...D.s.flatMap(s=>s.y)),hi=Math.max(0,...D.s.flatMap(s=>s.y));const pad=(hi-lo)*.08+1;hi+=pad;lo-=pad;
+  const X=i=>L+i*(W-L-R)/(n-1),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink2)" stroke-opacity=".35" stroke-dasharray="3 3"/>`;
+  const ends=D.s.map(q=>({y:Y(q.y[n-1]),q})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<ends.length;i++)ends[i].y=Math.max(ends[i].y,ends[i-1].y+fs+4);  // 끝 이름표가 겹치지 않게 아래로 밀어 냄
+  const over=ends.length?ends[ends.length-1].y-(H-B):0;if(over>0)ends.forEach(o=>o.y-=over);
+  D.s.forEach(q=>{s+=`<polyline points="${q.y.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${q.c}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(n-1)}" cy="${Y(q.y[n-1])}" r="3.5" fill="${q.c}"/>`;});
+  ends.forEach(o=>{s+=`<text x="${W-R+9}" y="${o.y+4}" font-size="${fs}" font-weight="700" fill="${o.q.c}">${o.q.n} ${eokT(o.q.y[n-1])}</text>`;});
+  const step=Math.max(1,Math.ceil(n/(small?4:7)));
+  for(let i=n-1;i>=0;i-=step)s+=`<text x="${X(i)}" y="${H-6}" font-size="12" text-anchor="${i===0?'start':'middle'}" fill="var(--ink2)">${D.d[i]}</text>`;
+  box.innerHTML=s+'</svg>';});}
 // 순위표
 let rkM='',rkS='c';
 function drawRank(){const q=($('#rk-q').value||'').trim();let rs=UNI.filter(r=>(!rkM||r.m===rkM)&&(!q||r.t.includes(q)||r.n.includes(q))&&r[rkS]!=null);
@@ -501,13 +499,14 @@ function drawRank(){const q=($('#rk-q').value||'').trim();let rs=UNI.filter(r=>(
 $$('[data-rm]').forEach(b=>b.onclick=()=>{rkM=b.dataset.rm;$$('[data-rm]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRank();});
 $$('[data-rs]').forEach(b=>b.onclick=()=>{rkS=b.dataset.rs;$$('[data-rs]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawRank();});
 $('#rk-q').addEventListener('input',drawRank);
-$$('[data-km]').forEach(b=>b.onclick=()=>{$$('[data-km]').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('[data-kmp]').forEach(x=>x.hidden=x.dataset.kmp!==b.dataset.km);});
+$$('[data-km]').forEach(b=>b.onclick=()=>{$$('[data-km]').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('[data-kmp]').forEach(x=>x.hidden=x.dataset.kmp!==b.dataset.km);drawFlows();drawCum();});
 $$('[data-ipb]').forEach(b=>b.onclick=()=>{const box=b.closest('.card');box.querySelectorAll('[data-ipb]').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelectorAll('[data-ip]').forEach(x=>x.hidden=x.dataset.ip!==b.dataset.ipb);});
 $$('[data-tk]').forEach(b=>b.onclick=()=>{$$('[data-tk]').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('[data-tkp]').forEach(x=>x.hidden=x.dataset.tkp!==b.dataset.tk);});
 // 공시: 중요만 / 전체
 $$('[data-fi]').forEach(b=>b.onclick=()=>{const imp=b.dataset.fi==='1';$$('[data-fi]').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('#fil li').forEach(li=>li.hidden=imp&&li.dataset.imp!=='1');});
 if($('[data-fi="1"]'))$('[data-fi="1"]').click();
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{drawHeat();drawMini();drawIx();drawFlows();},200);});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{drawHeat();drawMini();drawIx();drawFlows();drawCum();},200);});
+addEventListener('hashchange',()=>openTab(location.hash.slice(1)||'market'));
 openTab(location.hash.slice(1)||'market');
 """
 

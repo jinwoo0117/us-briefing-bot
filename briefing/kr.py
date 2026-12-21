@@ -327,9 +327,11 @@ def collect(cfg: dict, safe) -> dict:
         c = df["Close"].dropna() if df is not None else None
         r = {"t": s["name"], "n": s["code"], "m": s["mkt"], "c": s.get("cap"), "tv": s.get("tv"), "p": s.get("price"), "ch": s.get("ch")}
         if c is not None and len(c) > 1:
-            if r["p"] is None:
+            # 네이버 목록은 실행 시점 가격(장 마감 뒤 시간외 포함)이라 정규장 종가와 다름 → 그날 일봉이 있으면 종가를 씀
+            if r["p"] is None or c.index[-1].strftime("%Y-%m-%d") == d["market_date"]:
                 r["p"] = round(float(c.iloc[-1]), 0)
-            if r["ch"] is None:
+                r["ch"] = _ret(c, 1)
+            elif r["ch"] is None:
                 r["ch"] = _ret(c, 1)
             r["w"], r["m1"] = _ret(c, 5), _ret(c, 21)
             ys = c[[x.year < year for x in c.index]]

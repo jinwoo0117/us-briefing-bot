@@ -48,7 +48,7 @@ def build_message(d: dict, url: str = "") -> str:
     if ai.get("watch"):
         L.append("\n<b>다음 장에서 볼 것</b>\n" + "\n".join(f"• {html.escape(x)}" for x in ai["watch"][:3]))
     if url:
-        L.append(f"\n<a href=\"{url}kr.html\">국내증시 페이지 열기</a>")
+        L.append(f"\n<a href=\"{url}kr.html#market\">국내증시 페이지 열기</a>")
     return "\n".join(L)
 
 

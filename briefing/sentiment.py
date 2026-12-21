@@ -8,6 +8,7 @@ import json
 import re
 from datetime import date
 
+from .prices import ytd_ret
 from .util import ROOT, http_get
 
 BREADTH_FILE = ROOT / "state" / "breadth.json"
@@ -204,8 +205,7 @@ def rotation(frames: dict, sectors: dict, bench: str = "SPY") -> list[dict]:
             return None
         c = df["Close"].dropna()
         r = lambda n: float((c.iloc[-1] / c.iloc[-1 - n] - 1) * 100)  # noqa: E731
-        ytd = c[c.index.year == c.index[-1].year]
-        return {"w": r(5), "m1": r(21), "m3": r(63), "ytd": float((c.iloc[-1] / ytd.iloc[0] - 1) * 100) if len(ytd) > 1 else None}
+        return {"w": r(5), "m1": r(21), "m3": r(63), "ytd": ytd_ret(c)}
     base = rets(bench)
     if not base:
         raise ValueError("SPY 가격이 없어요")

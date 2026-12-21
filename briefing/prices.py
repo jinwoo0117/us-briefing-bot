@@ -60,13 +60,22 @@ def _ret(c, n):
     return float((c.iloc[-1] / c.iloc[-1 - n] - 1) * 100) if len(c) > n else None
 
 
+def ytd_ret(c: pd.Series) -> float | None:
+    """올해 수익률(%). 작년 마지막 종가가 기준이고, 올해 상장해서 작년 값이 없으면 올해 첫 종가."""
+    c = c.dropna()
+    if len(c) < 2:
+        return None
+    prev = c[c.index.year < c.index[-1].year]
+    base = prev.iloc[-1] if len(prev) else c.iloc[0]
+    return float((c.iloc[-1] / base - 1) * 100) if base and (len(prev) or len(c) > 1) else None
+
+
 def metrics(df: pd.DataFrame) -> dict:
     """종목 하나의 숫자들. 대부분 마지막 거래일 기준."""
     c, v = df["Close"], df["Volume"].fillna(0)
     m = {"p": float(c.iloc[-1]), "ch": _ret(c, 1), "w": _ret(c, 5), "m1": _ret(c, 21), "m3": _ret(c, 63),
          "date": df.index[-1].strftime("%Y-%m-%d")}
-    ytd = c[c.index.year == c.index[-1].year]
-    m["ytd"] = float((c.iloc[-1] / ytd.iloc[0] - 1) * 100) if len(ytd) > 1 else None
+    m["ytd"] = ytd_ret(c)
     m["dv"] = float(c.iloc[-1] * v.iloc[-1])                      # 오늘 거래대금
     sign = np.sign(c.diff()).fillna(0)
     flow = (c * v * sign)

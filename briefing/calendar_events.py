@@ -50,8 +50,17 @@ OFFICIAL_ECON = {
 }
 
 
+def _claims_day(d: str) -> bool:
+    """신규 실업수당 청구는 목요일 발표. 그 목요일이 휴장일이면 하루 앞 수요일."""
+    day = date.fromisoformat(d)
+    if d in HOLIDAYS:
+        return False
+    return day.weekday() == 3 or (day.weekday() == 2 and (day + timedelta(days=1)).isoformat() in HOLIDAYS)
+
+
 def fill_econ(econ: list[dict], start: date, end: date) -> list[dict]:
     """FRED 일정이 끝난 뒤의 날짜를 공식 일정(OFFICIAL_ECON)과 매주 목요일 실업수당 청구로 채움."""
+    econ = [x for x in econ if x["name"] != "신규 실업수당 청구" or _claims_day(x["date"])]  # FRED가 다른 갱신일도 섞어 줌
     last = max((e["date"] for e in econ), default=start.isoformat())
     have = {(e["name"], e["date"]) for e in econ}
     out = list(econ)

@@ -26,7 +26,7 @@ function openTab(name,push){
   $$('.stab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===name));
   $$('.subnav').forEach(n=>n.hidden=name==='market'||!n.dataset.sub.split(' ').includes(name));
   $$('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+name));
-  if(push)history.replaceState(null,'','#'+name);
+  if(push&&location.hash!=='#'+name)history.pushState(null,'','#'+name);
   document.body.dataset.tab=name;if(push)scrollTo({top:0});
   if(name==='market'){drawMini();drawIx();}
   if(name==='heatmap')drawHeat();

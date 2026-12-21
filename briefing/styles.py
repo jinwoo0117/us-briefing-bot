@@ -748,7 +748,7 @@ CSS += """
 .wt .mb{width:100%;height:34px;display:block}
 .wt-s{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:12px;color:var(--ink2);margin-top:6px;white-space:nowrap}
 .wt-s b{font-weight:700}.wt-s b.up{color:var(--up-text)}.wt-s b.down{color:var(--down-text)}
-svg.cum{width:100%;height:auto;display:block;margin-top:6px}
+.cum{margin-top:6px}.cum svg{display:block;max-width:100%}
 svg.prg{width:100%;height:170px;display:block;margin-top:8px}@media (max-width:640px){svg.prg{height:130px}}
 .prg-x{position:relative;height:18px;font-size:11.5px;color:var(--ink2)}.prg-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .lg2{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--ink2);margin-top:10px}
