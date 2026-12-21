@@ -1,30 +1,6 @@
 {
  "sent": [
   {
-   "id": "https://www.marketwatch.com/story/lutnick-defends-his-handling-of-nvidias-advanced-chips-at-senate-hearing-touting-his-much-much-stronger-rules-dfeff4d5?mod=mw_rss_topstories",
-   "title": "Lutnick hit with bipartisan backlash as he defends his handling of Nvidia’s advanced chips at Senate hearing",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T17:37:23+00:00"
-  },
-  {
-   "id": "https://www.investing.com/news/stock-market-news/nvidia-shares-jump-aslutnick-defends-china-chip-controls-5093197",
-   "title": "Nvidia shares jump as Lutnick defends China chip controls",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T17:37:23+00:00"
-  },
-  {
-   "id": "https://www.investing.com/news/stock-market-news/us-house-votes-overwhelmingly-to-approve-chinese-car-ban-5093220",
-   "title": "US House votes overwhelmingly to approve Chinese car ban",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T17:37:23+00:00"
-  },
-  {
-   "id": "https://www.cnbc.com/2026/12/17/trump-vetoes-epstein-files-bill.html",
-   "title": "House votes to override Trump veto of Epstein files bill as DOJ plans to challenge law",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T17:37:23+00:00"
-  },
-  {
    "id": "https://www.investing.com/news/stock-market-news/microsoft-365-copilot-quarterly-subscriber-growth-slows-sharply-the-information-reports-5093275",
    "title": "Microsoft 365 Copilot quarterly subscriber growth slows sharply, The Information reports",
    "kind": "1시간 이내 주요 뉴스",
@@ -239,6 +215,24 @@
    "title": "Washington’s on track to curb foreign access to AI chips. What it means for Nvidia and the U.S.-China trade truce.",
    "kind": "1시간 이내 주요 뉴스",
    "t": "2026-12-21T16:49:39+00:00"
+  },
+  {
+   "id": "https://finance.yahoo.com/markets/stocks/articles/stocks-surge-end-volatility-gauges-171600035.html?.tsrc=rss",
+   "title": "Stocks Surge Into Year End as Volatility Gauges Tumble and Chipmakers Lead",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-21T17:44:10+00:00"
+  },
+  {
+   "id": "https://www.wsj.com/finance/stocks/stock-futures-edge-higher-ahead-of-holiday-shortened-week-02cbbc82?mod=rss_markets_main",
+   "title": "Stocks Extend Winning Streak, but AI Jitters Persist",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-21T17:44:10+00:00"
+  },
+  {
+   "id": "https://decrypt.co/385280/decrypt-person-year-2026-nvidia-jensen-huang?.tsrc=rss",
+   "title": "Decrypt’s Person of the Year 2026: Jensen Huang, the Man the AI Industry Can’t Afford to Lose",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-21T17:44:10+00:00"
   }
  ]
 }
