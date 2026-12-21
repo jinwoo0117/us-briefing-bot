@@ -1,24 +1,6 @@
 {
  "sent": [
   {
-   "id": "https://www.marketwatch.com/story/nvidias-stock-is-on-track-for-its-biggest-gain-since-the-day-of-jensen-huangs-return-759828c6?mod=mw_rss_topstories",
-   "title": "Nvidia’s stock heads for for its biggest gain since the day of Jensen Huang’s return",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T15:41:09+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/m/42b5844c-8c09-33c6-9ecc-52d91fe158f8/stock-market-today%3A-dow-up.html?.tsrc=rss",
-   "title": "Stock Market Today: Dow Up 500 Points As Lutnick Testifies; Chip Firms, Micron Surge (Live Coverage)",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T15:41:09+00:00"
-  },
-  {
-   "id": "https://www.cnbc.com/2026/12/16/trump-xi-nvidia-huang.html",
-   "title": "Trump says he spoke to Xi about allegations against Nvidia CEO Jensen Huang",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T15:41:09+00:00"
-  },
-  {
    "id": "https://finance.yahoo.com/markets/stocks/articles/nvidia-amd-dell-lead-broad-163058354.html?.tsrc=rss",
    "title": "Nvidia, AMD and Dell Lead Broad Market Rally as Nasdaq Climbs 3%",
    "kind": "1시간 이내 주요 뉴스",
@@ -239,6 +221,24 @@
    "title": "8-K AMGN 중요 계약 체결",
    "kind": "8-K",
    "t": "2026-12-21T14:55:44+00:00"
+  },
+  {
+   "id": "https://www.wsj.com/finance/commodities-futures/gold-rises-on-improving-sentiment-7302c930?mod=rss_markets_main",
+   "title": "Gold Futures Fall as Middle East Attacks Keep Inflation Risks High",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-21T15:50:55+00:00"
+  },
+  {
+   "id": "https://www.cnbc.com/2026/12/21/trader-who-made-300-million-timing-march-low-makes-sp-500-rally-bet.html",
+   "title": "Trader who made $300 million timing March low makes new bullish S&P 500 bet",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-21T15:50:55+00:00"
+  },
+  {
+   "id": "https://finance.yahoo.com/markets/world-indices/articles/asian-stocks-start-week-front-023847975.html?.tsrc=rss",
+   "title": "Stock markets firmer on AI recovery",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-21T15:50:55+00:00"
   }
  ]
 }
