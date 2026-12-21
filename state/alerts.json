@@ -1,24 +1,6 @@
 {
  "sent": [
   {
-   "id": "https://www.investing.com/news/stock-market-news/microsoft-365-copilot-quarterly-subscriber-growth-slows-sharply-the-information-reports-5093275",
-   "title": "Microsoft 365 Copilot quarterly subscriber growth slows sharply, The Information reports",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T18:45:24+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/markets/stocks/articles/equity-markets-rally-intraday-nvidia-181825405.html?.tsrc=rss",
-   "title": "Update: Equity Markets Rally Intraday as Nvidia Leads Tech Higher",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T18:45:24+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/m/42b5844c-8c09-33c6-9ecc-52d91fe158f8/stock-market-today%3A-dow-index.html?.tsrc=rss",
-   "title": "Stock Market Today: Dow Index Soars 1,000 Points; Micron, Western Digital Rallies Strengthen (Live Coverage)",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T18:45:24+00:00"
-  },
-  {
    "id": "https://www.cnbc.com/2026/12/17/oil-price-iran-war-strait-hormuz-tanker-attack.html",
    "title": "Oil prices surge nearly 4% as Iran escalates attacks on Middle East tankers",
    "kind": "1시간 이내 주요 뉴스",
@@ -233,6 +215,12 @@
    "title": "Decrypt’s Person of the Year 2026: Jensen Huang, the Man the AI Industry Can’t Afford to Lose",
    "kind": "1시간 이내 주요 뉴스",
    "t": "2026-12-21T17:44:10+00:00"
+  },
+  {
+   "id": "https://www.tikr.com/blog/nvidia-is-driving-about-a-quarter-of-sp-earnings-growth-per-goldman-index-funds-cant-escape-its-slump?ref=yahoofinance&tlnk=yf-261221-x4q2rvhg&.tsrc=rss",
+   "title": "Nvidia Is Driving “About a Quarter of S&P Earnings Growth,” per Goldman. Index Funds Can’t Escape Its Slump",
+   "kind": "대형주 실적",
+   "t": "2026-12-21T18:50:12+00:00"
   }
  ]
 }
