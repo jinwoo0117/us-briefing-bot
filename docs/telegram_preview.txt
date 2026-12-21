@@ -1,10 +1,10 @@
 <b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-18 장)
 ⚠️ 오늘은 미국 휴장일이라 마지막 거래일 기준입니다.
 
-<b>📌 3대 지수 일제히 반등, 기술주와 커뮤니케이션 주도</b>
-• 최근 급락세 이후 톰 리 등 시장 일각의 강세 신호 포착과 반등 기대감 부각 [1]
-• 뱅크오브아메리카의 마이크론 실적 후 목표주가 조정 속 반도체 종목별 차별화 [43]
-• 전반적인 주식시장 급반등세 속에서도 뚜렷한 단일 상승 원인은 확인되지 않음 [44]
+<b>📌 연말 랠리 기대감 속 주요 지수 일제히 상승</b>
+• 나스닥 100 선물이 5주 만에 최고치를 기록하며 연말 랠리에 대한 시장의 기대감이 커졌어요 [25]
+• 투자자들이 연말 휴가철을 앞두고 PCE 물가 지표 발표를 대기하며 시장 방향성을 탐색하고 있어요 [11]
+• 기술주 전반에 대한 투자 심리가 개선되면서 주요 지수가 상승 흐름을 보였어요 [50]
 
 <b>지수</b>
 🔺 S&amp;P 500 7,301.33 (+1.46%)
@@ -12,9 +12,9 @@
 🔺 다우 49,574.63 (+1.23%)
 🔺 러셀2000 2,687.17 (+0.72%)
 🔻 반도체(SOXX) 148.74 (-0.03%)
-😨 VIX 17.4 (-14.7%) · 공포탐욕 40 공포
+😨 VIX 17.3 (-0.3%) · 공포탐욕 45 중립
 📊 200일선 위 50%(50일선 42%) · 신고가 3·신저가 3 · AAII 낙관 39%/비관 40%
-💵 10년물 4.99%(+9bp, FRED 12-17) · 달러 106.29(+0.2%) · 환율 1,347.00(+0.6%) · 유가 80.69(-1.0%) · 금 3,677.90(-1.5%)
+💵 10년물 4.99%(+9bp, FRED 12-17) · 달러 106.13(-0.1%) · 환율 1,333.25(-0.4%) · 유가 81.28(+0.0%) · 금 3,660.10(-0.5%)
 🏭 강한 섹터 커뮤니케이션 +2.6% / 약한 섹터 헬스케어 +0.1%
 
 <b>💰 거래대금 상위</b>
@@ -33,31 +33,24 @@
 • 신고가: CSCO, PANW, ANET, LSCC
 • 거래량 급증: MOS, GM, CCL, ACN, ROP
 • 골든크로스: NXPI, SO, GD, CVNA, XEL
-• 임원 매수: ZVIA
-🎲 SPY 감마 플러스·전환점 710 · 콜월 725 · 풋월 665 · 예상폭 ±0.7%
-🎲 QQQ 감마 플러스·전환점 653 · 콜월 650 · 풋월 640 · 예상폭 ±0.9%
+🎲 SPY 감마 플러스·전환점 726 · 콜월 725 · 풋월 710 · 예상폭 ±1.0%
+🎲 QQQ 감마 플러스·전환점 675 · 콜월 670 · 풋월 675 · 예상폭 ±1.2%
 
-<b>📰 주요 뉴스</b> (전체 58건은 대시보드)
-• <a href="https://stocktwits.com/news-articles/markets/equity/tom-lee-bullish-signal-sp-500-after-brutal-stock-rout/cNdBvcIRadL?.tsrc=rss">톰 리, 폭락장 이후 강세 신호 포착… &#x27;지금 약세론자가 되는 게 정말 맞습니까?&#x27;</a>
-• <a href="https://www.thestreet.com/investing/stocks/wells-fargo-resets-nvidia-stock-price-target?.tsrc=rss">웰스파고, 엔비디아(NVDA) 목표주가 재조정</a>
-• <a href="https://seekingalpha.com/news/4684807-senate-passes-farm-bill-allowing-year-round-e15-gasoline-trump-says-he-will-sign?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">미 상원, 연중 E15 휘발유 판매 허용하는 농업법안 통과… 트럼프 서명 예정</a>
-• <a href="https://finance.yahoo.com/markets/stocks/articles/why-roivant-sciences-roiv-joining-010816895.html?.tsrc=rss">로이반트 사이언스(ROIV)의 S&amp;P 500 편입이 중요한 호재인 이유</a>
-• <a href="https://www.investing.com/news/stock-market-news/techs-perfect-storm-isnt-over-why-yorkville-is-still-betting-on-ai-5096660">빅테크 악재 끝나지 않았다… 그럼에도 요크빌이 AI에 베팅하는 이유</a>
-• <a href="https://www.marketwatch.com/story/why-cybersecurity-stocks-are-a-contra-ai-trade-built-to-win-in-almost-any-scenario-according-to-bofa-3e4ebaee?mod=mw_rss_topstories">BofA &quot;사이버보안주, 어떤 시나리오에서도 이길 수 있는 &#x27;반(反) AI 수혜주&#x27;&quot;</a>
-• <a href="https://www.thestreet.com/investing/stocks/bank-of-america-resets-micron-stock-price-target-after-earnings?.tsrc=rss">뱅크오브아메리카, 실적 발표 후 마이크론(MU) 목표주가 재조정</a>
+<b>📰 주요 뉴스</b> (전체 92건은 대시보드)
+🚨[속보] <a href="https://finance.yahoo.com/markets/stocks/articles/stock-futures-rise-traders-await-131359501.html?.tsrc=rss">트레이더들의 주요 인플레이션 지표 대기 속 주가지수 선물 상승</a>
+🚨[속보] <a href="https://finance.yahoo.com/markets/stocks/articles/us-equity-futures-rise-pre-130138817.html?.tsrc=rss">휴일 단축 거래 주간과 산타 랠리 기대감 속 미국 주가지수 선물 장개장 전 상승</a>
+🚨[속보] <a href="https://www.investing.com/news/stock-market-news/us-senate-passes-exportcontrol-legislation-amid-nvidia-concerns-5097233">엔비디아(Nvidia) 우려 속 미국 상원, 수출 통제 법안 통과</a>
+🚨[속보] <a href="https://www.investing.com/news/stock-market-news/wall-st-futures-edge-up-as-chips-megacaps-fuel-yearend-rally-hopes-5097760">대형 기술주들이 연말 랠리 기대감을 지피는 가운데 나스닥 100 선물 5주일 내 최고치 기록</a>
+• <a href="https://finance.yahoo.com/markets/stocks/articles/holiday-week-market-watchlist-pce-124306440.html?.tsrc=rss">휴일 주간 시장 관심 종목: PCE, 얇은 거래량, 그리고 주요 S&amp;P 500 지수대</a>
+• <a href="https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html">미 상원, 엔비디아(NVDA) 스캔들 속 AI 반도체 수출 통제 법안 가결 후 하원으로 송부</a>
 
-<b>📑 중요 공시</b> (전체 8-K 92건)
-• DASH: 임원·이사 변동
-• CPRT: 중요 계약 체결, 대규모 차입, 공정공시(Reg FD)
-• LNT: 대규모 차입
-• WMG: 임원·이사 변동
-• AHR: 공정공시(Reg FD), 기타 중요 사항
-• CG: 임원·이사 변동
-
-<b>🕵️ 임원 큰 매수</b>
-• DAL +$308,416,553 (10%)
-• ANGX +$2,673,754 (Dir)
-• TEAM +$1,674,499 (CEO, Co-Founder, 10%)
+<b>📑 중요 공시</b> (전체 8-K 54건)
+• COF: 기타 중요 사항
+• TT: 중요 계약 체결, 공정공시(Reg FD)
+• TRGP: 중요 계약 체결, 대규모 차입
+• CPAY: 임원·이사 변동, 공정공시(Reg FD)
+• MSTR: 공정공시(Reg FD), 기타 중요 사항
+• NWSA: 기타 중요 사항
 
 <b>🗓 다가오는 일정</b>
 • 12/22 PAYX 실적
@@ -67,11 +60,11 @@
 • 12/25 미국 증시 휴장 (크리스마스)
 • 12/30 FOMC 의사록 공개 (한국 12/31 04:00)
 • 01/01 미국 증시 휴장 (새해 첫날)
-👀 2026-12-22 PAYX 실적 발표
-👀 2026-12-23 발표 예정인 11월 PCE 물가지수 및 개인소득
-👀 2026-12-23 발표 예정인 3분기 GDP 확정치 지표
+👀 12월 23일 발표되는 PCE 물가 지표가 향후 금리 방향성에 미칠 영향
+👀 연말 거래량 감소 속에서 산타 랠리가 지속될 수 있을지 여부
+👀 미국 10년물 국채 금리의 5% 돌파 여부와 시장의 반응
 
-👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#sentiment">심리·수급</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
+👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/#market">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#sentiment">심리·수급</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
 
 <i>일부 자료 수집 실패 1건 (대시보드 맨 아래 참고)</i>
 
@@ -92,8 +85,8 @@
 🚀 많이 오른 큰 회사: CRWV +36.2%, JBL +34.3%, ALAB +28.6%, P +27.0%
 🧊 많이 내린 큰 회사: LEN -15.7%, CMG -10.7%, TTWO -9.5%, DHI -9.1%
 🔥 강한 테마: AI 서버·데이터센터 +21.2%, 양자컴퓨터 +18.9%, AI 반도체 +15.4%
-💵 10년물 금리 +10bp · 달러인덱스 +0.7% · 원/달러 +1.0% · WTI 유가 +4.5% · 금 -1.8% · 비트코인 -4.0%
-😨 공포탐욕 40 (1주 전 28) · VIX 23.2→17.4
+💵 10년물 금리 +10bp · 달러인덱스 +0.7% · 원/달러 +1.0% · WTI 유가 +5.2% · 금 -1.8% · 비트코인 -4.0%
+😨 공포탐욕 45 (1주 전 26) · VIX 23.2→17.4
 
 <b>📅 다음 주 볼 것</b>
 • 12/22(화) 실적 PAYX
