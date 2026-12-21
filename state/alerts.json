@@ -1,24 +1,6 @@
 {
  "sent": [
   {
-   "id": "https://www.marketwatch.com/story/ai-boom-is-driving-up-the-cost-of-critical-u-s-imports-at-the-fastest-pace-on-record-fc3c0416?mod=mw_rss_topstories",
-   "title": "The AI boom is driving up the cost of critical U.S. imports at the fastest pace on record",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T20:40:38+00:00"
-  },
-  {
-   "id": "https://seekingalpha.com/news/4684066-metas-2027-strategy-includes-push-into-enterprise-ai-services?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
-   "title": "Meta's 2027 strategy includes push into enterprise AI services",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T20:40:38+00:00"
-  },
-  {
-   "id": "https://www.cnn.com/2026/12/17/investing/dow-nvidia-lutnick-stocks?.tsrc=rss",
-   "title": "Nvidia catapults US stocks after Lutnick hearing provides ‘no smoking gun’",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T20:40:38+00:00"
-  },
-  {
    "id": "https://seekingalpha.com/news/4684253-sp500-nasdaq-dow-jones-outlook-stock-market?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
    "title": "Stock market mixed as Micron earnings disappoint investors",
    "kind": "1시간 이내 주요 뉴스",
@@ -215,6 +197,18 @@
    "title": "Huang apologizes to Nvidia staff, says he’s \"all in\"",
    "kind": "1시간 이내 주요 뉴스",
    "t": "2026-12-21T19:46:06+00:00"
+  },
+  {
+   "id": "https://www.trefis.com/stock/spy/articles/636902/services-held-in-5-of-6-recessions-your-s-p-500-fund-fell-up-to-54/2026-12-21?.tsrc=rss",
+   "title": "A Services Economy Didn't Spare The S&P 500",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-21T20:42:18+00:00"
+  },
+  {
+   "id": "https://www.cnbc.com/investingclub/2026/12/21/the-market-looks-to-make-it-four-in-a-row-plus-amazon-lets-an-outside-ai-agent-in.html",
+   "title": "The market looks to make it four in a row — plus, Amazon lets an outside AI agent in",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-21T20:42:18+00:00"
   }
  ]
 }
