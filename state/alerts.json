@@ -1,252 +1,6 @@
 {
  "sent": [
   {
-   "id": "https://www.cnbc.com/2026/12/14/oracle-orcl-q2-earnings-report-2027.html",
-   "title": "Oracle stock pops on earnings beat and 80% jump in cloud revenue",
-   "kind": "대형주 실적",
-   "t": "2026-12-14T21:16:58+00:00"
-  },
-  {
-   "id": "https://seekingalpha.com/news/4682334-oracle-q2-non-gaap-eps-of-204-beats-by-015-revenue-of-2209b-beats-by-770m?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
-   "title": "Oracle Q2 non-GAAP EPS of $2.04 beats by $0.15, revenue of $22.09B beats by $770M",
-   "kind": "대형주 실적",
-   "t": "2026-12-14T21:16:58+00:00"
-  },
-  {
-   "id": "https://www.ibtimes.com/stocks-fall-inflation-ai-concerns-markets-3810889?.tsrc=rss",
-   "title": "Risk Off Sentiment Returns to Markets. Stocks Reverse Gains And Fall Again.",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-14T21:16:58+00:00"
-  },
-  {
-   "id": "https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html",
-   "title": "Wholesale prices fell 0.1% in November, but core excluding food and energy rose 0.4%",
-   "kind": "물가 발표",
-   "t": "2026-12-15T14:54:02+00:00"
-  },
-  {
-   "id": "https://seekingalpha.com/news/4682461-wall-street-futures-advance-ahead-of-key-ppi-inflation-reading?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
-   "title": "U.S. stocks rise as Oracle gains, investors assess mixed PPI report",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-15T14:54:02+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/m/01175a71-c07d-3d2c-a49f-db8f8b48aa0d/stock-market-today%3A-dow.html?.tsrc=rss",
-   "title": "Stock Market Today: Dow Wavers After Surprise Inflation Data; Oracle, Tesla Rally (Live Coverage)",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-15T14:54:02+00:00"
-  },
-  {
-   "id": "https://seekingalpha.com/news/4682755-midday-need-to-know-us-core-ppi-rises-copper-hits-one-year-low-more?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
-   "title": "Midday Need to Know: U.S. core PPI rises, Copper hits one-year low & more",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-15T16:39:48+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/markets/stocks/articles/apple-aapl-disciplined-capex-strategy-162831456.html?.tsrc=rss",
-   "title": "Apple (AAPL): Disciplined CapEx Strategy and Double-Digit Segment Growth Drive Rebound",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-15T16:39:48+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/technology/ai/articles/dell-technologies-dell-ai-server-162609986.html?.tsrc=rss",
-   "title": "Dell Technologies (DELL): AI Server Sales Double as Full-Year Revenue Guidance Boosted by $25 Billion",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-15T16:39:48+00:00"
-  },
-  {
-   "id": "https://www.cnbc.com/2026/12/15/rate-hikes-ai-new-york-fed-williams.html",
-   "title": "New York Fed President Williams points to more rate hikes, cites AI's impact",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-15T18:21:55+00:00"
-  },
-  {
-   "id": "https://www.proactiveinvestors.com/companies/news/1103610/producer-price-data-adds-to-wall-street-s-rate-worries-1103610.html?.tsrc=rss",
-   "title": "Producer price data adds to Wall Street's rate worries",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-15T18:21:55+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/markets/stocks/articles/equities-mostly-lower-intraday-investors-180301732.html?.tsrc=rss",
-   "title": "Equities Mostly Lower Intraday as Investors Assess Producer Price Report",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-15T18:21:55+00:00"
-  },
-  {
-   "id": "https://www.cnbc.com/2026/12/15/treasury-yields-wholesale-inflation-data.html",
-   "title": "10-year Treasury yield slides as traders once again seek safety from equity sell-off",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-15T19:58:35+00:00"
-  },
-  {
-   "id": "https://www.marketwatch.com/story/dow-and-nasdaq-turn-negative-for-2026-as-sellers-seize-control-of-the-stock-market-841cfe05?mod=mw_rss_topstories",
-   "title": "Dow and Nasdaq turn negative for 2026 as sellers seize control of the stock market",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-15T21:13:32+00:00"
-  },
-  {
-   "id": "https://www.ibtimes.com/stocks-fall-nvidia-target-cuts-fed-rate-hikes-3810930?.tsrc=rss",
-   "title": "Fear Keeps Gripping Markets. Stocks Fell Again and The Dow Wiped Its 2026 Gains.",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-15T21:13:32+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/m/99ec9b08-e9e8-3c8b-a37d-90f2082aebf8/five-resilient-dow-jones.html?.tsrc=rss",
-   "title": "Five Resilient Dow Jones Stocks Flash A Warning As Nvidia Hits New Low",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-15T21:13:32+00:00"
-  },
-  {
-   "id": "https://www.wsj.com/finance/commodities-futures/u-s-futures-rebound-as-investor-sentiment-remains-mixed-ef3e3ec2?mod=rss_markets_main",
-   "title": "Nasdaq Jumps on Chip Hopes",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T14:52:06+00:00"
-  },
-  {
-   "id": "https://seekingalpha.com/news/4683312-sp-pmi-composite-declines-to-9-month-low-in-december?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
-   "title": "S&P PMI Composite declines to 9-month low in December",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T14:52:06+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/m/e984e570-ded6-3ce1-bf95-659486a14b54/stock-market-today%3A-dow-falls.html?.tsrc=rss",
-   "title": "Stock Market Today: Dow Falls As Salesforce, UnitedHealth Slide; Anthropic, Nvidia Shares Rally (Live Coverage)",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T14:52:06+00:00"
-  },
-  {
-   "id": "https://www.cnbc.com/2026/12/16/apple-micron-memory-deal.html",
-   "title": "Apple announces $8.5 billion deal with Micron for memory",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T15:43:04+00:00"
-  },
-  {
-   "id": "https://www.ibtimes.com/micron-apple-memory-deal-us-production-3810950?.tsrc=rss",
-   "title": "Apple Announced a Memory Deal With Micron. The Chipmaker's Stock is Soaring.",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T15:43:04+00:00"
-  },
-  {
-   "id": "https://www.cnbc.com/2026/12/16/samsung-texas-chip-fab-expansion.html",
-   "title": "Samsung ups Texas investment to $133 billion, will build three more chip fabs",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T15:43:04+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/markets/article/apples-lead-over-no-2-alphabet-hits-a-record-17-trillion-as-ai-giants-stumble-151358995.html?.tsrc=rss",
-   "title": "Apple's lead over No. 2 Alphabet hits a record $1.7 trillion as AI giants stumble",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T15:43:04+00:00"
-  },
-  {
-   "id": "https://www.investing.com/news/stock-market-news/us-stock-futures-fall-as-rate-hike-fears-tech-losses-batter-wall-st-5088692",
-   "title": "Wall Street seeks direction after failed recovery attempts in past two sessions",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T16:42:08+00:00"
-  },
-  {
-   "id": "https://www.investing.com/news/stock-market-news/nvda-valuation-technicals-and-the-risks-keeping-the-stock-under-pressure-93CH-5090566",
-   "title": "NVDA valuation, technicals, and the risks keeping the stock under pressure",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T16:42:08+00:00"
-  },
-  {
-   "id": "https://www.investing.com/news/stock-market-news/sp-500-intraday-reversals-point-to-fragile-rotation-as-downtrend-holds-93CH-5090559",
-   "title": "S&P 500 intraday reversals point to fragile rotation as downtrend holds",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T16:42:08+00:00"
-  },
-  {
-   "id": "https://www.marketwatch.com/story/nvidias-stock-rallies-but-the-companys-challenges-are-mounting-872c87f7?mod=mw_rss_topstories",
-   "title": "Nvidia’s stock edges higher, but the company’s challenges are mounting",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T17:37:18+00:00"
-  },
-  {
-   "id": "https://www.investing.com/news/stock-market-news/londons-ftse-100-slides-to-2week-low-ahead-expected-boe-hike-5089119",
-   "title": "London’s FTSE 100 slides to 3-week low ahead expected BoE hike",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T17:37:18+00:00"
-  },
-  {
-   "id": "https://www.nasdaq.com/articles/president-trump-just-delivered-fantastic-news-nvidia-stock-investors",
-   "title": "President Trump Just Delivered Fantastic News for Nvidia Stock Investors",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T17:37:18+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/markets/stocks/articles/equities-rise-intraday-markets-parse-182614205.html?.tsrc=rss",
-   "title": "Update: Equities Rise Intraday as Markets Parse Retail Sales Data",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T18:45:28+00:00"
-  },
-  {
-   "id": "https://www.nasdaq.com/articles/major-european-markets-close-multi-week-lows-weak-data-rate-concerns-hurt-stocks",
-   "title": "Major European Markets Close At Multi-week Lows As Weak Data, Rate Concerns Hurt Stocks",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T18:45:28+00:00"
-  },
-  {
-   "id": "https://www.cnbc.com/2026/12/16/bank-stocks-fall-for-12-days-as-yield-and-cyber-risks-mount.html",
-   "title": "Banks’ record losing streak plunges sector into bear market. Two major worries plague the industry",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T18:45:28+00:00"
-  },
-  {
-   "id": "https://seekingalpha.com/news/4683431-google-agrees-to-1b-settlement-with-ftc-over-coppa-violation?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
-   "title": "Google agrees to $1B settlement with FTC over COPPA violation",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T19:40:39+00:00"
-  },
-  {
-   "id": "https://www.investing.com/news/stock-market-news/exclusivegoogle-to-pay-1-billion-let-schools-opt-out-of-ai-mode-in-ftc-settlement-5090532",
-   "title": "Google to pay $1 billion, let schools opt out of AI mode in FTC settlement",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T19:40:39+00:00"
-  },
-  {
-   "id": "https://seekingalpha.com/news/4683502-the-ice-is-getting-thinner-and-thinner-for-the-s-and-p-500-btig-s-jonathan-krinsky?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
-   "title": "The ice is getting ‘thinner and thinner’ for the S&P 500 – BTIG’s Jonathan Krinsky",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T19:40:39+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/markets/stocks/articles/wednesday-rally-trims-weekly-losses-192800831.html?.tsrc=rss",
-   "title": "Wednesday Rally Trims Weekly Losses as Semiconductor Gauge Jumps Over 5% on the Day",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T19:40:39+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/m/e984e570-ded6-3ce1-bf95-659486a14b54/stock-market-today%3A-nasdaq.html?.tsrc=rss",
-   "title": "Stock Market Today: Nasdaq Climbs As Micron Pops; Bitcoin Slide Weighs On Crypto Names (Live Coverage)",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T20:43:19+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/markets/stocks/articles/p-500-faces-shocking-reality-195243100.html?.tsrc=rss",
-   "title": "S&P 500 Faces a Shocking Reality as 2026 Gains Shrink to Just 1%",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-16T20:43:19+00:00"
-  },
-  {
-   "id": "https://www.wsj.com/economy/canada-producer-prices-drop-2-9-in-november-ed6866eb?mod=rss_markets_main",
-   "title": "Canada Producer Prices Drop 2.9% in November",
-   "kind": "물가 발표",
-   "t": "2026-12-17T14:50:39+00:00"
-  },
-  {
-   "id": "https://www.marketwatch.com/story/ecb-hikes-bank-of-england-pauses-they-split-on-one-key-question-and-fed-officials-are-divided-too-d3ba1b34?mod=mw_rss_topstories",
-   "title": "ECB hikes, Bank of England pauses. They split on one key question, and Fed officials are divided, too.",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T14:50:39+00:00"
-  },
-  {
-   "id": "https://www.investing.com/news/stock-market-news/wall-st-opens-higher-on-chips-boost-lutnick-testimony-in-focus-5092970",
-   "title": "Wall St opens higher on chips boost; Lutnick testimony in focus",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-17T14:50:39+00:00"
-  },
-  {
    "id": "https://www.marketwatch.com/story/nvidias-stock-is-on-track-for-its-biggest-gain-since-the-day-of-jensen-huangs-return-759828c6?mod=mw_rss_topstories",
    "title": "Nvidia’s stock heads for for its biggest gain since the day of Jensen Huang’s return",
    "kind": "1시간 이내 주요 뉴스",
@@ -467,6 +221,24 @@
    "title": "Equities climb in broad rally but Micron warning weighs on semis",
    "kind": "1시간 이내 주요 뉴스",
    "t": "2026-12-18T20:37:55+00:00"
+  },
+  {
+   "id": "https://www.investing.com/news/stock-market-news/wall-st-futures-steady-as-investors-weigh-ai-concerns-fed-outlook-5097353",
+   "title": "U.S. stocks higher at the open as tech rebound boost hopes for year-end rally",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-21T14:55:44+00:00"
+  },
+  {
+   "id": "https://247wallst.com/investing/2026/12/21/stock-market-today-trump-demands-rate-cuts-but-fed-isnt-in-the-mood/?.tsrc=rss",
+   "title": "Stock Market Today: Trump Demands Rate Cuts, but Fed Isn’t In the Mood",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-21T14:55:44+00:00"
+  },
+  {
+   "id": "https://www.sec.gov/Archives/edgar/data/318154/000119312526504465/0001193125-26-504465-index.htm",
+   "title": "8-K AMGN 중요 계약 체결",
+   "kind": "8-K",
+   "t": "2026-12-21T14:55:44+00:00"
   }
  ]
 }
