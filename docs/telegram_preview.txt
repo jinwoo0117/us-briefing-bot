@@ -1,77 +1,76 @@
-<b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-21 장)
+<b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-22 장)
 
-<b>📌 반도체 규제 우려에도 커뮤니케이션 주도로 주요 지수 일제히 상승 마감</b>
-• 통신 서비스 섹터 강세가 반도체 종목 하락 압력을 상쇄하며 주요 지수 상승을 견인함 [8]
-• 미국 의회가 AI 칩 및 도구 수출 규제 법안을 통과시켜 반도체주 투자심리를 위축시킴 [2]
-• AST 스페이스모바일이 대형 통신사 합작법인의 다이렉트 투 디바이스 파트너로 선정되며 급등함 [12]
-• 국제 유가가 변동성 장세 속에서 배럴당 81.81달러로 상승 마감하며 에너지주를 지지함 [51]
+<b>📌 AI 칩 수출 규제 법안 통과 우려에 반도체주가 급락하며 증시가 하락했어요.</b>
+• 미 하원의 AI 칩 수출 통제 법안 통과 및 규제 우려로 반도체 종목 급락 [39][74]
+• 중동 지역 공격 증가 우려로 WTI 국제 유가가 3.15% 급등 [47]
+• 미국 소비자신뢰지수가 2020년 4월 이후 최대 월간 하락폭을 기록하며 심리 악화 [19]
 
 <b>지수</b>
-🔺 S&amp;P 500 7,349.16 (+0.66%)
-🔺 나스닥 25,017.28 (+0.52%)
-🔺 다우 49,799.83 (+0.45%)
-🔺 러셀2000 2,695.66 (+0.32%)
-🔻 반도체(SOXX) 147.52 (-0.82%)
-😨 VIX 17.0 (-2.2%) · 공포탐욕 40 공포
-📊 200일선 위 51%(50일선 42%) · 신고가 1·신저가 2 · AAII 낙관 39%/비관 40%
-💵 10년물 4.98%(-1bp, FRED 12-18) · 달러 106.14(-0.1%) · 환율 1,332.90(-0.4%) · 유가 81.81(+0.7%) · 금 3,634.60(-1.2%)
-🏭 강한 섹터 커뮤니케이션 +1.1% / 약한 섹터 필수소비재 -2.1%
+🔻 S&amp;P 500 7,318.07 (-0.42%)
+🔻 나스닥 24,745.98 (-1.08%)
+🔻 다우 49,781.23 (-0.04%)
+🔻 러셀2000 2,676.87 (-0.70%)
+🔻 반도체(SOXX) 140.61 (-4.68%)
+😨 VIX 17.4 (+2.1%) · 공포탐욕 44 공포
+📊 200일선 위 52%(50일선 40%) · 신고가 1·신저가 0 · AAII 낙관 39%/비관 40%
+💵 10년물 5.02%(+4bp, FRED 12-21) · 달러 106.13(-0.0%) · 환율 1,336.76(-0.4%) · 유가 84.52(+3.1%) · 금 3,615.80(-0.6%)
+🏭 강한 섹터 에너지 +1.5% / 약한 섹터 기술 -2.3%
 
 <b>💰 거래대금 상위</b>
-🔺 NVDA $33.2B (+0.2%)
-🔻 MU $22.7B (-0.8%)
-🔻 SPCX $14.7B (-1.4%)
-🔺 AAPL $12.9B (+1.3%)
-🔺 MSFT $12.6B (+1.5%)
+🔻 NVDA $27.4B (-4.6%)
+🔻 MU $22.4B (-3.3%)
+🔻 SPCX $12.9B (-0.9%)
+🔻 AMD $11.7B (-5.8%)
+🔻 AAPL $11.1B (-0.1%)
 
 <b>🔥 주도테마</b> (종목 평균)
-1. 우주 +4.9%, 1주 +17.1% · 대장주 SPCX -1.4%
-2. 전기차·자율주행 +3.3%, 1주 +8.0% · 대장주 TSLA -0.5%
-3. 방산 +2.5%, 1주 +2.6% · 대장주 RTX +1.8%
+1. 방산 +0.2%, 1주 +5.1% · 대장주 RTX +0.7%
+2. 비만치료제 -0.0%, 1주 -4.1% · 대장주 LLY +0.6%
+3. 사이버보안 -0.3%, 1주 +13.3% · 대장주 PANW -0.1%
 
 <b>🔎 종목발굴</b>
-• 신고가: NET, ANET
-• 거래량 급증: ASTS
-• 골든크로스: NXPI, XEL, LOW, CVNA, GD
-🎲 SPY 감마 플러스·전환점 719 · 콜월 725 · 풋월 710 · 예상폭 ±0.6%
-🎲 QQQ 감마 플러스·전환점 676 · 콜월 670 · 풋월 675 · 예상폭 ±0.8%
+• 신고가: WELL, RBRK
+• 골든크로스: NXPI, LOW, SO, CVNA, AZO
+• 임원 매수: NNI
+🎲 SPY 감마 플러스·전환점 723 · 콜월 740 · 풋월 710 · 예상폭 ±0.6%
+🎲 QQQ 감마 마이너스·전환점 671 · 콜월 685 · 풋월 640 · 예상폭 ±0.9%
 
-<b>📰 주요 뉴스</b> (전체 101건은 대시보드)
-🚨[속보] <a href="https://www.investing.com/news/stock-market-news/congress-passes-sweeping-ai-chip-and-tool-export-curbs-sending-bill-to-trump-5099049">미 의회, 광범위한 AI 반도체 및 장비 수출 규제안 통과... 트럼프 대통령에게 이송</a> (외 1곳)
-🚨[속보] <a href="https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-advance-communication-220701803.html?.tsrc=rss">[시황] 미 증시 상승, 국채 금리 상승 속 반도체주 하락을 통신서비스주가 메워</a>
-🚨[속보] <a href="https://www.marketwatch.com/story/washingtons-on-track-to-curb-foreign-access-to-ai-chips-what-it-means-for-nvidia-and-the-u-s-china-trade-truce-a449ba26?mod=mw_rss_topstories">미 정부, 해외 국가의 AI 반도체 접근 제한 추진... 엔비디아(NVDA)와 미·중 무역 휴전에 미칠 영향은?</a>
-🚨[속보] <a href="https://www.investing.com/news/stock-market-news/us-house-to-vote-on-sweeping-chips-exportcontrol-legislation-5098584">미 하원, 반도체 수출 규제 법안 가결... 트럼프 대통령에게 이송</a>
-🚨[속보] <a href="https://www.wsj.com/finance/stocks/u-s-stocks-up-as-ai-rebound-resumes-74a41b7a?mod=rss_markets_main">미 증시, AI 관련주 반등 재개로 상승</a>
-• <a href="https://www.fool.com/coverage/stock-market-today/2026/12/21/stock-market-today-dec-21-ast-spacemobile-jumps-on-carrier-joint-venture-naming-it-direct-to-device-partner/?.tsrc=rss">12월 21일 증시: AST 스페이스모바일(ASTS), 대형 통신사 합작법인의 스마트폰 직결 통신 파트너 선정 소식에 급등</a>
-• <a href="https://www.investing.com/news/stock-market-news/us-senator-warren-urges-doj-scrutiny-of-nvidias-13-billion-hugging-face-acquisition-5099010">엘리자베스 워런 미 상원의원, 엔비디아(NVDA)의 130억 달러 규모 허깅페이스 인수 관련 법무부 조사 촉구</a>
+<b>📰 주요 뉴스</b> (전체 112건은 대시보드)
+🚨[속보] <a href="https://www.cnbc.com/2026/12/22/trump-ai-chip-export-controls-bill-china-nvidia.html">트럼프, AI 반도체 수출 규제 법안 서명 여부 여지 남겨</a>
+🚨[속보] <a href="https://finance.yahoo.com/video/consumer-confidence-has-biggest-monthly-drop-since-april-2020-214103545.html?.tsrc=rss">미 소비자신뢰지수, 2020년 4월 이후 월간 최대 하락폭 기록</a>
+🚨[속보] <a href="https://www.wsj.com/finance/stocks/u-s-stocks-fall-as-ai-war-worries-return-fe9a0384?mod=rss_markets_main">미 증시, AI 우려 및 전쟁 리스크 재부각에 하락</a>
+🚨[속보] <a href="https://finance.yahoo.com/markets/stocks/articles/wall-street-snaps-4-day-213658641.html?.tsrc=rss">[속보] 뉴욕증시, 반도체 수출 규제 우려 속 4일 연속 상승세 중단</a>
+• <a href="https://nypost.com/2026/12/22/business/nasdaq-tanks-nvidia-slides-as-new-china-chip-export-rules-spook-investors/?.tsrc=rss">나스닥 급락·엔비디아(NVDA) 하락… 미 정부의 대중국 반도체 수출 신규 규제 소식에 투자 심리 위축</a>
+• <a href="https://www.wsj.com/finance/commodities-futures/oil-futures-mixed-as-markets-face-escalating-geopolitical-risks-6703af7f?mod=rss_markets_main">중동 공격 확산 속 국제유가 상승세 지속</a>
+• <a href="https://www.cnbc.com/2026/12/22/us-treasury-yields-investors-key-inflation-gauge.html">주요 인플레이션 지표 발표 앞두고 미 국채 10년물 금리 5% 상회 유지</a>
 
 <b>🏦 연준</b>
-• 연준, 대형 복합 은행에 대한 추가 자본 요건을 2027년 말까지 2026년 수준으로 유지 발표
+• 연준, 대형 은행 자본 요구 사항 2027년 말까지 2026년 수준 유지 발표
 
-<b>📑 중요 공시</b> (전체 8-K 186건)
+<b>📑 중요 공시</b> (전체 8-K 369건)
 • AMGN: 중요 계약 체결, 공정공시(Reg FD)
 • DE: 기타 중요 사항
 • COF: 기타 중요 사항
+• CEG: 기타 중요 사항
 • TT: 중요 계약 체결, 공정공시(Reg FD)
 • TT: 중요 계약 체결, 공정공시(Reg FD)
-• TRGP: 중요 계약 체결, 대규모 차입
 
 <b>🕵️ 임원 큰 매수</b>
-• KNOP +$50,455,300 (Dir)
-• CRH +$5,338,543 (See Remarks)
-• MCHP +$1,977,600 (Pres, CEO, Chair of Bd)
+• KOD +$163,800,000 (Dir, 10%)
+• NNI +$127,309,683 (Exec COB, 10%) 👥
+• MFM +$60,000,000 (10%)
 
 <b>🗓 다가오는 일정</b>
-• 12/22 PAYX 실적
 • 12/23 PCE 물가·개인소득 (한국 12/23 22:30)
 • 12/23 GDP (한국 12/23 22:30)
 • 12/24 조기 폐장 (크리스마스 이브) (한국 12/25 03:00)
 • 12/25 미국 증시 휴장 (크리스마스)
 • 12/30 FOMC 의사록 공개 (한국 12/31 04:00)
 • 01/01 미국 증시 휴장 (새해 첫날)
-👀 12월 22일 예정된 PAYX 실적 발표
-👀 12월 23일 발표되는 미국 3분기 GDP 및 PCE 물가·개인소득 지표
-👀 12월 24일 크리스마스 이브 증시 조기 폐장 및 거래량 변화
+• 01/05 JOLTS 구인 (한국 1/6 00:00)
+👀 12월 23일 발표되는 미국 PCE 물가지수 및 GDP 발표
+👀 12월 24일 조기 폐장 및 12월 25일 크리스마스 증시 휴장
+👀 미 국채 10년물 금리 5% 상회 지속 여부 및 반도체 변동성
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/#market">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#sentiment">심리·수급</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
 
