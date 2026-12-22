@@ -1,24 +1,6 @@
 {
  "sent": [
   {
-   "id": "https://finance.yahoo.com/markets/stocks/articles/wall-street-advances-intraday-following-183625905.html?.tsrc=rss",
-   "title": "Wall Street Advances Intraday Following Strong Consumer Sentiment Report",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-18T18:48:51+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/m/acf2efb4-8ba2-3f9e-9ab0-fc3070256a92/stock-market-today%3A-dow-jumps.html?.tsrc=rss",
-   "title": "Stock Market Today: Dow Jumps 600 Points As Cisco Hits All-Time High; Tesla Makes Bullish Move (Live Coverage)",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-18T18:48:51+00:00"
-  },
-  {
-   "id": "https://www.fool.com/investing/2026/12/18/the-stock-market-in-2027-every-sub-5-gain-for-the-s-and-p-500-since-1965-was-followed-by-a-double-digit-year/?.tsrc=rss",
-   "title": "The Stock Market in 2027: Every Sub-5% Gain for the S&P 500 Since 1965 Was Followed by a Double-Digit Year",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-18T18:48:51+00:00"
-  },
-  {
    "id": "https://www.fool.com/investing/2026/12/18/strategists-say-the-ai-sell-off-has-gone-too-far-these-are-the-stocks-they-favor-now/?.tsrc=rss",
    "title": "Strategists Say the AI Sell-Off Has Gone Too Far. These Are the Stocks They Favor Now",
    "kind": "1시간 이내 주요 뉴스",
@@ -203,6 +185,24 @@
    "title": "Threat of renewed US-China chip war hits stocks",
    "kind": "1시간 이내 주요 뉴스",
    "t": "2026-12-22T17:45:33+00:00"
+  },
+  {
+   "id": "https://seekingalpha.com/news/4685912-if-ai-falters-the-broader-economy-faces-slowdown-bespoke-s-paul-hickey?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
+   "title": "If AI falters, the broader economy faces slowdown – Bespoke’s Paul Hickey",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-22T18:52:42+00:00"
+  },
+  {
+   "id": "https://www.cnbc.com/2026/12/22/nvidia-nvda-downgrade.html",
+   "title": "Nvidia credit rating cut by S&P on potential export violations and lack of executive oversight",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-22T18:52:42+00:00"
+  },
+  {
+   "id": "https://www.fool.com/coverage/stock-market-today/2026/12/22/stock-market-midday-dec-22-nvidia-drops-4-marvell-plunges-9-as-new-china-chip-restrictions-rattle-wall-street/?.tsrc=rss",
+   "title": "Stock Market Midday, Dec. 22: Nvidia Drops 4%, Marvell Plunges 9% as New China Chip Restrictions Rattle Wall Street",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-22T18:52:42+00:00"
   }
  ]
 }
