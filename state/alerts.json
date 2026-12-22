@@ -1,24 +1,6 @@
 {
  "sent": [
   {
-   "id": "https://seekingalpha.com/news/4684253-sp500-nasdaq-dow-jones-outlook-stock-market?utm_source=feed_news_all&utm_medium=referral&feed_item_type=news",
-   "title": "Stock market mixed as Micron earnings disappoint investors",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-18T14:48:16+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/markets/stocks/articles/exchange-traded-funds-lower-equity-141238929.html?.tsrc=rss",
-   "title": "Exchange-Traded Funds Lower, Equity Futures Mixed Pre-Bell Friday as Chip Stocks Retreat",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-18T14:48:16+00:00"
-  },
-  {
-   "id": "https://www.investing.com/news/stock-market-news/wall-street-faces-record-76t-options-expiration-on-triple-witching-friday-5095165",
-   "title": "Wall Street faces record $7.6T options expiration on ’triple witching’ Friday",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-18T14:48:16+00:00"
-  },
-  {
    "id": "https://www.cnbc.com/2026/12/18/an-eerie-similarity-to-1929-emerges-as-markets-head-toward-record-breaking-options-expiry.html",
    "title": "An eerie similarity to 1929 emerges as markets head toward record-breaking options expiry",
    "kind": "1시간 이내 주요 뉴스",
@@ -209,6 +191,24 @@
    "title": "The market looks to make it four in a row — plus, Amazon lets an outside AI agent in",
    "kind": "1시간 이내 주요 뉴스",
    "t": "2026-12-21T20:42:18+00:00"
+  },
+  {
+   "id": "https://www.cnbc.com/2026/12/22/asml-us-export-chip-rules-match-act-china.html",
+   "title": "Chip stocks fall after House passes bill tightening AI export controls",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-22T14:54:15+00:00"
+  },
+  {
+   "id": "https://www.cnbc.com/2026/12/22/us-treasury-yields-investors-key-inflation-gauge.html",
+   "title": "10-year yield remains above 5% as investors look ahead to a key inflation gauge",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-22T14:54:15+00:00"
+  },
+  {
+   "id": "https://finance.yahoo.com/markets/stocks/articles/us-equity-futures-mostly-lower-140216989.html?.tsrc=rss",
+   "title": "Update: US Equity Futures Mostly Lower on Looming China Chip Woes",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-22T14:54:15+00:00"
   }
  ]
 }
