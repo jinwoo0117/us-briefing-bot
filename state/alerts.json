@@ -1,30 +1,6 @@
 {
  "sent": [
   {
-   "id": "https://www.cnbc.com/2026/12/18/an-eerie-similarity-to-1929-emerges-as-markets-head-toward-record-breaking-options-expiry.html",
-   "title": "An eerie similarity to 1929 emerges as markets head toward record-breaking options expiry",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-18T15:40:05+00:00"
-  },
-  {
-   "id": "https://247wallst.com/investing/2026/12/18/sp-500-today-what-investors-need-to-know-at-the-stock-markets-open/?.tsrc=rss",
-   "title": "S&P 500 Today: What Investors Need to Know at the Stock Market’s Open",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-18T15:40:05+00:00"
-  },
-  {
-   "id": "https://247wallst.com/investing/2026/12/18/stock-market-today-dow-sp-500-and-nasdaq-in-focus-at-the-opening-bell-11/?.tsrc=rss",
-   "title": "Stock Market Today: Dow, S&P 500, and Nasdaq in Focus at the Opening Bell",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-18T15:40:05+00:00"
-  },
-  {
-   "id": "https://finance.yahoo.com/video/market-rundown-coke-pays-berkshire-anthropic-stock-leaps-and-micron-disappoints-145914327.html?.tsrc=rss",
-   "title": "Market rundown: Coke pays Berkshire, Anthropic stock leaps, and Micron disappoints",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-18T15:40:05+00:00"
-  },
-  {
    "id": "https://www.investing.com/news/stock-market-news/from-ai-euphoria-to-anxiety-nvidias-turbulent-2026-in-five-charts-5094837",
    "title": "From AI euphoria to anxiety: Nvidia’s turbulent 2026 in five charts",
    "kind": "1시간 이내 주요 뉴스",
@@ -209,6 +185,24 @@
    "title": "Update: US Equity Futures Mostly Lower on Looming China Chip Woes",
    "kind": "1시간 이내 주요 뉴스",
    "t": "2026-12-22T14:54:15+00:00"
+  },
+  {
+   "id": "https://www.investing.com/news/stock-market-news/nvidia-ceo-huang-details-compliance-overhaul-to-rebuild-trust-curb-export-leaks-5100560",
+   "title": "Nvidia CEO Huang details compliance overhaul to rebuild trust, curb export leaks",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-22T15:49:37+00:00"
+  },
+  {
+   "id": "https://app.moby.co/home/news/news-chip-stocks-sink-as-congress-mails-trump-a-331-0-export-bill?utm_source=yahoo_finance&utm_medium=rss&.tsrc=rss",
+   "title": "Chip Stocks Sink As Congress Mails Trump A 331-0 Export Bill",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-22T15:49:37+00:00"
+  },
+  {
+   "id": "https://www.wsj.com/finance/stocks/nasdaq-futures-fall-as-congress-moves-to-restrict-chip-exports-4fa37926?mod=rss_markets_main",
+   "title": "Chip Restrictions Send Tech Stocks Lower",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-22T15:49:37+00:00"
   }
  ]
 }
