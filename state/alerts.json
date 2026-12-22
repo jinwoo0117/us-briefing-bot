@@ -1,24 +1,6 @@
 {
  "sent": [
   {
-   "id": "https://www.investing.com/news/stock-market-news/european-stocks-stable-amid-us-approval-of-novo-obesity-shot-ecb-decision-5094588",
-   "title": "European stocks rise amid U.S. approval of Novo obesity shot, ECB decision",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-18T17:38:11+00:00"
-  },
-  {
-   "id": "https://www.cnbc.com/investingclub/2026/12/18/were-buying-again-in-a-market-still-oversold-after-thursdays-big-rally.html",
-   "title": "We're buying again in a market still oversold even after Thursday's incredible rally",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-18T17:38:11+00:00"
-  },
-  {
-   "id": "https://www.cnbc.com/2026/12/18/oil-prices-brent-wti-crude-iran-war.html",
-   "title": "Brent oil holds near $90 as Iranian tanker attacks spread beyond Strait of Hormuz",
-   "kind": "1시간 이내 주요 뉴스",
-   "t": "2026-12-18T17:38:11+00:00"
-  },
-  {
    "id": "https://finance.yahoo.com/markets/stocks/articles/wall-street-advances-intraday-following-183625905.html?.tsrc=rss",
    "title": "Wall Street Advances Intraday Following Strong Consumer Sentiment Report",
    "kind": "1시간 이내 주요 뉴스",
@@ -203,6 +185,24 @@
    "title": "Warren Buffett Is Gone and Berkshire Hathaway Is Crushing the S&P 500 — These 4 Dividend Stocks Are Must-Own Gems for 2027",
    "kind": "1시간 이내 주요 뉴스",
    "t": "2026-12-22T16:51:24+00:00"
+  },
+  {
+   "id": "https://www.marketwatch.com/story/nvidia-and-asml-stock-fall-after-congress-passes-the-match-act-why-beijing-may-hold-its-fire-e17ea024?mod=mw_rss_topstories",
+   "title": "Nvidia and other chip stocks slide after the Match Act passes. China’s next move is the big question.",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-22T17:45:33+00:00"
+  },
+  {
+   "id": "https://finance.yahoo.com/markets/stocks/articles/microsoft-corporation-msft-outperformed-accelerated-171825575.html?.tsrc=rss",
+   "title": "Microsoft Corporation (MSFT) Outperformed on Accelerated Azure Cloud Business",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-22T17:45:33+00:00"
+  },
+  {
+   "id": "https://finance.yahoo.com/markets/world-indices/articles/asian-stocks-pause-global-rebound-072122670.html?.tsrc=rss",
+   "title": "Threat of renewed US-China chip war hits stocks",
+   "kind": "1시간 이내 주요 뉴스",
+   "t": "2026-12-22T17:45:33+00:00"
   }
  ]
 }
