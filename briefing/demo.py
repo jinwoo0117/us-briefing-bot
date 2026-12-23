@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from . import dividends, seohak, breaking, calendar_events, digest, etf, macro, market, moneyflow, options, prices, screener, themes
+from . import chain, dividends, seohak, breaking, calendar_events, digest, etf, macro, market, moneyflow, options, prices, screener, themes
 
 SECTORS = ["기술", "커뮤니케이션", "경기소비재", "금융", "헬스케어", "산업재", "에너지", "소재", "유틸리티", "부동산", "필수소비재"]
 
@@ -88,6 +88,8 @@ def demo_data(cfg):
         uni[t]["g"].append("DIA")
     for t in dict.fromkeys(t for ts in cfg["themes"].values() for t in ts):
         uni.setdefault(t, {"n": t + " Corp", "s": "기타", "g": [], "etf": False})
+    for t in chain.tickers(cfg["valuechain"]):
+        uni.setdefault(t, {"n": t + " Corp", "s": "기타", "g": [], "etf": False})
     for t, n in list(cfg["popular_etfs"].items()):
         uni[t] = {"n": n, "s": "ETF", "g": ["ETF"], "etf": True}
     for c in etf.categories(cfg):
@@ -98,6 +100,8 @@ def demo_data(cfg):
     caps = {t: float(rng.lognormal(24.5, 1.1)) for t in uni if not uni[t]["etf"]}
     d["uni_rows"] = [{"t": t, **u, "c": caps.get(t), **met[t]} for t, u in uni.items()]
     d["themes"] = themes.build(cfg["themes"], d["uni_rows"])
+    kr = {t: _fake_frame(rng, start=float(rng.uniform(20000, 600000))) for t in chain.tickers(cfg["valuechain"], "kr")}
+    d["chain"] = chain.build(cfg["valuechain"], {**frames, **kr}, save=False)
     hist = {}
     for i in range(26):  # 추이 그래프 확인용 가짜 기록 (주말은 비움)
         day = date(2026, 12, 11) - timedelta(days=i)

@@ -29,7 +29,10 @@ FAILED: set[str] = set()
 
 def load_config() -> dict:
     with open(ROOT / "config.yaml", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        cfg = yaml.safe_load(f)
+    with open(ROOT / "valuechain.yaml", encoding="utf-8") as f:  # 테마 사전 (chain.py)
+        cfg["valuechain"] = yaml.safe_load(f)
+    return cfg
 
 
 def now_kst() -> datetime:

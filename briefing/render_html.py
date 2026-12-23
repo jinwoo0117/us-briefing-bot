@@ -12,6 +12,7 @@ from .etf_js import JS_ETF
 from .div_js import JS_DIV
 from .tools_js import JS_TOOLS
 from .live_js import CSS_LIVE, JS_LIVE
+from .chain_js import CSS_CHAIN, JS_CHAIN, panel_chain
 from .breaking import leads
 from .calendar_events import HOLIDAYS
 from .glossary import CATEGORIES, all_terms
@@ -432,7 +433,7 @@ def hot_sectors_card(d, n=3) -> str:
     body = "".join(box(i + 1, x, i >= n) for i, x in enumerate(hs))
     more = (f'<button class="more-btn" onclick="this.parentNode.querySelectorAll(\'.hs[hidden]\').forEach(x=>x.hidden=false);this.remove()">+{len(hs) - n}개 더보기</button>' if len(hs) > n else "")
     return (f'<div class="card"><h2>돈 몰린 업종 <span class="mini" style="font-weight:400">{nice_date(d.get("market_date") or "")} 마감</span></h2>{body}{more}'
-            '<p class="note">+5% 이상 오른 종목(주가 $5 이상, 시총 $3억 이상)의 거래대금을 업종별로 더한 순서예요. 분석 대상 약 650개 종목 안에서 셌어요. 종목을 누르면 자세한 정보가 열려요.</p></div>')
+            '<p class="note">+5% 이상 오른 종목(주가 $5 이상, 시총 $3억 이상)의 거래대금을 업종별로 더한 순서예요. 분석 대상 약 750개 종목 안에서 셌어요. 종목을 누르면 자세한 정보가 열려요.</p></div>')
 
 
 def _krw(usd, fx) -> str:
@@ -664,7 +665,7 @@ def panel_rank(d):
             f'<div class="chips">{idx}</div>'
             f'<div class="toolbar"><select id="rk-sec" class="sel" aria-label="섹터"><option value="">모든 섹터</option>{secs}</select><span class="sub" id="rk-desc"></span></div>'
             '<div id="rk-mix"></div><div id="rk-list"></div><button class="more-btn" id="rk-more">100위까지 보기</button>'
-            '<p class="note">분석 대상 약 650개 종목(S&P500·나스닥100·다우·주요 ETF·인기 종목) 안의 순위예요. 시가총액은 야후파이낸스 값에 그날 종가를 반영했고, 없는 종목은 SEC 주식 수 × 종가로 계산해요. 구글처럼 주식이 두 종류인 회사는 하나로 합쳐 보여 줘요. '
+            '<p class="note">분석 대상 약 750개 종목(S&P500·나스닥100·다우·주요 ETF·인기 종목) 안의 순위예요. 시가총액은 야후파이낸스 값에 그날 종가를 반영했고, 없는 종목은 SEC 주식 수 × 종가로 계산해요. 구글처럼 주식이 두 종류인 회사는 하나로 합쳐 보여 줘요. '
             '"거래 급증"은 최근 20일 평균보다 거래대금이 몇 배 늘었는지 순서예요(평소 하루 5천만 달러 이상만). '
             '"공매도"는 유통주식 중 빌려서 판 주식의 비율이에요. 높으면 하락에 거는 사람이 많다는 뜻이고, 호재가 나오면 급하게 되사면서 크게 오르기도 해요(숏 스퀴즈). 야후 자료라 2주쯤 늦어요. '
             '더 많은 조건으로 거르려면 <a href="https://stockanalysis.com/stocks/screener/" target="_blank" rel="noopener">stockanalysis 스크리너</a>, '
@@ -694,7 +695,7 @@ PORTFOLIO_HTML = """<div class="card"><h2>내 포트폴리오</h2>
 <div id="pf-reb"></div>
 <p class="note">목표 비중 합이 100%가 아니면 비율대로 맞춰서 계산해요. 세금·수수료·환전 비용은 넣지 않았어요. 실제 주문 전에 금액을 한 번 더 확인하세요.</p></div></div>
 <div class="card"><h2>종목끼리 얼마나 같이 움직이나 <span class="mini" style="font-weight:400">상관관계</span></h2><div id="pf-corr"><p class="empty">보유 종목을 2개 이상 넣으면 계산해요.</p></div>
-<p class="note">최근 1년 하루 수익률로 계산한 {CORR}예요. 1에 가까우면 거의 같이 움직이고, 0이면 따로, 마이너스면 반대로 움직여요. 0.8이 넘는 종목이 많으면 여러 종목을 가졌어도 사실상 한 종목에 몰아 둔 것과 비슷해요. 목록에 있는 약 650개 종목만 계산할 수 있어요.</p></div>
+<p class="note">최근 1년 하루 수익률로 계산한 {CORR}예요. 1에 가까우면 거의 같이 움직이고, 0이면 따로, 마이너스면 반대로 움직여요. 0.8이 넘는 종목이 많으면 여러 종목을 가졌어도 사실상 한 종목에 몰아 둔 것과 비슷해요. 목록에 있는 약 750개 종목만 계산할 수 있어요.</p></div>
 <div class="card"><h2>백업</h2><div class="links"><button id="pf-export">내보내기 (복사)</button><button id="pf-import">가져오기</button><button id="pf-clear">모두 지우기</button></div>
 <textarea id="pf-io" rows="3" class="pf-io" placeholder="내보내기를 누르면 여기에 저장 내용이 나와요. 다른 휴대폰·컴퓨터에서 가져오기에 붙여 넣으면 같은 포트폴리오가 생겨요."></textarea></div>"""
 
@@ -725,7 +726,7 @@ def panel_stock(d):
     chips = "".join(f'<button class="chip" data-go-stock="{e(r["t"])}">{e(r["t"])}</button>' for r in big)
     return (f'<div class="card"><div class="search">{SEARCH_SVG}<input id="sq" type="search" placeholder="종목 찾기 (예: NVDA, Tesla, 코카콜라는 KO)" autocomplete="off" aria-label="종목 검색"></div>'
             f'<div class="suggest" id="sq-box" hidden></div><div class="chips" style="margin-bottom:0">{chips}</div>'
-            '<p class="note">S&P500·나스닥100·다우·주요 ETF·인기 종목 약 650개 안에서 찾아요. 회사 소개, 돈 버는 방법, 재무지표, 실적 발표일, 공시, 뉴스를 한 화면에 모았어요.</p></div>'
+            '<p class="note">S&P500·나스닥100·다우·주요 ETF·인기 종목 약 750개 안에서 찾아요. 회사 소개, 돈 버는 방법, 재무지표, 실적 발표일, 공시, 뉴스를 한 화면에 모았어요.</p></div>'
             '<div id="stock-body"></div>')
 
 
@@ -1349,7 +1350,7 @@ def compact_opt(opts, only=None):
 
 
 # 메뉴 5개: (이름, 아이콘, 안에 들어가는 화면들). 첫 번째 화면이 메뉴를 눌렀을 때 열림
-GROUPS = [("시장", "M3 12l3-3 4 4 7-8 4 4", [("market", "오늘 시장"), ("live", "실시간 주도주"), ("heatmap", "히트맵"), ("themes", "테마·섹터"), ("sentiment", "심리·수급")]),
+GROUPS = [("시장", "M3 12l3-3 4 4 7-8 4 4", [("market", "오늘 시장"), ("live", "실시간 주도주"), ("heatmap", "히트맵"), ("themes", "테마·섹터"), ("chain", "테마 사전"), ("sentiment", "심리·수급")]),
           ("종목", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4", [("stock", "종목 찾기"), ("rank", "순위"), ("discover", "발굴"), ("options", "옵션")]),
           ("기관·내부자", "M4 20V10l8-6 8 6v10zM9 20v-6h6v6", [("insider", "임원 매매"), ("congress", "의원·대통령"), ("funds", "투자 대가")]),
           ("서학개미", "M4 18h16M6 15l4-4 3 3 5-6M18 8h-3M18 8v3", [("seohak", "서학개미 데일리")]),
@@ -1364,6 +1365,7 @@ SCREEN_INFO = {
     "live": ("장중 1분마다 많이 오르는 종목 레이스", "실시간 급등 주도주 장중"),
     "heatmap": ("S&P500 큰 회사들을 색 칸으로 한눈에", "시장 지도 히트맵 맵"),
     "themes": ("주도 테마, 섹터 로테이션, 업종별 거래대금", "테마 섹터 로테이션 거래대금 뉴스 관심도"),
+    "chain": ("테마마다 재료부터 완성품까지 어느 회사가 맡는지", "테마 사전 밸류체인 공급망 가치사슬 관련주 단계 테마주"),
     "sentiment": ("시장 폭·공포탐욕·AAII·VIX·COT 선물 포지션", "심리 공포 탐욕 aaii vix cot 시장 폭 레버리지 쏠림 옵션 쏠림 풋콜"),
     "stock": ("한 종목의 소개·재무·실적·계절성·뉴스", "종목 검색 재무 계절성 회사 소개 실적 그래프"),
     "rank": ("시총·거래대금·거래 급증·상승·하락·공매도 순위", "순위 공매도 거래대금 상승률 하락률 거래 급증"),
@@ -1484,6 +1486,7 @@ def render_page(d: dict, archive: bool = False) -> str:
             f'<script type="application/json" id="cg-data">{jdump(d.get("congress", []))}</script>'
             f'<script type="application/json" id="fx-data">{jdump(next((q["price"] for q in d.get("macro_q", []) if q["ticker"] == "KRW=X"), None))}</script>'
             f'<script type="application/json" id="th-data">{jdump(_round_deep(d.get("themes") or []))}</script>'
+            f'<script type="application/json" id="chain-data">{jdump(d.get("chain") or {})}</script>'
             f'<script type="application/json" id="tn-data">{jdump(_round_deep(d.get("theme_news") or {}))}</script>'
             f'<script type="application/json" id="div-data">{jdump(d.get("divs") or {})}</script>'
             f'<script type="application/json" id="etf-data">{jdump(d.get("etf") or {})}</script>'
@@ -1500,6 +1503,7 @@ def render_page(d: dict, archive: bool = False) -> str:
               f'<section class="panel" id="p-heatmap">{panel_heatmap()}</section>'
               f'<section class="panel" id="p-rank">{panel_rank(d)}</section>'
               f'<section class="panel" id="p-themes">{panel_themes(d)}</section>'
+              f'<section class="panel" id="p-chain">{panel_chain(d, none_or_fail(d, "테마 사전", "자료가 없어요."))}</section>'
               f'<section class="panel" id="p-portfolio">{panel_portfolio()}</section>'
               f'<section class="panel" id="p-stock">{panel_stock(d)}</section>'
               f'<section class="panel" id="p-etf">{panel_etf(d)}</section>'
@@ -1538,9 +1542,9 @@ def render_page(d: dict, archive: bool = False) -> str:
     subnav = "".join(f'<nav class="subnav" data-sub="{" ".join(k for k, _ in subs)}" aria-label="{name} 안의 화면" hidden>' +
                      "".join(f'<button class="stab" data-tab="{k}" aria-selected="false">{v}</button>' for k, v in subs) + "</nav>"
                      for name, _, subs in GROUPS if len(subs) > 1)
-    return (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}{CSS_LIVE}{CSS_EXTRA}</style></head><body data-tab="market">'
+    return (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}{CSS_LIVE}{CSS_EXTRA}{CSS_CHAIN}</style></head><body data-tab="market">'
             '<header class="appbar"><div class="wrap"><button class="brand" onclick="openTab(\'market\',true)">미장 브리핑</button>'
             f'<span class="asof">{e((d.get("market_date") or "")[5:].replace("-", "."))} 마감</span>{market_switch("us", base) if d.get("has_kr") else ""}<button class="all-btn" id="all-open" aria-label="전체 메뉴" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>전체</span></button><nav class="tabs" aria-label="메뉴">{menu(False)}</nav>'
             f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{SEARCH_SVG}<span>종목·화면·용어 검색</span></button></div><div class="mega" id="mega" hidden></div></header>'
             f'{past}<main class="wrap">{subnav}{panels}</main><footer class="wrap">{foot}{disc}</footer>'
-            f'<nav class="bnav" aria-label="메뉴">{menu(True)}</nav>{search_box}{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script><script>{JS_DIV}</script><script>{JS_TOOLS}</script><script>{JS_LIVE}</script></body></html>')
+            f'<nav class="bnav" aria-label="메뉴">{menu(True)}</nav>{search_box}{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script><script>{JS_DIV}</script><script>{JS_TOOLS}</script><script>{JS_LIVE}</script><script>{JS_CHAIN}</script></body></html>')

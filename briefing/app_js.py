@@ -31,6 +31,7 @@ function openTab(name,push){
   if(name==='market'){drawMini();drawIx();}
   if(name==='heatmap')drawHeat();
   if(name==='live'&&window.liveStart)liveStart();
+  if(name==='chain'&&window.chainStart)chainStart();
   if(name==='etf'&&window.etfStart)etfStart();
   if(name==='dividend'&&window.divStart)divStart();
   if(name==='portfolio'&&window.renderCorr)renderCorr();
@@ -335,7 +336,7 @@ function renderTh(){const box=$('#th-list');if(!box)return;const open=new Set([.
   box.innerHTML=`<div class="thx-h"><span>#</span><span>테마</span><span class="r">1일</span><span class="r">1주</span><span class="r thx-dv">거래대금</span></div>`+L.map((x,i)=>`<details class="thx" data-n="${esc(x.name)}"${open.has(x.name)?' open':''}><summary><span class="thx-r">${i+1}</span>
    <span class="thx-n"><b>${esc(x.name)}</b><span class="thx-chips">${chip('대장',x.lead.t,x.lead.ch)}${chip('1위',x.best.t,x.best.ch)}<span class="thx-br" title="${x.n}종목 중 ${x.up}개 상승"><i style="width:${(x.up/x.n*100).toFixed(0)}%"></i></span><span class="thx-up">${x.up}/${x.n} 상승</span></span></span>
    ${cell(x.ch,mx,thKey==='ch')}${cell(x.w,mw,thKey==='w')}<span class="thx-c thx-dv${thKey==='dv'?' on':''}"><b>${money(x.dv)}</b><i class="thx-b"><i class="n" style="width:${((x.dv||0)/md*100).toFixed(0)}%"></i></i></span></summary>
-   <table class="tbl"><tr><th>종목 (거래대금 순)</th><th class="r">거래대금</th><th class="r">1일</th><th class="r">1주</th></tr>${x.rows.map(r=>`<tr class="clickable" data-stock="${esc(r.t)}"><td><b>${esc(r.t)}</b>${r.t===x.lead.t?' <span class="tag">대장주</span>':''}<div class="sm">${esc(r.n)}</div></td><td class="r">${money(r.dv)}</td><td class="r">${pill(r.ch,1)}</td><td class="r">${pill(r.w,1)}</td></tr>`).join('')}</table></details>`).join('');}
+   <table class="tbl"><tr><th>종목 (거래대금 순)</th><th class="r">거래대금</th><th class="r">1일</th><th class="r">1주</th></tr>${x.rows.map(r=>`<tr class="clickable" data-stock="${esc(r.t)}"><td><b>${esc(r.t)}</b>${r.t===x.lead.t?' <span class="tag">대장주</span>':''}<div class="sm">${esc(r.n)}</div></td><td class="r">${money(r.dv)}</td><td class="r">${pill(r.ch,1)}</td><td class="r">${pill(r.w,1)}</td></tr>`).join('')}</table>${window.chainIdx&&chainIdx(x.name)>=0?`<button class="vc-lk" style="margin:0 0 14px" data-vgo="${chainIdx(x.name)}">밸류체인 지도 보기 ›</button>`:''}</details>`).join('');}
 $$('[data-ths]').forEach(b=>b.onclick=()=>{thKey=b.dataset.ths;$$('[data-ths]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTh();});
 renderTh();
 
@@ -425,7 +426,7 @@ async function renderStock(t){const r=U[t];const box=$('#stock-body');if(!r){box
    ${finRow('거래대금','거래량 · 거래대금',money(r.dv))}${finRow('RSI','RSI (상대강도지수)',r.rsi?r.rsi.toFixed(0):'-')}${finRow('20일선',null,ma(20))}${finRow('50일선',null,ma(50))}${finRow('200일선',null,ma(200))}</div>
    <div class="links" style="margin-top:12px">${o?`<button class="primary" data-act="opt" data-sym="${t}">옵션 보기</button>`:''}<button data-act="addpf" data-sym="${t}">내 포트폴리오에 추가</button><button data-act="etfcalc" data-sym="${t}">적립식으로 계산</button><a href="https://finviz.com/quote.ashx?t=${t}" target="_blank" rel="noopener">차트 (finviz)</a>
    <a href="https://stockanalysis.com/${etf?'etf':'stocks'}/${t.toLowerCase()}/" target="_blank" rel="noopener">재무제표 원본</a><a href="https://www.tradingview.com/symbols/${t}/" target="_blank" rel="noopener">트레이딩뷰</a>
-   ${s.website?`<a href="${esc(s.website)}" target="_blank" rel="noopener">회사 홈페이지</a>`:''}</div></div>`;
+   ${s.website?`<a href="${esc(s.website)}" target="_blank" rel="noopener">회사 홈페이지</a>`:''}</div>${window.chainBadge?chainBadge(t):''}</div>`;
   if(s.px)h+=`<div class="card"><h2>1년 주가</h2>${chartPrice(s.px)}<h3>기간별 수익률 (S&P500과 비교)</h3>${chartReturns(r)}</div>`;
   h+='<div id="seas-card"></div>';
   if(ko.one||ko.how||s.summary){h+=`<div class="card"><h2>어떤 회사인가요?</h2>${ko.one?`<p style="font-weight:700;font-size:16px;margin:0 0 8px">${esc(ko.one)}</p>`:''}

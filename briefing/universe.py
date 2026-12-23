@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 
-from . import etf, sec
+from . import chain, etf, sec
 from .util import PROBLEMS, ROOT, http_get
 
 CACHE = ROOT / "state" / "universe.json"
@@ -144,6 +144,8 @@ def build(cfg: dict) -> dict:
     for ts in (cfg.get("themes") or {}).values():
         for t in ts:
             add(str(t), str(t), "", "EXTRA")
+    for t in chain.tickers(cfg["valuechain"]):  # 테마 사전의 미국 종목
+        add(t, t, "", "EXTRA")
     # 섹터 대장주는 반드시 포함
     for v in cfg["sectors"].values():
         for t in v["leaders"]:

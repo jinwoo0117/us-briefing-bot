@@ -12,7 +12,7 @@ import sys
 import json as _json
 from datetime import timedelta
 
-from . import (breaking, earn_move, weekly, live, calendar_events, caps, congress, digest, dividends, seohak, econ_fc, estimates, etf, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
+from . import (breaking, chain, earn_move, weekly, live, calendar_events, caps, congress, digest, dividends, seohak, econ_fc, estimates, etf, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
                prices, screener, sec, sentiment, themes, universe)
 from .render_html import MOVED, render_page, write_manifests
 from .telegram import build_message, build_weekly, send_telegram
@@ -63,7 +63,7 @@ def collect(cfg: dict, state: dict) -> dict:
     uni = safe("종목 목록", universe.build, cfg, default={}) or {}
     groups = [cfg["us_indices"], cfg["futures"], cfg["global_indices"], cfg["macro_quotes"], cfg["vix_term"],
               {"^VIX": "VIX"}, {k: v["name"] for k, v in cfg["sectors"].items()}]
-    extra = [t for g in groups for t in g]
+    extra = [t for g in groups for t in g] + chain.tickers(cfg["valuechain"], "kr")
     frames = safe("가격 수집", prices.download_all, extra + list(uni), default={}) or {}
 
     q = lambda m: prices.quotes_from(frames, m)  # noqa: E731
@@ -114,6 +114,7 @@ def collect(cfg: dict, state: dict) -> dict:
     d["rotation"] = safe("섹터 로테이션", sentiment.rotation, frames, cfg["sectors"], default=[]) or []
     d["breadth"] = safe("시장 폭", sentiment.breadth, rows, met, d.get("market_date"), default={}) or {}
     d["themes"] = safe("주도테마", themes.build, cfg.get("themes"), rows, default=[]) or []
+    d["chain"] = safe("테마 사전", chain.build, cfg["valuechain"], frames, default={}) or {}
     d["mflow"] = safe("돈의 흐름", moneyflow.summary, frames, d["themes"], default={}) or {}
     d["hot"] = safe("돈 몰린 업종", moneyflow.hot_sectors, rows, default=[]) or []
     dcache = safe("배당 기록", dividends.refresh, cfg, uni, default={}) or {}
