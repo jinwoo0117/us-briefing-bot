@@ -7,6 +7,8 @@ from datetime import date, timedelta
 
 import pandas as pd
 
+from .calendar_events import HOLIDAYS
+
 MACRO = [("^TNX", "10년물 금리", "bp"), ("DX-Y.NYB", "달러인덱스", "%"), ("KRW=X", "원/달러", "%"),
          ("CL=F", "WTI 유가", "%"), ("GC=F", "금", "%"), ("BTC-USD", "비트코인", "%")]
 WD = "월화수목금"
@@ -164,10 +166,9 @@ def is_week_end(d: dict) -> bool:
     day = date.fromisoformat(md)
     if day.weekday() == 4:
         return True
-    hol = {x["d"] for x in d.get("events") or [] if x["type"] == "holiday"}
     nxt = day + timedelta(days=1)
     while nxt.weekday() < 5:
-        if nxt.isoformat() not in hol:
+        if nxt.isoformat() not in HOLIDAYS:  # 조기 폐장은 거래일로 침
             return False
         nxt += timedelta(days=1)
     return True
