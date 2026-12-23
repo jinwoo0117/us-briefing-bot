@@ -84,8 +84,14 @@ background:radial-gradient(60% 55% at 50% 52%,#232c40 0%,rgba(35,44,64,0) 100%),
 .vc-u li,.l .vc-u li{padding:0}.vc-u li{padding-left:22px}.l .vc-u li{padding-right:22px}
 .vc-u li::before,.vc-u li:not(:last-child)::after{left:10px}.vc-u li::before{width:9px}.l .vc-u li::before,.l .vc-u li:not(:last-child)::after{right:10px}
 .vc-k{padding:0 4px;gap:5px;font-size:13.5px;min-height:38px;justify-content:space-between}.vc-k .ro,.vc-k small:not(.kr){display:none}.vc-k em{font-size:12.5px}.vc-k small.kr{font-size:0;padding:0 3px;line-height:14px}.vc-k small.kr::after{content:"K";font-size:9.5px;font-weight:800}.vc-k b{flex:0 1 auto;margin-right:auto;white-space:normal;line-height:1.2;overflow-wrap:anywhere;letter-spacing:-.03em}.l .vc-k b{margin:0 0 0 auto}
-.vc-k.boss{display:grid;grid-template-columns:auto 1fr auto;gap:3px 4px;padding:6px 5px;min-height:50px}.vc-k.boss b{grid-column:1/3;grid-row:1}.vc-k.boss em{grid-column:3;grid-row:1/3}.vc-k.boss .bt{grid-column:1;grid-row:2;justify-self:start;font-size:10px;line-height:16px;padding:0 5px}.vc-k.boss small.kr{grid-column:2;grid-row:2;justify-self:start}
-.l .vc-k.boss{grid-template-columns:auto 1fr auto}.l .vc-k.boss b{grid-column:2/4}.l .vc-k.boss em{grid-column:1}.l .vc-k.boss .bt{grid-column:3;justify-self:end}.l .vc-k.boss small.kr{grid-column:2;justify-self:end}
+.vc-k.boss{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 4px;padding:6px 5px;min-height:50px}.vc-k.boss b{grid-column:1/3;grid-row:1}.vc-k.boss em{grid-column:3;grid-row:1/3}.vc-k.boss .bt{grid-column:1;grid-row:2;justify-self:start;font-size:10px;line-height:16px;padding:0 5px}.vc-k.boss small.kr{grid-column:2;grid-row:2;justify-self:start}
+.l .vc-k.boss{grid-template-columns:auto minmax(0,1fr) auto}.l .vc-k.boss b{grid-column:2/4}.l .vc-k.boss em{grid-column:1}.l .vc-k.boss .bt{grid-column:3;justify-self:end}.l .vc-k.boss small.kr{grid-column:2;justify-self:end}
+.vc-k b,.vc-p span,.vc-u .vc-d{white-space:nowrap}.vc-k b{overflow:visible;min-width:0}
+.vc-k.boss b,.l .vc-k.boss b{margin:0;width:100%}
+.vc-k.lg{display:grid;grid-template-columns:auto auto 1fr;gap:2px 4px;padding:6px 4px;min-height:50px;align-items:center}.vc-k.lg b,.l .vc-k.lg b{grid-column:1/-1;grid-row:1;margin:0;width:100%}.vc-k.lg .bt{grid-column:1;grid-row:2}.vc-k.lg small.kr{grid-column:auto;grid-row:2;justify-self:start}.vc-k.lg em{grid-column:3;grid-row:2;justify-self:end}
+.l .vc-k.lg{grid-template-columns:1fr auto auto}.l .vc-k.lg .bt{grid-column:3}.l .vc-k.lg small.kr{grid-column:2}.l .vc-k.lg em{grid-column:1;justify-self:start}
+.vc-p.lg{display:grid;grid-template-columns:auto 1fr;gap:0 7px;width:100%}.vc-p.lg i{grid-row:1/3}.vc-p.lg span,.vc-p.lg em{grid-column:2}
+.vc-g .wr{white-space:normal!important;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
 .vc-rel:not(.all) .vc-r:nth-child(n+7){display:none}.vc-rel:not(.all)+.vc-more{display:block}
 .vc-tl{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vc-t{padding:11px 12px}.vc-t>span{font-size:13.5px;flex-direction:column;gap:2px}}
 @media (max-width:375px){.vc-p{gap:5px;font-size:13px;padding:5px 7px 5px 5px;letter-spacing:-.03em}.vc-p em{font-size:12px}}
@@ -109,7 +115,12 @@ const any=t=>(IN[t]||{}).n||nm(t),two=k=>k==='제휴'||k==='지분',money=(t,c)=
 const ARW=k=>`<svg viewBox="0 0 26 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="${two(k)?'서로':'에서'}"><path d="M2 6h22M19 1.5 24 6l-5 4.5${two(k)?'M7 1.5 2 6l5 4.5':''}"/></svg>`;
 let cur=0,per='ch',hit=null,rel=null,ready=false;  // rel: 지도에 보여 줄 납품 관계 번호
 
-function lines(still){const g=$('#vc-g');if(!g||!g.offsetWidth)return;const sv=g.querySelector('.vc-ln'),b=g.getBoundingClientRect(),c=g.querySelector('.vc-c').getBoundingClientRect();
+// 휴대폰 두 칸에서 긴 글자 맞추기: 옆에 안 들어가면 등락률을 아랫줄로 내리고(lg), 그래도 길면 글자를 조금 줄이고, 끝까지 안 되면 낱말에서 고르게 나눔(wr)
+function fit(g){const T=[...g.querySelectorAll('.vc-k b,.vc-p span,.vc-u .vc-d')];T.forEach(e=>{e.style.fontSize='';e.classList.remove('wr');e.parentNode.classList.remove('lg');});
+  if(!matchMedia('(max-width:759px)').matches)return;const R=document.createRange(),w=e=>{const c=getComputedStyle(e);R.selectNodeContents(e);return (e.getBoundingClientRect().width-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)+.5)/R.getBoundingClientRect().width;};
+  const N=T.filter(e=>!e.classList.contains('vc-d'));N.map(w).forEach((x,i)=>{if(x<.88)N[i].parentNode.classList.add('lg');});
+  T.map(e=>[w(e),parseFloat(getComputedStyle(e).fontSize)]).forEach(([x,f],i)=>{if(x>=1)return;const lo=T[i].classList.contains('vc-d')?11:11.5,z=Math.max(lo,f*x*.985);T[i].style.fontSize=z+'px';if(f*x<lo)T[i].classList.add('wr');});}
+function lines(still){const g=$('#vc-g');if(!g||!g.offsetWidth)return;fit(g);const sv=g.querySelector('.vc-ln'),b=g.getBoundingClientRect(),c=g.querySelector('.vc-c').getBoundingClientRect();
   const cx=c.left-b.left+c.width/2,cy=c.top-b.top+c.height/2,R=c.width/2+2,mob=matchMedia('(max-width:759px)').matches;let h='';
   g.querySelectorAll('.vc-s').forEach(s=>{const left=!!s.closest('.l'),p=s.querySelector('.vc-p').getBoundingClientRect(),ex=(left?p.right:p.left)-b.left,ey=p.top-b.top+p.height/2,d=left?-1:1;let path;
     if(mob){const k=[...s.parentNode.children].indexOf(s),sx=cx+d*(3+k*4),sy=cy+Math.sqrt(R*R-(sx-cx)**2);path=`M${sx} ${sy}V${ey-12}Q${sx} ${ey} ${sx+d*10} ${ey}H${ex}`;
