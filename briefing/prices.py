@@ -5,7 +5,8 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from .util import PROBLEMS
+from . import price_gaps
+from .util import PROBLEMS, safe
 
 
 def _chunk(xs, n):
@@ -46,7 +47,7 @@ def download_all(tickers: list[str], period="1y", chunk=60) -> dict[str, pd.Data
     lost = [t for t in dict.fromkeys(tickers) if t not in out]
     if lost:
         PROBLEMS.append(f"가격 데이터를 못 받은 종목 {len(lost)}개: {', '.join(lost[:15])}{' …' if len(lost) > 15 else ''}")
-    return out
+    return safe("일봉 빈 날 채우기", price_gaps.fill, out, default=out)
 
 
 def _rsi(c: pd.Series, n=14) -> pd.Series:

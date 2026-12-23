@@ -74,6 +74,7 @@ python3 -m briefing.kr_main --demo               # 국내증시 페이지 가짜
 - AAII 사이트는 봇을 막을 때가 있음. 막히면 저장해 둔 지난 결과를 보여 주고 "지난번 결과" 안내가 붙음
 - FOMC·휴장일 목록과 경제지표 공식 일정(`calendar_events.py`의 `OFFICIAL_ECON`, FRED가 내년 일정을 늦게 실어서 채움)은 2027년까지만 있음. 2027년 말 전에 새로 채우기
 - 텔레그램에 넣는 페이지 링크에는 꼭 `#화면`을 붙이기 (`#market` 등). 안 붙이면 시간대별 미국/국내 자동 전환(`market_autopick`)이 다른 페이지로 넘김
+- 야후가 어떤 날의 일봉을 통째로 비워 보낼 때가 있음(2026-12-22 미국 전 종목 → 23일 등락률이 이틀 치로 나옴). `price_gaps.py`가 `prices.download_all` 끝에서 1시간봉·전일 종가·지난 실행 기록(`docs/stocks`)으로 채우고 `state/price_fix.json`에 남김
 - 국장 종목 가격·등락은 야후 일봉 종가(정규장)를 씀. 네이버 목록 가격은 실행 시점의 시간외 가격이라 일봉이 없을 때만 씀
 - '올해' 수익률은 작년 마지막 종가 기준 (`prices.ytd_ret`)
 - 맥에는 `requests`가 없어서 `--demo`가 안 돌 수 있음 → `pip3 install -r requirements.txt`
