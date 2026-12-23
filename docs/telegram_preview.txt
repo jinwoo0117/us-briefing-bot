@@ -1,9 +1,9 @@
 <b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-23 장)
 
-<b>📌 유가 하락과 AI 낙관론 속 홀리데이 반등</b>
-• 유가 하락과 홀리데이 마켓 반등으로 다우지수가 50,000선을 돌파했어요 [16]
-• 미국과 중국이 무역 휴전을 6개월 연장하면서 시장에 긍정적인 영향을 줬어요 [19]
-• 예상보다 높은 물가 지표 발표에도 불구하고 AI 관련 낙관론이 유입되며 증시가 상승했어요 [48]
+<b>📌 다우 5만선 돌파 및 AI 낙관론에 주요 지수 상승</b>
+• 엔비디아 반등과 미·중 무역 휴전 연장 소식으로 다우지수가 50,000선을 돌파했어요 [3].
+• 하락한 유가와 AI에 대한 낙관적 투자 심리가 홀리데이 마켓 반등을 이끌었어요 [20].
+• 미국과 중국이 관세 및 칩 수출 법안 등 긴장 속에서도 무역 휴전을 6개월 연장했어요 [26].
 
 <b>지수</b>
 🔺 S&amp;P 500 7,378.44 (+0.82%)
@@ -13,7 +13,7 @@
 🔺 반도체(SOXX) 143.13 (+1.79%)
 😨 VIX 15.7 (-9.6%) · 공포탐욕 49 중립
 📊 200일선 위 54%(50일선 46%) · 신고가 3·신저가 0 · AAII 낙관 39%/비관 40%
-💵 10년물 5.02%(+0bp, FRED 12-22) · 달러 106.34(+0.2%) · 환율 1,336.89(+0.4%) · 유가 81.18(-3.7%) · 금 3,641.40(+0.9%)
+💵 10년물 5.02%(+0bp, FRED 12-22) · 달러 106.35(+0.2%) · 환율 1,337.04(+0.4%) · 유가 81.23(-3.7%) · 금 3,642.50(+1.0%)
 🏭 강한 섹터 산업재 +1.3% / 약한 섹터 에너지 +0.1%
 
 <b>💰 거래대금 상위</b>
@@ -37,13 +37,15 @@
 🎲 QQQ 감마 플러스·전환점 670 · 콜월 670 · 풋월 660 · 예상폭 ±0.6%
 
 <b>📰 주요 뉴스</b> (전체 110건은 대시보드)
-🚨[속보] <a href="https://www.investing.com/news/stock-market-news/sk-hynix-says-it-will-invest-10-billion-in-ai-semiconductors-5103252">SK하이닉스, AI 및 반도체 분야에 100억 달러 투자 계획 밝혀</a>
-🚨[속보] <a href="https://www.fool.com/coverage/stock-market-today/2026/12/23/stock-market-today-dec-23-dow-tops-50-000-nasdaq-surges-as-falling-oil-prices-fuel-a-holiday-market-rebound/?.tsrc=rss">12월 23일 증시 마감: 유가 하락으로 연말 장세 반등 이끌며 다우 50,000선 돌파, 나스닥 급등</a>
-• <a href="https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html">미·중, AI 반도체 수출 법안 저울질하는 가운데 무역 휴전 6개월 연장</a> (외 2곳)
-• <a href="https://www.cnbc.com/2026/12/23/treasury-yields-bonds-fed.html">인플레이션 지속 우려에 10년물 미국 국채 금리 5.02%로 상승</a>
-• <a href="https://www.wsj.com/finance/commodities-futures/oil-prices-mixed-supply-surplus-likely-to-limit-gains-in-2027-d4f9f77a?mod=rss_markets_main">트럼프 발언 및 미국 원유 재고 증가에 유가 선물 하락</a>
+🚨[속보] <a href="https://investorshub.advfn.com/market-news/article/42315/dow-closes-above-50000-nvidia-rebound-us-china-truce?.tsrc=rss">엔비디아(NVDA) 반등과 미·중 무역 휴전 연장에 다우지수 50,000선 돌파 마감</a>
+🚨[속보] <a href="https://www.fool.com/coverage/stock-market-today/2026/12/23/stock-market-today-dec-23-nvidia-rises-on-reports-of-usd250-billion-spacex-chip-order/?.tsrc=rss">[증시 오늘] 12월 23일: 엔비디아(NVDA), 스페이스X의 2,500억 달러 규모 칩 주문 보도에 상승</a>
+• <a href="https://www.fool.com/coverage/stock-market-today/2026/12/23/stock-market-today-dec-23-dow-tops-50-000-nasdaq-surges-as-falling-oil-prices-fuel-a-holiday-market-rebound/?.tsrc=rss">[증시 오늘] 12월 23일: 유가 하락 속 연말 반등 장세… 다우지수 50,000선 돌파, 나스닥 급등</a>
+• <a href="https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html">미·중, 무역 휴전 6개월 연장… 트럼프는 AI 칩 수출 규제법 검토 중</a> (외 2곳)
+• <a href="https://www.wsj.com/finance/stocks/u-s-stocks-rise-as-ai-optimism-returns-ab1765dd?mod=rss_markets_main">AI 낙관론 재개에 미국 증시 상승</a>
+• <a href="https://www.cnbc.com/2026/12/23/treasury-yields-bonds-fed.html">인플레이션 고착화 우려에 미 10년물 국채금리 5.02%로 상승</a>
+• <a href="https://www.ibtimes.com/us-stocks-rise-despite-inflation-chipmakers-recover-3811277?.tsrc=rss">예상치 웃돈 인플레이션 지표 털어낸 시장, 미 증시 일제히 상승</a>
 
-<b>📑 중요 공시</b> (전체 8-K 353건)
+<b>📑 중요 공시</b> (전체 8-K 352건)
 • CRWD: 임원·이사 변동
 • CEG: 기타 중요 사항
 • BAM: 기타 중요 사항
@@ -64,38 +66,12 @@
 • 01/05 JOLTS 구인 (한국 1/6 00:00)
 • 01/08 고용보고서(비농업 고용) (한국 1/8 22:30)
 • 01/12 UNH 실적
-👀 2026-12-24 조기 폐장 (크리스마스 이브)
-👀 2026-12-25 미국 증시 휴장 (크리스마스)
-👀 2026-12-30 FOMC 의사록 공개
+👀 2026-12-24 조기 폐장 (크리스마스 이브) 일정
+👀 2026-12-25 미국 증시 휴장 (크리스마스) 일정
+👀 2026-12-30 FOMC 의사록 공개 일정
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/#market">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#sentiment">심리·수급</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
 
 <i>일부 자료 수집 실패 1건 (대시보드 맨 아래 참고)</i>
-
-<i>※ 이 자료는 투자 권유가 아니라 정보 제공용이에요. 투자 판단과 책임은 본인에게 있어요.</i>
-
-────────
-
-<b>🗓 주간 리포트</b> (12/21~12/23)
-<b>S&amp;P 500 +1.06%, 나스닥 +0.57% · 2주 연속 상승 · 가장 강한 섹터 에너지 +2.5%</b>
-
-🔺 S&amp;P 500 +1.06% · 2주 연속 상승
-🔺 나스닥 +0.57% · 2주 연속 상승
-🔺 다우 +1.07% · 2주 연속 상승
-🔺 러셀2000 +0.06% · 2주 연속 상승
-🔻 반도체(SOXX) -3.77%
-
-🏭 강한 섹터 에너지 +2.5%, 커뮤니케이션 +2.3% / 약한 섹터 기술 -0.9%, 필수소비재 -0.9%
-🚀 많이 오른 큰 회사: SHOP +7.7%, TM +7.7%, RBRK +7.6%, HPQ +7.3%
-🧊 많이 내린 큰 회사: IONQ -15.0%, CDNS -14.1%, SNPS -12.2%, ALAB -11.9%
-🔥 강한 테마: 우주 +12.7%, 사이버보안 +12.3%, 전력·원전 +9.8%
-💵 10년물 금리 +5bp · 달러인덱스 +0.1% · 원/달러 -0.1% · WTI 유가 -0.1% · 금 -1.0% · 비트코인 +1.2%
-😨 공포탐욕 49 (1주 전 28) · VIX 17.4→15.7
-
-<b>📅 다음 주 볼 것</b>
-• 12/30(수) FOMC 의사록 공개
-• 01/01(금) 미국 증시 휴장 (새해 첫날)
-
-👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/#weekly">주간 리포트 그림으로 보기</a>
 
 <i>※ 이 자료는 투자 권유가 아니라 정보 제공용이에요. 투자 판단과 책임은 본인에게 있어요.</i>
