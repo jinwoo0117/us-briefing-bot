@@ -70,22 +70,25 @@ background:radial-gradient(60% 55% at 50% 52%,#232c40 0%,rgba(35,44,64,0) 100%),
 .vc-in{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}.vc-in>span{font-size:13px;color:var(--ink2)}
 .vc-lk{border:1px solid var(--line);background:var(--surface);border-radius:10px;min-height:34px;padding:0 12px;font-size:13px;font-weight:650;cursor:pointer}.vc-lk:hover{border-color:var(--ink2)}
 .vc-sb{position:relative}.vc-sb .suggest{position:absolute;left:0;right:0;top:100%;z-index:20;max-height:340px;overflow:auto}
-@media (min-width:760px){.l .vc-s{align-items:flex-end}.l .vc-u li{padding:0 40px 0 0}
+.l .vc-s{align-items:flex-end}.l .vc-u li{padding:0 40px 0 0}
 .l .vc-u li::before{left:auto;right:20px;border-left:0;border-right:1.5px solid var(--c);border-bottom-left-radius:0;border-bottom-right-radius:9px}.l .vc-u li:not(:last-child)::after{left:auto;right:20px}
-.l .vc-u .vc-d{text-align:right}.l .vc-k{flex-direction:row-reverse;text-align:right}}
+.l .vc-u .vc-d{text-align:right}.l .vc-k{flex-direction:row-reverse;text-align:right}
 @media (max-width:759px){
 #p-chain .vc-top .vc-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px}
 .vc-ms{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;scroll-snap-type:x proximity;scroll-padding:16px}.vc-m{flex:0 0 156px;scroll-snap-align:start}
 .vc-map{padding:18px 12px 22px}.vc-hd{flex-direction:column;margin:0 4px 16px}.vc-hd p{font-size:14.5px}.vc-per{align-self:stretch}.vc-per button{flex:1;padding:0;min-height:36px}.vc-fd{margin:-4px 4px 14px}
-.vc-g{display:flex;flex-direction:column;align-items:stretch}.vc-c{order:-1;align-self:center;width:148px;height:148px;margin-bottom:34px}.vc-c b{font-size:16px}.vc-c strong{font-size:18px}.vc-c div{padding:0 22px}
-.vc-col,.vc-s{display:block}.vc-p{width:100%;min-height:46px;font-size:16px}.vc-p span{flex:1;min-width:0;word-break:keep-all;line-height:1.25}.vc-p em{font-size:15px}
-.vc-u{padding-bottom:22px;position:relative}.vc-u::after{content:"";position:absolute;left:20px;bottom:0;height:22px;border-left:1.5px solid var(--c);opacity:.6}.vc-u li:last-child::after{content:"";position:absolute;left:20px;top:0;bottom:0;border-left:1.5px solid var(--c);opacity:.6}
-.vc-col.r .vc-s:last-child .vc-u{padding-bottom:0}.vc-col.r .vc-s:last-child .vc-u::after,.vc-col.r .vc-s:last-child .vc-u li:last-child::after{display:none}
-.vc-u li{padding:0 0 0 38px}.vc-u li+li{margin-top:2px}
-.vc-k{display:grid;grid-template-columns:auto auto auto 1fr auto;column-gap:6px;row-gap:1px;padding:7px 9px;min-height:50px;font-size:15.5px}.vc-k b{grid-column:1;grid-row:1}.vc-k small{grid-column:2;grid-row:1}.vc-k .bt{grid-column:3;grid-row:1;justify-self:start}.vc-k .ro{grid-column:1/5;grid-row:2;font-size:13px;white-space:normal;line-height:1.35;word-break:keep-all}.vc-k em{grid-column:5;grid-row:1/3;font-size:15px;padding-left:8px}
-.vc-g.rel .vc-col{padding-right:20px}
+.vc-g{grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:start;row-gap:34px}
+.vc-c{grid-column:1/-1;grid-row:1;width:148px;height:148px}.vc-c b{font-size:16px}.vc-c strong{font-size:18px}.vc-c div{padding:0 22px}
+.vc-col{grid-row:2;gap:22px}
+.vc-p{gap:7px;font-size:13.5px;padding:5px 9px 5px 6px;border-radius:12px;line-height:1.2;word-break:keep-all}.vc-p span{min-width:0;overflow-wrap:anywhere}.vc-p i{width:23px;height:23px;border-radius:7px;font-size:12px}.vc-p em{font-size:12.5px}
+.vc-u li,.l .vc-u li{padding:0}.vc-u li{padding-left:22px}.l .vc-u li{padding-right:22px}
+.vc-u li::before,.vc-u li:not(:last-child)::after{left:10px}.vc-u li::before{width:9px}.l .vc-u li::before,.l .vc-u li:not(:last-child)::after{right:10px}
+.vc-k{padding:0 4px;gap:5px;font-size:13.5px;min-height:38px;justify-content:space-between}.vc-k .ro,.vc-k small:not(.kr){display:none}.vc-k em{font-size:12.5px}.vc-k small.kr{font-size:0;padding:0 3px;line-height:14px}.vc-k small.kr::after{content:"K";font-size:9.5px;font-weight:800}.vc-k b{flex:0 1 auto;margin-right:auto;white-space:normal;line-height:1.2;overflow-wrap:anywhere;letter-spacing:-.03em}.l .vc-k b{margin:0 0 0 auto}
+.vc-k.boss{display:grid;grid-template-columns:auto 1fr auto;gap:3px 4px;padding:6px 5px;min-height:50px}.vc-k.boss b{grid-column:1/3;grid-row:1}.vc-k.boss em{grid-column:3;grid-row:1/3}.vc-k.boss .bt{grid-column:1;grid-row:2;justify-self:start;font-size:10px;line-height:16px;padding:0 5px}.vc-k.boss small.kr{grid-column:2;grid-row:2;justify-self:start}
+.l .vc-k.boss{grid-template-columns:auto 1fr auto}.l .vc-k.boss b{grid-column:2/4}.l .vc-k.boss em{grid-column:1}.l .vc-k.boss .bt{grid-column:3;justify-self:end}.l .vc-k.boss small.kr{grid-column:2;justify-self:end}
 .vc-rel:not(.all) .vc-r:nth-child(n+7){display:none}.vc-rel:not(.all)+.vc-more{display:block}
 .vc-tl{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vc-t{padding:11px 12px}.vc-t>span{font-size:13.5px;flex-direction:column;gap:2px}}
+@media (max-width:375px){.vc-p{gap:5px;font-size:13px;padding:5px 7px 5px 5px;letter-spacing:-.03em}.vc-p em{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.vc-ln path,.vc-s,.vc-rl path{animation:none;stroke-dashoffset:0}}
 """
 
@@ -108,17 +111,18 @@ let cur=0,per='ch',hit=null,rel=null,ready=false;  // rel: 지도에 보여 줄 
 
 function lines(still){const g=$('#vc-g');if(!g||!g.offsetWidth)return;const sv=g.querySelector('.vc-ln'),b=g.getBoundingClientRect(),c=g.querySelector('.vc-c').getBoundingClientRect();
   const cx=c.left-b.left+c.width/2,cy=c.top-b.top+c.height/2,R=c.width/2+2,mob=matchMedia('(max-width:759px)').matches;let h='';
-  if(mob){const s=g.querySelector('.vc-s'),p=s.querySelector('.vc-p').getBoundingClientRect(),x=p.left-b.left+20.5,y=p.top-b.top,sy=cy+R,m=(sy+y)/2;h=`<path pathLength="1" data-si="0" d="M${cx} ${sy}V${m-9}Q${cx} ${m} ${cx-9} ${m}H${x+9}Q${x} ${m} ${x} ${m+9}V${y}" stroke="${s.style.getPropertyValue('--c')}"/>`;}
-  else g.querySelectorAll('.vc-s').forEach(s=>{const left=!!s.closest('.l'),p=s.querySelector('.vc-p').getBoundingClientRect(),ex=(left?p.right:p.left)-b.left,ey=p.top-b.top+p.height/2,d=left?-1:1;
-    const a=Math.max(-1.15,Math.min(1.15,(ey-cy)/260)),sx=cx+d*R*Math.cos(a),sy=cy+R*Math.sin(a),mx=(sx+ex)/2,path=`M${sx} ${sy}C${mx} ${sy} ${mx} ${ey} ${ex} ${ey}`;
+  g.querySelectorAll('.vc-s').forEach(s=>{const left=!!s.closest('.l'),p=s.querySelector('.vc-p').getBoundingClientRect(),ex=(left?p.right:p.left)-b.left,ey=p.top-b.top+p.height/2,d=left?-1:1;let path;
+    if(mob){const k=[...s.parentNode.children].indexOf(s),sx=cx+d*(3+k*4),sy=cy+Math.sqrt(R*R-(sx-cx)**2);path=`M${sx} ${sy}V${ey-12}Q${sx} ${ey} ${sx+d*10} ${ey}H${ex}`;
+      if(d*(ex-sx)<10)path=`M${sx} ${sy}V${ey-8}Q${sx} ${ey} ${ex} ${ey}`;}
+    else{const a=Math.max(-1.15,Math.min(1.15,(ey-cy)/260)),sx=cx+d*R*Math.cos(a),sy=cy+R*Math.sin(a),mx=(sx+ex)/2;path=`M${sx} ${sy}C${mx} ${sy} ${mx} ${ey} ${ex} ${ey}`;}
     h+=`<path pathLength="1" data-si="${s.dataset.si}" d="${path}" stroke="${s.style.getPropertyValue('--c')}"/>`;});
   sv.innerHTML=h;if(still)sv.querySelectorAll('path').forEach(p=>{p.style.animation='none';p.style.strokeDashoffset=0;});}
 
 // 고른 납품 관계 하나를 지도 위에 화살표로 그림
 function arrow(){const g=$('#vc-g'),sv=g&&g.querySelector('.vc-rl');if(!sv)return;sv.innerHTML='';const r=rel==null?null:TS[cur].l[rel];if(!r||!g.offsetWidth)return;
   const at=t=>[...g.querySelectorAll('.vc-k')].find(k=>k.dataset.vk===t),A=at(r[0]),B=at(r[1]);if(!A||!B)return;
-  const b=g.getBoundingClientRect(),mob=matchMedia('(max-width:759px)').matches,pt=e=>{const q=e.getBoundingClientRect(),l=!!e.closest('.l');return {x:(mob||l?q.right:q.left)-b.left+(mob||l?3:-3),y:q.top-b.top+q.height/2,d:mob||l?1:-1};},p=pt(A),q=pt(B);
-  let d;if(mob){const x=Math.max(p.x,q.x)+13,v=q.y>p.y?1:-1;d=`M${p.x} ${p.y}H${x-8}Q${x} ${p.y} ${x} ${p.y+8*v}V${q.y-8*v}Q${x} ${q.y} ${x-8} ${q.y}H${q.x+7}`;}
+  const b=g.getBoundingClientRect(),mob=matchMedia('(max-width:759px)').matches,pt=e=>{const q=e.getBoundingClientRect(),l=!!e.closest('.l');return {x:(l?q.right:q.left)-b.left+(l?3:-3),y:q.top-b.top+q.height/2,d:l?1:-1};},p=pt(A),q=pt(B);
+  let d;if(mob){const x=b.width/2,v=q.y>p.y?1:-1,h=Math.abs(q.y-p.y)/2,c=Math.min(8,h);d=p.d!==q.d&&h<4?`M${p.x} ${p.y}L${q.x+q.d*8} ${q.y}`:`M${p.x} ${p.y}H${x-p.d*c}Q${x} ${p.y} ${x} ${p.y+c*v}V${q.y-c*v}Q${x} ${q.y} ${x+q.d*-c} ${q.y}H${q.x+q.d*8}`;}  // 휴대폰은 가운데 틈으로 지나감
   else{const w=p.d===q.d?Math.min(120,50+Math.abs(p.y-q.y)/5):Math.abs(p.x-q.x)*.55;d=`M${p.x} ${p.y}C${p.x+p.d*w} ${p.y} ${q.x+q.d*w} ${q.y} ${q.x+q.d*8} ${q.y}`;}
   const tip=(o)=>`<polygon points="${o.x},${o.y} ${o.x+o.d*10},${o.y-6} ${o.x+o.d*10},${o.y+6}"/>`;
   sv.innerHTML=`<path d="${d}"/>${tip(q)}${two(r[2])?tip(p):`<circle cx="${p.x}" cy="${p.y}" r="4"/>`}`;}
@@ -142,7 +146,7 @@ function map(){const t=TS[cur],n=t.s.length,size=t.s.map(s=>3+s.us.length+s.kr.l
    <div class="vc-g${rr?' rel':''}" id="vc-g"><svg class="vc-ln" aria-hidden="true"></svg><svg class="vc-rl" aria-hidden="true"></svg><div class="vc-col l">${t.s.slice(0,k).map((s,i)=>stage(s,i)).join('')}</div>
     <div class="vc-c">${ring(n)}<div>${MI(cur)?'<i class="mt">메인 테마</i>':''}<b>${esc(t.n)}</b><strong class="${cls(ta)}">${pc(ta)}</strong><span>${n}단계 · ${cnt(t)}종목</span></div></div>
     <div class="vc-col r">${t.s.slice(k).map((s,i)=>stage(s,i+k)).join('')}</div></div>
-   <p class="vc-ft">번호가 앞쪽일수록 재료·장비, 뒤쪽일수록 완성품·서비스예요. 종목을 누르면 자세히 볼 수 있어요. <b>대장</b>은 그 단계에서 시가총액이 가장 큰 회사, <b>국내</b>는 한국 상장 종목이에요.</p>`;
+   <p class="vc-ft">번호가 앞쪽일수록 재료·장비, 뒤쪽일수록 완성품·서비스예요. 종목을 누르면 자세히 볼 수 있어요. <b>대장</b>은 그 단계에서 시가총액이 가장 큰 회사, <b>국내</b>(휴대폰은 K)는 한국 상장 종목이에요.</p>`;
   lines();arrow();}
 
 function rels(){const l=TS[cur].l,box=$('#vc-rel');$('#vc-rc').hidden=!l.length;if(box.dataset.t!==''+cur){box.dataset.t=cur;box.classList.toggle('all',l.length<7);}$('.vc-more').textContent=`${l.length-6}개 더 보기`;
