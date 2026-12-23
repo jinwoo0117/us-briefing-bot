@@ -433,7 +433,7 @@ def hot_sectors_card(d, n=3) -> str:
     body = "".join(box(i + 1, x, i >= n) for i, x in enumerate(hs))
     more = (f'<button class="more-btn" onclick="this.parentNode.querySelectorAll(\'.hs[hidden]\').forEach(x=>x.hidden=false);this.remove()">+{len(hs) - n}개 더보기</button>' if len(hs) > n else "")
     return (f'<div class="card"><h2>돈 몰린 업종 <span class="mini" style="font-weight:400">{nice_date(d.get("market_date") or "")} 마감</span></h2>{body}{more}'
-            '<p class="note">+5% 이상 오른 종목(주가 $5 이상, 시총 $3억 이상)의 거래대금을 업종별로 더한 순서예요. 분석 대상 약 750개 종목 안에서 셌어요. 종목을 누르면 자세한 정보가 열려요.</p></div>')
+            '<p class="note">+5% 이상 오른 종목(주가 $5 이상, 시총 $3억 이상)의 거래대금을 업종별로 더한 순서예요. 분석 대상 약 870개 종목 안에서 셌어요. 종목을 누르면 자세한 정보가 열려요.</p></div>')
 
 
 def _krw(usd, fx) -> str:
@@ -665,7 +665,7 @@ def panel_rank(d):
             f'<div class="chips">{idx}</div>'
             f'<div class="toolbar"><select id="rk-sec" class="sel" aria-label="섹터"><option value="">모든 섹터</option>{secs}</select><span class="sub" id="rk-desc"></span></div>'
             '<div id="rk-mix"></div><div id="rk-list"></div><button class="more-btn" id="rk-more">100위까지 보기</button>'
-            '<p class="note">분석 대상 약 750개 종목(S&P500·나스닥100·다우·주요 ETF·인기 종목) 안의 순위예요. 시가총액은 야후파이낸스 값에 그날 종가를 반영했고, 없는 종목은 SEC 주식 수 × 종가로 계산해요. 구글처럼 주식이 두 종류인 회사는 하나로 합쳐 보여 줘요. '
+            '<p class="note">분석 대상 약 870개 종목(S&P500·나스닥100·다우·주요 ETF·인기 종목) 안의 순위예요. 시가총액은 야후파이낸스 값에 그날 종가를 반영했고, 없는 종목은 SEC 주식 수 × 종가로 계산해요. 구글처럼 주식이 두 종류인 회사는 하나로 합쳐 보여 줘요. '
             '"거래 급증"은 최근 20일 평균보다 거래대금이 몇 배 늘었는지 순서예요(평소 하루 5천만 달러 이상만). '
             '"공매도"는 유통주식 중 빌려서 판 주식의 비율이에요. 높으면 하락에 거는 사람이 많다는 뜻이고, 호재가 나오면 급하게 되사면서 크게 오르기도 해요(숏 스퀴즈). 야후 자료라 2주쯤 늦어요. '
             '더 많은 조건으로 거르려면 <a href="https://stockanalysis.com/stocks/screener/" target="_blank" rel="noopener">stockanalysis 스크리너</a>, '
@@ -695,7 +695,7 @@ PORTFOLIO_HTML = """<div class="card"><h2>내 포트폴리오</h2>
 <div id="pf-reb"></div>
 <p class="note">목표 비중 합이 100%가 아니면 비율대로 맞춰서 계산해요. 세금·수수료·환전 비용은 넣지 않았어요. 실제 주문 전에 금액을 한 번 더 확인하세요.</p></div></div>
 <div class="card"><h2>종목끼리 얼마나 같이 움직이나 <span class="mini" style="font-weight:400">상관관계</span></h2><div id="pf-corr"><p class="empty">보유 종목을 2개 이상 넣으면 계산해요.</p></div>
-<p class="note">최근 1년 하루 수익률로 계산한 {CORR}예요. 1에 가까우면 거의 같이 움직이고, 0이면 따로, 마이너스면 반대로 움직여요. 0.8이 넘는 종목이 많으면 여러 종목을 가졌어도 사실상 한 종목에 몰아 둔 것과 비슷해요. 목록에 있는 약 750개 종목만 계산할 수 있어요.</p></div>
+<p class="note">최근 1년 하루 수익률로 계산한 {CORR}예요. 1에 가까우면 거의 같이 움직이고, 0이면 따로, 마이너스면 반대로 움직여요. 0.8이 넘는 종목이 많으면 여러 종목을 가졌어도 사실상 한 종목에 몰아 둔 것과 비슷해요. 목록에 있는 약 870개 종목만 계산할 수 있어요.</p></div>
 <div class="card"><h2>백업</h2><div class="links"><button id="pf-export">내보내기 (복사)</button><button id="pf-import">가져오기</button><button id="pf-clear">모두 지우기</button></div>
 <textarea id="pf-io" rows="3" class="pf-io" placeholder="내보내기를 누르면 여기에 저장 내용이 나와요. 다른 휴대폰·컴퓨터에서 가져오기에 붙여 넣으면 같은 포트폴리오가 생겨요."></textarea></div>"""
 
@@ -726,7 +726,7 @@ def panel_stock(d):
     chips = "".join(f'<button class="chip" data-go-stock="{e(r["t"])}">{e(r["t"])}</button>' for r in big)
     return (f'<div class="card"><div class="search">{SEARCH_SVG}<input id="sq" type="search" placeholder="종목 찾기 (예: NVDA, Tesla, 코카콜라는 KO)" autocomplete="off" aria-label="종목 검색"></div>'
             f'<div class="suggest" id="sq-box" hidden></div><div class="chips" style="margin-bottom:0">{chips}</div>'
-            '<p class="note">S&P500·나스닥100·다우·주요 ETF·인기 종목 약 750개 안에서 찾아요. 회사 소개, 돈 버는 방법, 재무지표, 실적 발표일, 공시, 뉴스를 한 화면에 모았어요.</p></div>'
+            '<p class="note">S&P500·나스닥100·다우·주요 ETF·인기 종목 약 870개 안에서 찾아요. 회사 소개, 돈 버는 방법, 재무지표, 실적 발표일, 공시, 뉴스를 한 화면에 모았어요.</p></div>'
             '<div id="stock-body"></div>')
 
 

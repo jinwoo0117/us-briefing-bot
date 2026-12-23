@@ -2,6 +2,12 @@
 
 CSS_CHAIN = """
 .vc-top{padding-bottom:14px}.vc-top h2{font-size:22px;margin-bottom:2px}.vc-top>.sub{margin:0 0 14px}
+.vc-mn{margin-top:16px}.vc-mn h3{display:flex;align-items:center;gap:8px;margin:0 0 2px;font-size:16px}.vc-mn>.sub{margin:0 0 10px;font-size:13.5px}
+.mt{flex:none;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.02em;color:#1b1608;background:linear-gradient(180deg,#f3d68f,#d9ac52);border-radius:6px;padding:0 7px;line-height:19px;white-space:nowrap}
+.vc-ms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.vc-m{display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:0;border-radius:14px;padding:13px 14px 12px;text-align:left;cursor:pointer;color:#eef1f6;background:linear-gradient(160deg,#1b2233,#0f141e);box-shadow:inset 0 0 0 1px rgba(233,196,115,.38);transition:transform .15s,box-shadow .15s}
+.vc-m:hover{transform:translateY(-1px)}.vc-m[aria-pressed=true]{box-shadow:inset 0 0 0 2px #e9c473}.vc-m b{font-size:15.5px;line-height:1.3;word-break:keep-all}.vc-m strong{font-size:20px;font-variant-numeric:tabular-nums;margin-top:auto}.vc-m strong small{font-size:12px;font-weight:600;color:#a9b3c4;margin-right:5px}.vc-m>span{font-size:12.5px;color:#a9b3c4}.vc-m .up{color:#ff7a8a}.vc-m .down{color:#7fb0ff}
+.vc-al{margin:18px 0 0;font-size:16px}
 .vc-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .vc-chip{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:14px;font-weight:650;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s}
 .vc-chip em{font-style:normal;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}.vc-chip:hover{border-color:var(--ink2)}
@@ -22,7 +28,7 @@ background:radial-gradient(60% 55% at 50% 52%,#232c40 0%,rgba(35,44,64,0) 100%),
 @keyframes vcd{to{stroke-dashoffset:0}}@keyframes vcf{from{opacity:0;transform:translateY(5px)}}
 .vc-c{position:relative;z-index:1;justify-self:center;width:176px;height:176px;grid-column:2;grid-row:1}
 .vc-c svg{position:absolute;inset:0}.vc-c div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;padding:0 26px}
-.vc-c b{font-size:18px;line-height:1.25;letter-spacing:-.02em;word-break:keep-all}.vc-c strong{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}.vc-c span{font-size:12px;color:var(--vm)}
+.vc-c .mt{color:#1b1608;font-size:11px;padding:0 8px}.vc-c b{font-size:18px;line-height:1.25;letter-spacing:-.02em;word-break:keep-all}.vc-c strong{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}.vc-c span{font-size:12px;color:var(--vm)}
 .vc-col{display:flex;flex-direction:column;gap:26px;min-width:0;grid-row:1}.vc-col.l{grid-column:1}.vc-col.r{grid-column:3}
 .vc-s{--c:#fff;min-width:0;display:flex;flex-direction:column;align-items:flex-start;transition:opacity .2s;animation:vcf .45s .25s both}
 .vc-g.dim .vc-s:not(.on){opacity:.28}.vc-g.dim path:not(.on){opacity:.15}
@@ -69,6 +75,7 @@ background:radial-gradient(60% 55% at 50% 52%,#232c40 0%,rgba(35,44,64,0) 100%),
 .l .vc-u .vc-d{text-align:right}.l .vc-k{flex-direction:row-reverse;text-align:right}}
 @media (max-width:759px){
 #p-chain .vc-top .vc-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0;padding:0 16px}
+.vc-ms{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;scroll-snap-type:x proximity;scroll-padding:16px}.vc-m{flex:0 0 156px;scroll-snap-align:start}
 .vc-map{padding:18px 12px 22px}.vc-hd{flex-direction:column;margin:0 4px 16px}.vc-hd p{font-size:14.5px}.vc-per{align-self:stretch}.vc-per button{flex:1;padding:0;min-height:36px}.vc-fd{margin:-4px 4px 14px}
 .vc-g{display:flex;flex-direction:column;align-items:stretch}.vc-c{order:-1;align-self:center;width:148px;height:148px;margin-bottom:34px}.vc-c b{font-size:16px}.vc-c strong{font-size:18px}.vc-c div{padding:0 22px}
 .vc-col,.vc-s{display:block}.vc-p{width:100%;min-height:46px;font-size:16px}.vc-p span{flex:1;min-width:0;word-break:keep-all;line-height:1.25}.vc-p em{font-size:15px}
@@ -87,7 +94,8 @@ JS_CHAIN = r"""
 const PN={ch:'1일',w:'1주',m1:'1달',m3:'3달',ytd:'올해'};
 const nm=t=>VC.names[t]||(U[t]||{}).n||t,q=(t,k)=>(t.includes('.')?VC.kr[t]:U[t])?.[k]??null;
 const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null;};
-const sAvg=(s,k)=>avg(s.us.map(x=>q(x[0],k))),tAvg=(t,k)=>avg([...new Set(t.s.flatMap(s=>s.us.map(x=>x[0])))].map(x=>q(x,k)));
+const MAIN=(VC.main||[]).map(x=>({...x,i:TS.findIndex(t=>t.n===x.n)})).filter(x=>x.i>=0),MI=i=>MAIN.some(x=>x.i===i),MT='<i class="mt">메인</i>';
+const sAvg=(s,k)=>avg((s.us.length?s.us:s.kr).map(x=>q(x[0],k))),tAvg=(t,k)=>avg([...new Set(t.s.flatMap(s=>s.us.map(x=>x[0])))].map(x=>q(x,k)));
 const cls=v=>v==null?'':v>=0.05?'up':v<=-0.05?'down':'',pc=v=>v==null?'-':(v>0?'+':'')+v.toFixed(1)+'%';
 const heat=(v,m)=>v==null?'var(--sunk)':`rgba(${v>=0?'215,38,61':'40,90,200'},${(.05+Math.min(1,Math.abs(v)/m)*.6).toFixed(2)})`;
 // 종목 → 들어 있는 테마·단계
@@ -132,7 +140,7 @@ function map(){const t=TS[cur],n=t.s.length,size=t.s.map(s=>3+s.us.length+s.kr.l
   $('#vc-map').innerHTML=`<div class="vc-hd"><div><p>${esc(t.d)}</p>${hi&&rk.length>1?`<p class="vc-say">${PN[per]} 기준 가장 강한 단계는 <b>${esc(hi[0])}</b> <span class="${cls(hi[1])}">${pc(hi[1])}</span>, 가장 약한 단계는 <b>${esc(lo[0])}</b> <span class="${cls(lo[1])}">${pc(lo[1])}</span></p>`:''}</div>
     <div class="vc-per" role="group" aria-label="기간">${Object.entries(PN).map(([p,l])=>`<button data-vp="${p}" aria-pressed="${p===per}">${l}</button>`).join('')}</div></div>${now||found}
    <div class="vc-g${rr?' rel':''}" id="vc-g"><svg class="vc-ln" aria-hidden="true"></svg><svg class="vc-rl" aria-hidden="true"></svg><div class="vc-col l">${t.s.slice(0,k).map((s,i)=>stage(s,i)).join('')}</div>
-    <div class="vc-c">${ring(n)}<div><b>${esc(t.n)}</b><strong class="${cls(ta)}">${pc(ta)}</strong><span>${n}단계 · ${cnt(t)}종목</span></div></div>
+    <div class="vc-c">${ring(n)}<div>${MI(cur)?'<i class="mt">메인 테마</i>':''}<b>${esc(t.n)}</b><strong class="${cls(ta)}">${pc(ta)}</strong><span>${n}단계 · ${cnt(t)}종목</span></div></div>
     <div class="vc-col r">${t.s.slice(k).map((s,i)=>stage(s,i+k)).join('')}</div></div>
    <p class="vc-ft">번호가 앞쪽일수록 재료·장비, 뒤쪽일수록 완성품·서비스예요. 종목을 누르면 자세히 볼 수 있어요. <b>대장</b>은 그 단계에서 시가총액이 가장 큰 회사, <b>국내</b>는 한국 상장 종목이에요.</p>`;
   lines();arrow();}
@@ -153,8 +161,9 @@ function hist(){const t=TS[cur],M=VC.months||[],box=$('#vc-hist');if(!M.length){
   box.scrollLeft=1e5;}
 
 function chips(){const o=TS.map((t,i)=>[i,tAvg(t,'ch')]).sort((a,b)=>(b[1]??-99)-(a[1]??-99));
-  $('#vc-chips').innerHTML=o.map(([i,v])=>`<button class="vc-chip" data-vt="${i}" aria-pressed="${i===cur}">${esc(TS[i].n)} <em class="${cls(v)}">${pc(v)}</em></button>`).join('');
-  $('#vc-tiles').innerHTML=o.map(([i,v])=>{const t=TS[i];return `<button class="vc-t" data-vt="${i}" data-up="1" aria-pressed="${i===cur}"><span>${esc(t.n)}<em class="${cls(v)}">${pc(v)}</em></span><i>${t.s.map(s=>`<u style="background:${heat(sAvg(s,'ch'),4)}" title="${esc(s.n)} ${pc(sAvg(s,'ch'))}"></u>`).join('')}</i><small>${t.s.length}단계 · ${cnt(t)}종목</small></button>`;}).join('');}
+  $('#vc-chips').innerHTML=o.map(([i,v])=>`<button class="vc-chip" data-vt="${i}" aria-pressed="${i===cur}">${MI(i)?MT:''}${esc(TS[i].n)} <em class="${cls(v)}">${pc(v)}</em></button>`).join('');
+  $('#vc-tiles').innerHTML=o.map(([i,v])=>{const t=TS[i];return `<button class="vc-t" data-vt="${i}" data-up="1" aria-pressed="${i===cur}"><span>${esc(t.n)}<em class="${cls(v)}">${pc(v)}</em></span><i>${t.s.map(s=>`<u style="background:${heat(sAvg(s,'ch'),4)}" title="${esc(s.n)} ${pc(sAvg(s,'ch'))}"></u>`).join('')}</i><small>${t.s.length}단계 · ${cnt(t)}종목${MI(i)?' · <b>메인 테마</b>':''}</small></button>`;}).join('');
+  $('#vc-mn').hidden=!MAIN.length;$('#vc-ms').innerHTML=MAIN.map(x=>`<button class="vc-m" data-vt="${x.i}" aria-pressed="${x.i===cur}"><b>${esc(x.n)}</b><strong class="${cls(x.m1)}"><small>1달</small>${pc(x.m1)}</strong><span>거래대금 ${x.r}위</span></button>`).join('');}
 function mark(){$$('[data-vt]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vt===cur));
   const b=$(`#vc-chips [data-vt="${cur}"]`),w=$('#vc-chips');if(b&&w.scrollWidth>w.clientWidth)w.scrollTo({left:b.offsetLeft-w.offsetLeft-16,behavior:'smooth'});}
 function pick(i,t){cur=i;hit=t||null;rel=null;map();rels();hist();mark();}
@@ -178,7 +187,7 @@ function find(v){const s=v.trim().toLowerCase();if(!s)return [];const o=[];
   return o.sort((a,b)=>a[0]-b[0]).slice(0,10);}
 
 window.chainStart=()=>{if(!TS.length||!$('#vc-map'))return;if(ready){lines(true);arrow();return;}ready=true;
-  const o=TS.map((t,i)=>[i,tAvg(t,'ch')]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);cur=o.length?o[0][0]:0;chips();
+  const o=TS.map((t,i)=>[i,tAvg(t,'ch')]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);cur=MAIN.length?MAIN[0].i:o.length?o[0][0]:0;chips();
   $('#vc-pop').innerHTML=['NVDA','TSLA','SPCX','PLTR','GOOGL','MSFT','AMZN','RKLB','OKLO','BE','IONQ','LLY','CRCL','JOBY','005930.KS','000660.KS','012450.KS','034020.KS'].filter(t=>IN[t]).map(t=>`<button class="vc-chip" data-vq="${t}">${esc(IN[t].n)}</button>`).join('');
   map();rels();hist();
   const inp=$('#vc-q'),box=$('#vc-box'),go=b=>{box.hidden=true;inp.value='';inp.blur();b.dataset.k==='t'?pick(+b.dataset.v):pickStock(b.dataset.v);};
@@ -209,12 +218,14 @@ def panel_chain(d, fail) -> str:
     svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
     return ('<div class="card vc-top"><h2>테마 사전</h2><p class="sub">테마를 고르면 재료부터 완성품까지, 어느 회사가 어느 단계를 맡는지 보여 줘요.</p>'
             f'<div class="vc-sb"><div class="search">{svg}<input id="vc-q" type="search" placeholder="테마나 종목 찾기 (예: 우주, 엔비디아, 변압기)" autocomplete="off" aria-label="테마 사전 검색"></div><div class="suggest" id="vc-box" hidden></div></div>'
-            '<div class="vc-chips" id="vc-chips"></div></div>'
+            '<div class="vc-mn" id="vc-mn"><h3>요즘 메인 테마</h3><p class="sub">돈이 많이 몰리면서 최근에 오르고 있는 테마예요. 장이 끝날 때마다 다시 골라요.</p><div class="vc-ms" id="vc-ms"></div>'
+            '<p class="note">최근 1달 수익률이 플러스이고 전체 테마의 중간보다 높은 테마만 놓고, 거래대금(최근 20일 평균) 순위와 상승률(1달·1주) 순위를 반반 합쳐 최대 5개를 골라요. 여러 테마에 들어 있는 종목의 거래대금은 나눠서 셌고, 미국 종목만 써요. 앞으로 오른다는 뜻은 아니에요.</p></div>'
+            '<h3 class="vc-al">전체 테마 <small style="font-weight:500;font-size:13px;color:var(--ink2)">오늘 많이 오른 순서</small></h3><div class="vc-chips" id="vc-chips"></div></div>'
             '<div class="vc-map" id="vc-map"></div>'
             '<div class="card" id="vc-rc"><h2>누가 누구에게 공급하나</h2><p class="sub">하나를 누르면 위 지도에 화살표로 보여 줘요. 화살표는 물건이나 서비스가 가는 방향이에요.</p><div class="vc-rel" id="vc-rel"></div><button class="vc-more" data-vm="1"></button>'
             '<p class="note">기사, 공시, 회사 발표에서 확인한 관계만 넣었어요 (2026년 12월 23일 확인). 모든 거래처를 담은 목록은 아니고, 계약은 나중에 바뀔 수 있어요. (보도)는 회사가 직접 밝히지 않고 언론이 전한 내용이에요.</p></div>'
             '<div class="card"><h2>종목으로 찾기</h2><div class="vc-chips" id="vc-pop" style="margin-top:0"></div></div>'
             '<div class="card"><h2>달마다 어느 단계가 강했나</h2><p class="sub" id="vc-hs"></p><div class="vc-hm" id="vc-hist"></div>'
-            '<p class="note">단계에 들어 있는 미국 종목의 한 달 수익률(%)을 똑같은 비중으로 평균했어요. 국내 종목은 평균에 넣지 않았어요. 마지막 칸은 아직 끝나지 않은 이번 달이에요. 지금 목록에 있는 종목으로 지난달까지 계산했기 때문에, 그동안 상장폐지된 회사는 빠져 있어요. 달이 지날수록 기록이 계속 쌓여요.</p></div>'
+            '<p class="note">단계에 들어 있는 미국 종목의 한 달 수익률(%)을 똑같은 비중으로 평균했어요. 국내 종목은 평균에 넣지 않았고, 미국 종목이 없는 단계만 국내 종목으로 평균했어요. 마지막 칸은 아직 끝나지 않은 이번 달이에요. 지금 목록에 있는 종목으로 지난달까지 계산했기 때문에, 그동안 상장폐지된 회사는 빠져 있어요. 달이 지날수록 기록이 계속 쌓여요.</p></div>'
             '<div class="card"><h2>테마 한눈에 보기</h2><p class="sub">작은 칸 하나가 밸류체인 한 단계예요. 앞 단계부터 순서대로, 빨강은 오늘 오른 단계, 파랑은 내린 단계예요.</p><div class="vc-tl" id="vc-tiles"></div>'
             '<p class="note">단계 구분과 종목은 공개된 사업 내용을 바탕으로 직접 묶은 것이고 매수 추천이 아니에요. 한 회사가 여러 단계에서 일하면 여러 곳에 나와요. 국내 종목은 관련 사업을 하는 대표 회사만 넣었어요. 고치려면 valuechain.yaml을 바꾸면 돼요.</p></div>')

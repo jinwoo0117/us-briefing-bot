@@ -1,7 +1,9 @@
 """테마 사전: valuechain.yaml(테마 → 밸류체인 단계 → 종목, 납품 관계)을 읽어 화면 자료로 만들고, 단계별 월간 수익률을 쌓음."""
 import json
 import time
+from collections import Counter
 from datetime import date
+from statistics import median
 
 import pandas as pd
 
@@ -13,6 +15,7 @@ SHARES = ROOT / "state" / "chain_shares.json"  # 국내 종목 발행주식수 {
 SHARES_DAYS = 30
 SHOW_MONTHS = 12
 PERIODS = ("p", "ch", "w", "m1", "m3", "ytd")
+MAIN_N = 5  # 메인 테마로 표시할 최대 개수
 
 
 def tickers(vc: dict, side="us") -> list[str]:
@@ -33,16 +36,16 @@ def monthly(frames: dict, symbols) -> dict:
 
 
 def history(vc: dict, frames: dict, path=HIST, save=True) -> dict:
-    """단계마다 미국 종목의 월간 수익률을 똑같은 비중으로 평균. 1년보다 오래된 달은 저장해 둔 값을 그대로 둠."""
+    """단계마다 미국 종목(없으면 국내 종목)의 월간 수익률을 똑같은 비중으로 평균. 1년보다 오래된 달은 저장해 둔 값을 그대로 둠."""
     try:
         old = json.loads(path.read_text(encoding="utf-8")) if save else {}
     except (OSError, ValueError):
         old = {}
-    mon = monthly(frames, tickers(vc))
+    mon = monthly(frames, tickers(vc) + tickers(vc, "kr"))
     for name, x in vc["themes"].items():
         for s in x["stages"]:
             box = old.setdefault(name, {}).setdefault(s["n"], {})
-            got = [mon[str(t)] for t in s.get("us") or {} if str(t) in mon]
+            got = [mon[str(t)] for t in s.get("us") or s.get("kr") or {} if str(t) in mon]
             for m in sorted({k for g in got for k in g}):
                 v = [g[m] for g in got if m in g]
                 box[m] = round(sum(v) / len(v), 1)
@@ -86,6 +89,31 @@ def leader(stage: dict, caps: dict):
     return max(got, key=caps.get) if len(ts) > 1 and len(got) * 2 > len(ts) else None
 
 
+def main_themes(vc: dict, rows) -> list[dict]:
+    """요즘 시장을 이끄는 테마. 최근 1달 수익률이 플러스이면서 전체 테마의 중간보다 높은 테마 가운데,
+    거래대금(최근 20일 평균) 순위와 상승률(1달·1주) 순위를 반반 합쳐 앞에서 MAIN_N개.
+    여러 테마에 함께 있는 종목의 거래대금은 테마 수로 나눠서 셈."""
+    by = {r["t"]: r for r in rows}
+    mem = {n: {str(t) for s in x["stages"] for t in s.get("us") or {}} for n, x in vc["themes"].items()}
+    shared = Counter(t for m in mem.values() for t in m)
+    box = []
+    for n, m in mem.items():
+        got = [by[t] for t in m if t in by and by[t].get("m1") is not None and by[t].get("w") is not None]
+        if len(got) < 3:
+            continue
+        box.append({"n": n, "m1": sum(r["m1"] for r in got) / len(got), "w": sum(r["w"] for r in got) / len(got),
+                    "dv": sum((r.get("dv20") or 0) / shared[r["t"]] for r in got)})
+    if not box:
+        return []
+
+    def rank(k):  # 1등이 0
+        return {x["n"]: i for i, x in enumerate(sorted(box, key=lambda x: -x[k]))}
+    dv, m1, w, mid = rank("dv"), rank("m1"), rank("w"), median(x["m1"] for x in box)
+    good = [x for x in box if x["m1"] > 0 and x["m1"] >= mid]
+    good.sort(key=lambda x: dv[x["n"]] * 2 + m1[x["n"]] + w[x["n"]])
+    return [{"n": x["n"], "m1": round(x["m1"], 1), "w": round(x["w"], 1), "dv": round(x["dv"]), "r": dv[x["n"]] + 1} for x in good[:MAIN_N]]
+
+
 def build(vc: dict, frames: dict, rows=(), save=True) -> dict:
     """rows: 미국 종목 표(d["uni_rows"]). 대장주를 고를 때 시가총액을 씀."""
     hist = history(vc, frames, save=save)
@@ -104,7 +132,7 @@ def build(vc: dict, frames: dict, rows=(), save=True) -> dict:
                 x["c"] = round(shares[t] * x["p"])  # 원
                 caps[t] = x["c"] / float(fx.iloc[-1])
     return {
-        "names": {str(k): v for k, v in vc["names"].items()}, "kr": kr, "months": months,
+        "names": {str(k): v for k, v in vc["names"].items()}, "kr": kr, "months": months, "main": main_themes(vc, rows),
         "themes": [{"n": name, "d": x["desc"], "s": [{
             "n": s["n"], "d": s["d"],
             "us": [[str(t), role] for t, role in (s.get("us") or {}).items()],
