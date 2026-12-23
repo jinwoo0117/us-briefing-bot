@@ -5,6 +5,7 @@
 #     n: 단계 이름 / d: 이 단계가 하는 일 / us: {티커: 하는 일} / kr: {코드.시장: [이름, 하는 일]}
 # ON처럼 YES/NO/ON/OFF로 읽힐 수 있는 티커는 따옴표로 감싸기
 names:  # 화면에 보일 한글 이름 (없으면 영어 이름)
+  AAPL: "애플"
   SNPS: "시놉시스"
   CDNS: "케이던스"
   ARM: "암"
@@ -745,3 +746,163 @@ themes:
         d: "가수와 공연으로 돈을 벎"
         us: {LYV: "공연 기획·티켓", TKO: "격투기·프로레슬링"}
         kr: {"352820.KS": [하이브, "케이팝"], "041510.KQ": [에스엠, "케이팝"]}
+
+# ── 납품·제휴 관계 ───────────────────────────────────────────────
+# 테마: [주는 회사, 받는 회사, 종류, 내용, 근거 주소]
+# 종류: 납품(물건·일감) / 이용(클라우드·결제망 같은 서비스) / 제휴 / 지분.  제휴·지분은 양쪽을 ↔로 보여 줌
+# 기사·공시·회사 발표로 확인한 것만 넣기. 회사가 직접 밝히지 않은 보도는 내용 끝에 '(보도)'를 붙이기. 2026-12-23 확인
+links:
+  AI 반도체:
+    - ['ASML', 'TSM', 납품, 'EUV 노광 장비', 'https://www.thestar.com.my/tech/tech-news/2026/09/14/analysis-asml-extends-chipmaking-dominance-as-customers-embrace-high-na']
+    - ['ASML', 'INTC', 납품, '차세대(High-NA) EUV 장비, 가장 먼저 도입', 'https://www.thestar.com.my/tech/tech-news/2026/09/14/analysis-asml-extends-chipmaking-dominance-as-customers-embrace-high-na']
+    - ['ASML', '005930.KS', 납품, 'EUV 장비, 2028년 차세대 장비로 메모리 생산 예정', 'https://www.thestar.com.my/tech/tech-news/2026/09/14/analysis-asml-extends-chipmaking-dominance-as-customers-embrace-high-na']
+    - ['ASML', '000660.KS', 납품, 'EUV 장비, 2028년부터 차세대 장비 사용 예정', 'https://www.thestar.com.my/tech/tech-news/2026/09/14/analysis-asml-extends-chipmaking-dominance-as-customers-embrace-high-na']
+    - ['ASML', 'MU', 납품, '차세대(High-NA) EUV 장비 주문', 'https://www.thestar.com.my/tech/tech-news/2026/09/14/analysis-asml-extends-chipmaking-dominance-as-customers-embrace-high-na']
+    - ['TSM', 'NVDA', 납품, 'AI 칩 위탁생산', 'https://sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm']
+    - ['TSM', 'AMD', 납품, '2나노 서버용 CPU 위탁생산', 'https://ir.amd.com/news-events/press-releases/detail/1287']
+    - ['TSM', 'AVGO', 납품, '맞춤형 AI 칩 위탁생산', 'https://finance.yahoo.com/sectors/technology/articles/broadcom-flags-supply-constraints-says-054121857.html']
+    - ['000660.KS', 'NVDA', 납품, 'AI 칩용 고대역폭 메모리 HBM (보도)', 'https://www.trendforce.com/news/2026/03/09/news-samsung-sk%e2%80%afhynix-reportedly-tapped-as-nvidia-rubin-hbm4-suppliers-shipments-could-start-in-march/']
+    - ['005930.KS', 'NVDA', 납품, '차세대 메모리 HBM4 공급사 명단에 포함 (보도)', 'https://www.trendforce.com/news/2026/03/09/news-samsung-sk%e2%80%afhynix-reportedly-tapped-as-nvidia-rubin-hbm4-suppliers-shipments-could-start-in-march/']
+    - ['005930.KS', 'AMD', 납품, '차세대 AI 칩용 HBM4 협력', 'https://news.samsung.com/global/samsung-and-amd-expand-strategic-collaboration-on-next-generation-ai-memory-solutions']
+    - ['MU', 'AMD', 납품, 'AI 칩 MI350용 HBM3E', 'https://www.nasdaq.com/press-release/micron-hbm-designed-leading-amd-ai-platform-2025-06-12']
+    - ['042700.KS', '000660.KS', 납품, 'HBM을 쌓아 붙이는 TC본더 장비 (보도)', 'https://www.trendforce.com/news/2026/06/09/news-sk-hynix-reportedly-places-44-2bn-won-tc-bonder-order-with-hanmi-accelerating-hbm4-ramp-up/']
+    - ['042700.KS', 'MU', 납품, 'HBM용 TC본더 장비', 'https://view.asiae.co.kr/en/article/2024041109202470334']
+    - ['AMKR', 'TSM', 납품, '미국 애리조나 칩 패키징 10년 협력', 'https://www.trendforce.com/news/2026/06/17/news-tsmc-amkor-forge-10-year-arizona-advanced-packaging-partnership-to-complete-the-u-s-chip-supply-chain/']
+  AI 서버·데이터센터:
+    - ['VRT', 'CRWV', 납품, 'AI 서버용 액체 냉각 장치', 'https://www.vertiv.com/en-us/about/news-and-insights/articles/blog-posts/how-vertiv-and-coreweave-are-orchestrating-ai-innovation/']
+    - ['DELL', 'CRWV', 납품, '엔비디아 GB300 서버', 'https://www.dell.com/en-us/blog/dell-delivers-market-s-first-nvidia-gb300-nvl72-to-coreweave/']
+    - ['ANET', 'MSFT', 납품, '네트워크 장비, 아리스타 2024년 매출의 20%', 'https://www.sec.gov/Archives/edgar/data/1596532/000159653225000028/anet-20241231.htm']
+    - ['ANET', 'META', 납품, '네트워크 장비, 아리스타 2024년 매출의 15%', 'https://www.sec.gov/Archives/edgar/data/1596532/000159653225000028/anet-20241231.htm']
+    - ['GLW', 'META', 납품, '데이터센터 광섬유, 최대 60억 달러', 'https://about.fb.com/news/2026/01/meta-6-billion-agreement-corning-support-us-manufacturing/']
+    - ['COHR', 'NVDA', 납품, '레이저·광통신 부품, 엔비디아가 수십억 달러 구매 약속', 'https://nvidianews.nvidia.com/news/nvidia-and-coherent-announce-strategic-partnership-to-develop-optics-technology-to-scale-next-generation-data-center-architecture']
+    - ['LITE', 'NVDA', 납품, '레이저 부품, 엔비디아가 수십억 달러 구매 약속', 'https://nvidianews.nvidia.com/news/nvidia-announces-strategic-partnership-with-lumentum-to-develop-state-of-the-art-optics-technology']
+    - ['APLD', 'CRWV', 납품, '데이터센터 15년 임대, 약 70억 달러', 'https://www.thestar.com.my/tech/tech-news/2025/06/02/applied-digital-and-coreweave-ink-15-year-lease-worth-7-billion']
+    - ['IREN', 'MSFT', 이용, 'AI 클라우드 97억 달러 계약', 'https://seekingalpha.com/pr/20289163-iren-secures-9_7bn-ai-cloud-contract-with-microsoft']
+    - ['NBIS', 'MSFT', 이용, 'AI 컴퓨팅 174억 달러 계약', 'https://finance.yahoo.com/news/nebius-secures-17-4bn-agreement-091431760.html']
+  AI 소프트웨어:
+    - ['AMZN', 'SNOW', 이용, 'AWS 클라우드, 60억 달러 사용 약속', 'https://www.snowflake.com/en/news/press-releases/snowflake-expands-aws-collaboration-with-6b-commitment-to-accelerate-enterprise-agentic-ai-adoption/']
+    - ['GOOGL', 'CRM', 이용, '구글 클라우드 25억 달러 계약', 'https://www.bloomberg.com/news/articles/2025-02-24/google-wins-salesforce-cloud-deal-in-bid-to-counter-microsoft']
+    - ['GOOGL', 'META', 이용, '구글 클라우드 100억 달러 계약 (보도)', 'https://www.bloomberg.com/news/articles/2025-08-22/meta-signs-10-billion-google-cloud-computing-deal-amid-ai-race']
+    - ['GOOGL', 'ADBE', 제휴, '어도비 앱에 구글 AI 모델 탑재', 'https://news.adobe.com/news/2025/10/adobe-max-2025-google-cloud']
+    - ['ORCL', 'PLTR', 제휴, '팔란티어 AI를 오라클 클라우드에서 제공', 'https://www.oracle.com/news/announcement/oracle-and-palantir-join-forces-to-deliver-mission-critical-ai-solutions-to-governments-and-businesses-2024-04-04']
+  전력·원전:
+    - ['BWXT', 'GEV', 납품, '소형 원자로 BWRX-300 압력용기', 'https://www.gevernova.com/news/press-releases/ge-hitachi-awards-contract-bwrx-300-reactor-pressure-vessel-bwxt']
+    - ['034020.KS', 'SMR', 납품, '소형 원자로 압력용기 상부 제작 (2026년 10월 계약)', 'https://www.world-nuclear-news.org/articles/doosan-to-manufacture-upper-reactor-vessel-for-nuscale-smr']
+    - ['LEU', 'OKLO', 납품, '오하이오 원자로용 핵연료 원료', 'https://www.world-nuclear-news.org/articles/centrus-oklo-deal-secures-fuel-for-ohio-reactor-deployment']
+    - ['GEV', 'NRG', 납품, '가스 발전소용 터빈', 'https://www.gevernova.com/news/press-releases/nrg-energy-ge-vernova-kiewit-accelerating-new-generation-capacity-support-demand']
+    - ['034020.KS', '015760.KS', 납품, '신한울 3·4호기 주요 설비 (한전 자회사 한수원과 계약)', 'https://world-nuclear-news.org/articles/contract-for-shin-hanul-3-and-4-major-components-s']
+  양자컴퓨터:
+    - ['IONQ', 'AMZN', 납품, '아마존 브라켓에서 양자컴퓨터 제공', 'https://aws.amazon.com/about-aws/whats-new/2025/03/ionq-forte-enterprise-amazon-braket']
+    - ['IONQ', 'MSFT', 납품, '애저 퀀텀에서 양자컴퓨터 제공', 'https://learn.microsoft.com/azure/quantum/qc-target-list']
+    - ['QNT', 'MSFT', 납품, '애저 퀀텀에서 양자컴퓨터 제공', 'https://learn.microsoft.com/azure/quantum/qc-target-list']
+    - ['RGTI', 'MSFT', 납품, '애저 퀀텀에서 양자컴퓨터 제공', 'https://learn.microsoft.com/azure/quantum/qc-target-list']
+    - ['INFQ', 'NVDA', 납품, '엔비디아 양자 연구센터에 양자컴퓨터 설치', 'https://finviz.com/news/428229/infleqtion-to-install-first-neutral-atom-quantum-computer-at-nvidia-accelerated-quantum-research-center-to-advance-quantum-supercomputing']
+    - ['NVDA', 'QNT', 제휴, '양자컴퓨터와 AI 컴퓨터 연결', 'https://www.quantinuum.com/blog/quantinuum-nvidia-partnership']
+    - ['HON', 'QNT', 지분, '허니웰이 퀀티넘의 주요 주주', 'https://finance.yahoo.com/markets/article/honeywells-quantinuums-ipo-puts-the-quantum-stock-rally-to-the-test-154531114.html']
+  우주:
+    - ['SPCX', 'ASTS', 납품, '블루버드 위성 발사', 'https://spaceflightnow.com/2026/06/16/live-coverage-spacex-to-launch-3-block-2-bluebird-satellites-for-ast-spacemobile/']
+    - ['SPCX', 'LUNR', 납품, '달 착륙선 발사', 'https://www.nasa.gov/blogs/clps/2025/02/26/intuitive-machines-lunar-lander-separates-from-spacex-falcon-9-rocket/']
+    - ['SPCX', 'PL', 납품, '관측 위성 여러 번 발사', 'https://www.planet.com/pulse/planet-signs-multi-year-multi-launch-rideshare-agreement-with-spacex']
+    - ['RKLB', 'BKSY', 납품, '일렉트론 로켓으로 위성 4회 전용 발사', 'https://www.globenewswire.com/fr/news-release/2026/02/26/3246124/0/en/Rocket-Lab-Secures-Latest-Multi-Launch-Contract-with-BlackSky-for-4x-Dedicated-Electron-Missions.html']
+    - ['RKLB', 'GSAT', 납품, '위성 몸체 17대 (캐나다 MDA를 거쳐 납품)', 'https://www.businesswire.com/news/home/20220224005536/en']
+    - ['FLY', 'LMT', 납품, '로켓 발사 최대 25회 계약', 'https://news.lockheedmartin.com/2024-06-05-Lockheed-Martin-Purchases-Up-to-25-Rocket-Launches-from-Firefly-Aerospace']
+  로봇·자동화:
+    - ['OUST', 'SERV', 납품, '배달 로봇용 라이다 센서', 'https://www.therobotreport.com/serve-robots-expands-koreatown-ouster-agreement/']
+    - ['NVDA', 'TER', 제휴, '협동로봇에 엔비디아 AI 적용', 'https://www.therobotreport.com/teradyne-partners-with-nvidia-to-add-ai-to-cobots/']
+    - ['NVDA', 'MDT', 제휴, '의료기기용 AI 플랫폼 개발', 'https://nvidianews.nvidia.com/news/medtronic-and-nvidia-collaborate-to-build-ai-platform-for-medical-devices']
+    - ['NVDA', '454910.KS', 제휴, '두산그룹과 로봇·산업용 AI 협력', 'https://blogs.nvidia.com/blog/nvidia-and-doosan-group-physical-ai/']
+    - ['NVDA', 'AMZN', 납품, '로봇 제조 라인용 AI·디지털 트윈', 'https://blogs.nvidia.com/blog/amazon-zero-touch-manufacturing']
+  비만치료제:
+    - ['LLY', 'MCK', 납품, '의약품 도매 유통, 릴리 3대 거래처', 'https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm']
+    - ['LLY', 'COR', 납품, '의약품 도매 유통, 릴리 3대 거래처', 'https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm']
+    - ['LLY', 'CAH', 납품, '의약품 도매 유통, 릴리 3대 거래처', 'https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm']
+    - ['LLY', 'HIMS', 납품, '젭바운드 등 비만약 직접 공급 (2026년 11월)', 'https://www.fiercepharma.com/health-tech/hims-hers-inks-deal-eli-lilly-offer-branded-weight-loss-drugs']
+    - ['NVO', 'HIMS', 납품, '위고비·오젬픽 공급 (2026년)', 'https://www.aol.com/articles/hims-hers-partner-novo-nordisk-203229864.html']
+    - ['NVO', 'CVS', 납품, '위고비를 CVS 보험 우선 약으로 지정', 'https://www.biopharmadive.com/news/cvs-novo-nordisk-wegovy-deal/746887/']
+    - ['207940.KS', 'LLY', 납품, '2020년 코로나 항체 위탁생산 (비만약은 아님)', 'https://samsungbiologics.com/media/company-news/samsung-biologics-announces-strategic-manufacturing-partnership-with-lilly-to-accelerate-delivery-of']
+  비트코인·가상자산:
+    - ['CRCL', 'COIN', 제휴, 'USDC 이자 수익을 나눠 가짐', 'https://decrypt.co/312757?amp=1']
+    - ['CRCL', 'V', 납품, '비자 은행 간 정산에 USDC 사용', 'https://www.bloomberg.com/news/articles/2025-12-16/visa-offers-stablecoin-settlement-for-us-banks-using-circle-s-usdc']
+    - ['COIN', 'BLK', 이용, '블랙록 고객에게 코인 거래·보관 제공', 'https://www.coinbase.com/institutional/clients']
+    - ['COIN', 'RIOT', 이용, '비트코인 담보 대출 1억 달러', 'https://www.bloomberg.com/news/articles/2025-04-23/riot-platforms-gets-100-million-credit-facility-from-coinbase']
+  사이버보안:
+    - ['CRWD', 'OKTA', 제휴, '로그인과 기기 보안 정보를 서로 연결', 'https://www.okta.com/blog/customers-and-partners/beyond-the-perimeter-how-okta-crowdstrike-and-zscaler-deliver-end-to-end-zero-trust/']
+    - ['CRWD', 'ZS', 제휴, '기기 상태를 보고 접속을 허용', 'https://www.okta.com/blog/customers-and-partners/beyond-the-perimeter-how-okta-crowdstrike-and-zscaler-deliver-end-to-end-zero-trust/']
+    - ['OKTA', 'PANW', 제휴, '로그인 공격을 함께 막는 AI 보안', 'https://www.okta.com/newsroom/press-releases/okta-and-palo-alto-networks-unify-ai-driven-security-to-fight-id/']
+    - ['CRWD', 'RBRK', 제휴, '데이터 보안 공동 제공', 'https://www.crowdstrike.com/en-us/press-releases/industry-leaders-crowdstrike-and-rubrik-announce-strategic-partnership-to-transform-data-security/']
+    - ['MSFT', 'RBRK', 제휴, '랜섬웨어 대응 협력, 2021년 지분 투자', 'https://fortune.com/2021/08/17/microsoft-rubrik-software-ransomware-attack-data/']
+  방산:
+    - ['RTX', 'LMT', 납품, 'F-35 전투기 엔진 (프랫앤휘트니)', 'https://lockheedmartin.com/f35/about/F-35-Partners.html']
+    - ['NOC', 'LMT', 납품, 'F-35 동체·레이더', 'https://www.northropgrumman.com/what-we-do/aircraft/f35-lightning']
+    - ['LHX', 'LMT', 납품, '유도로켓(GMLRS) 추진 모터', 'https://www.l3harris.com/newsroom/press-release/2025/12/l3harris-produce-additional-solid-rocket-motors-precision-guided']
+    - ['HWM', 'LMT', 납품, 'F-35용 티타늄 부품 (2023년 가격 분쟁이 있었음)', 'https://www.businesswire.com/news/home/20231201735123/en/Howmet%E2%80%99s-Protection-of-the-F-35-Program-Despite-Lockheed-Martin%E2%80%99s-Actions']
+    - ['ATI', 'BA', 납품, '티타늄 장기 공급 계약', 'https://ir.atimaterials.com/news-events/news-details/2025/ATI-and-Boeing-extend-and-expand-titanium-supply-long-term-agreement/default.aspx']
+    - ['012450.KS', '047810.KS', 납품, 'KF-21 전투기 엔진 (계약은 방위사업청과)', 'https://defence-industry.eu/hanwha-aerospace-signs-contract-to-supply-engines-for-kf-21-fighter/']
+    - ['272210.KS', '047810.KS', 납품, 'KF-21에 들어가는 AESA 레이더 40대', 'https://www.janes.com/osint-insights/defence-news/defence/hanwha-systems-manufactures-first-aesa-radar-for-kf-21-aircraft']
+  전기차·자율주행:
+    - ['SQM', '005380.KS', 납품, '배터리용 리튬 장기 공급', 'https://autotechinsight.spglobal.com/news/5276452/sqm-signs-long-term-lithium-supply-agreement-with-hyundai-and-kia']
+    - ['SQM', '000270.KS', 납품, '배터리용 리튬 장기 공급', 'https://autotechinsight.spglobal.com/news/5276452/sqm-signs-long-term-lithium-supply-agreement-with-hyundai-and-kia']
+    - ['SQM', 'F', 납품, '배터리용 리튬 장기 공급', 'https://autotechinsight.spglobal.com/news/5270752/sqm-partners-with-ford-for-long-term-lithium-supply']
+    - ['SQM', '373220.KS', 납품, '리튬 10만 톤, 7년 계약', 'https://www.asiae.co.kr/en/article/2023070708345281717']
+    - ['MP', 'GM', 납품, '전기차 모터용 희토류 자석', 'https://mpmaterials.com/news/general-motors-and-mp-materials-enter-long-term-supply-agreement-to-scale-rare-earth-magnet-sourcing-and-production-in-the-us']
+    - ['247540.KQ', '006400.KS', 납품, '배터리 양극재 5년 계약 (2024~2028)', 'https://www.kedglobal.com/newsView/ked202312030001']
+    - ['003670.KS', '006400.KS', 납품, 'LFP 배터리 양극재', 'https://newsroom.posco.com/en/posco-future-m-signs-krw-6-trillion-lfp-supply-contract-with-samsung-sdi-builds-strategic-partnership-as-key-supplier-of-non-pfe-materials/']
+    - ['003670.KS', '373220.KS', 납품, '배터리 양극재', 'https://www.asiae.co.kr/en/article/2023042611121976715']
+    - ['373220.KS', 'TSLA', 납품, '에너지 저장장치용 배터리 43억 달러', 'https://www.energy-storage.news/lg-energy-solutions-us4-3-billion-agreement-with-tesla-and-lfp-manufacturing-with-gm/']
+    - ['373220.KS', 'RIVN', 납품, '전기차 배터리 5년 계약', 'https://www.thestar.com.my/tech/tech-news/2024/11/08/lg-energy-solution-signs-5-year-battery-supply-deal-with-rivian']
+    - ['373220.KS', 'GM', 제휴, '배터리 합작 공장 얼티엄셀즈', 'https://www.energy-storage.news/lg-energy-solutions-us4-3-billion-agreement-with-tesla-and-lfp-manufacturing-with-gm/']
+    - ['006400.KS', 'TSLA', 납품, '에너지 저장장치용 배터리 (보도)', 'https://electrek.co/2025/11/03/tesla-tsla-reportedly-secures-massive-2-1-billion-battery-deal-with-samsung-sdi-but-not-for-its-cars/']
+    - ['MBLY', 'F', 납품, '운전자 보조용 카메라 칩·소프트웨어', 'https://www.mobileye.com/news/mobileye-ford-high-volume-agreement-adas']
+    - ['NVDA', 'AUR', 납품, '자율주행 트럭용 컴퓨터', 'https://nvidianews.nvidia.com/news/toyota-aurora-continental-nvidia-drive']
+    - ['LCID', 'UBER', 납품, '로보택시용 전기차 최소 3만 5천 대, 우버가 지분도 보유', 'https://techcrunch.com/2026/08/01/ubers-autonomous-vehicle-deal-tracker/']
+    - ['RIVN', 'UBER', 납품, '로보택시용 R2 1만 대 (2028년 예정)', 'https://techcrunch.com/2026/08/01/ubers-autonomous-vehicle-deal-tracker/']
+    - ['005380.KS', 'GOOGL', 납품, '웨이모 로보택시용 아이오닉 5 (보도)', 'https://electrek.co/2026/02/11/hyundai-supply-waymo-50000-ioniq-5-robotaxis/']
+  태양광·청정에너지:
+    - ['009830.KS', 'RUN', 납품, '가정용 태양광 패널 (2015년 계약)', 'https://www.pv-tech.org/hanwha-q-cells-ramps-up-sunrun-module-supply-agreement-4781']
+    - ['TSLA', 'RUN', 납품, '가정용 배터리 파워월', 'https://electrek.co/2020/05/08/tesla-partners-sunrun-solar-installer-deploy-powerwalls/']
+    - ['NXT', 'CWEN', 납품, '태양광 추적 장치 2GW (모회사 클리어웨이 그룹과 계약)', 'https://www.clearwayenergygroup.com/?p=535']
+    - ['BE', 'BEP', 제휴, 'AI 데이터센터용 연료전지 50억 달러 (브룩필드 그룹과 계약)', 'https://www.bloomenergy.com/news/brookfield-and-bloom-energy-announce-5-billion-strategic-ai-infrastructure-partnership/']
+  희토류·핵심광물:
+    - ['MP', 'AAPL', 납품, '희토류 자석 5억 달러 계약', 'https://www.apple.com/newsroom/2025/07/apple-expands-us-supply-chain-with-500-million-usd-commitment/']
+    - ['MP', 'GM', 납품, '전기차 모터용 희토류 자석', 'https://mpmaterials.com/news/general-motors-and-mp-materials-enter-long-term-supply-agreement-to-scale-rare-earth-magnet-sourcing-and-production-in-the-us']
+    - ['UUUU', '047050.KS', 제휴, '중국 밖 희토류 자석 공급망 구축', 'https://www.miningweekly.com/article/energy-fuels-and-posco-join-forces-to-establish-non-china-ree-supply-chain-2025-03-18']
+    - ['LAC', 'GM', 제휴, '새커패스 리튬 광산 합작, GM이 6억 2,500만 달러 투자', 'https://autotechinsight.spglobal.com/news/5278616/general-motors-to-invest-625-million-in-new-jv-with-lithium-americas']
+    - ['SQM', 'F', 납품, '배터리용 리튬 장기 공급', 'https://autotechinsight.spglobal.com/news/5270752/sqm-partners-with-ford-for-long-term-lithium-supply']
+    - ['SQM', '005380.KS', 납품, '배터리용 리튬 장기 공급', 'https://autotechinsight.spglobal.com/news/5276452/sqm-signs-long-term-lithium-supply-agreement-with-hyundai-and-kia']
+    - ['010130.KS', 'TMC', 지분, '고려아연이 8,520만 달러 투자', 'https://www.mining-technology.com/news/tmc-investment-korea-zinc-deep-seabed-mining/']
+  석유·LNG:
+    - ['BKR', 'VG', 납품, 'LNG 액화 설비', 'https://investors.bakerhughes.com/news/press-releases/news-details/2026/Baker-Hughes-Secures-Major-LNG-Technology-Order-for-Venture-Globals-CP2-LNG-Expansion/default.aspx']
+    - ['BKR', 'LNG', 납품, '사빈패스 LNG 설비·정비', 'https://investors.bakerhughes.com/news/press-releases/news-details/2026/Baker-Hughes-Secures-Substantial-Equipment-and-Services-Awards-for-Chenieres-Sabine-Pass-LNG-Facility/default.aspx']
+    - ['BKR', 'XOM', 납품, '가이아나 해상 유전 생산선 장비', 'https://worldoil.com/news/2025/2/3/baker-hughes-lands-major-contract-for-exxonmobil-guyana-fpsos/']
+    - ['HAL', 'XOM', 납품, '가이아나 유전 자동 시추 기술', 'https://www.halliburton.com/en/about-us/press-release/exxonmobil-halliburton-worlds-first-fully-closed-loop-automated-well-placement-guyana']
+    - ['KMI', 'LNG', 납품, '코퍼스크리스티 공장까지 가스 수송 15년 계약', 'https://www.ogj.com/pipelines-transportation/lng/article/17271612/kinder-morgan-to-deliver-natural-gas-to-corpus-christi-liquefaction']
+    - ['LNG', '036460.KS', 납품, '미국산 LNG 20년 계약 (2017년 시작)', 'https://lngir.cheniere.com/news-events/press-releases/detail/163/cheniere-kogas-celebrate-commencement-of-20-year-lng']
+    - ['LNG', '047050.KS', 납품, '미국산 LNG 20년 계약', 'https://www.businesswire.com/news/home/20220524005828/en/Cheniere-and-POSCO-International-Sign-Long-Term-LNG-Sale-and-Purchase-Agreement/']
+    - ['VG', 'COP', 납품, 'LNG 장기 공급', 'https://www.ogj.com/pipelines-transportation/lng/news/55409190/venture-global-conocophillips-sign-long-term-lng-supply-deal']
+  드론·에어택시:
+    - ['UMAC', 'RCAT', 납품, '드론 모터·부품', 'https://seekingalpha.com/pr/20254016-unusual-machines-secures-800000-order-for-high-performance-drone-components-from-red-cat']
+    - ['TDY', 'RCAT', 납품, '미 육군 드론 블랙위도우용 열화상 카메라', 'https://oem.flir.com/about/news/teledyne-flir-selected-as-thermal-camera-provider-for-the-red-cat-drone-black-widow-u.s.-army-srr-program-award']
+    - ['KTOS', 'NOC', 제휴, '해병대 무인 전투기 발키리 공동 개발', 'https://www.defensenews.com/unmanned/2026/01/08/us-marine-corps-taps-northrop-kratos-to-build-valkyrie-drone-wingmen/']
+    - ['JOBY', 'LHX', 제휴, '군용 수직이착륙기 공동 개발', 'https://www.l3harris.com/newsroom/press-release/2025/08/joby-collaborates-l3harris-pursue-defense-applications-autonomous']
+  유전자·AI 신약:
+    - ['CRSP', 'VRTX', 제휴, '유전자 치료제 카스게비, 이익을 버텍스 60·크리스퍼 40으로 나눔', 'https://ir.crisprtx.com/news-releases/news-release-details/crispr-therapeutics-highlights-strategic-priorities-and-2024']
+    - ['NTLA', 'REGN', 제휴, '유전자 편집 치료제 공동 개발 (2016년부터)', 'https://www.technologynetworks.com/genomics/news/regeneron-intellia-therapeutics-collaborate-207090']
+    - ['ILMN', 'TEM', 제휴, '유전자 검사 확대 협력', 'https://www.medtechdive.com/news/illumina-tempus-ai-partner-genomic-testing-major-diseases/745473/']
+    - ['TEM', 'RXRX', 납품, '신약 개발용 암 환자 데이터', 'https://investors.tempus.com/news-releases/news-release-details/tempus-announces-new-strategic-collaboration-recursion-advance']
+  핀테크·결제:
+    - ['V', 'AFRM', 이용, '어펌 카드가 비자 결제망 사용', 'https://investor.visa.com/news/news-details/2024/Visa-Flexible-Credential-Goes-Global-Transforming-the-Card-for-a-Digital-Future/default.aspx']
+    - ['V', 'XYZ', 이용, '캐시앱 카드가 비자 결제망 사용', 'https://block.xyz/inside/afterpay-and-cash-app-bring-pay-over-time-to-anywhere-visa-r-is-accepted']
+    - ['V', 'HOOD', 이용, '로빈후드 골드카드가 비자 결제망 사용', 'https://robinhood.com/us/en/support/articles/robinhood-gold-card-visa-benefits/']
+    - ['AXP', 'COIN', 이용, '코인베이스 원 카드가 아멕스 결제망 사용', 'https://ir.americanexpress.com/news/investor-relations-news/investor-relations-news-details/2025/New-Coinbase-One-Card-to-Launch-on-the-American-Express-Network/default.aspx']
+    - ['AFRM', 'FISV', 제휴, '은행 직불카드에 나눠 내기 기능 추가', 'https://investors.affirm.com/news-releases/news-release-details/fiserv-and-affirm-join-forces-bring-flexible-payments-debit']
+  조선·해운:
+    - ['009540.KS', '011200.KS', 납품, '초대형 컨테이너선 8척, 14억 6천만 달러', 'https://www.marinelink.com/news/hmm-places-b-order-eight-ultralarge-532800']
+    - ['329180.KS', '028670.KS', 납품, '초대형 유조선 2척 (2028년 인도)', 'https://www.offshore-energy.biz/hd-hhi-to-build-two-dual-fuel-ready-vlccs-for-pan-ocean/']
+    - ['042660.KS', 'FLNG', 납품, 'LNG 운반선 (대우조선해양 시절 주문)', 'https://marinelink.com/news/flex-lng-orders-five-lng-carrier-442464']
+    - ['009540.KS', 'FLNG', 납품, 'LNG 운반선 (자회사 현대삼호 건조)', 'https://marinelink.com/news/flex-lng-orders-five-lng-carrier-442464']
+    - ['HII', '329180.KS', 제휴, '미국 군함 건조 협력 양해각서 (HD현대)', 'https://gcaptain.com/hii-and-hd-hyundai-sign-mou-on-shipbuilding/']
+  게임·콘텐츠:
+    - ['TKO', 'NFLX', 납품, 'WWE 로 중계권 50억 달러', 'https://www.axios.com/2024/01/23/netflix-wwe-livestream-deal']
+    - ['TKO', 'DIS', 납품, 'WWE 대형 경기 중계권 (ESPN, 2026년부터)', 'https://thewaltdisneycompany.com/news/espn-wwe-rights-agreement/']
+    - ['SPOT', 'NFLX', 납품, '비디오 팟캐스트 공급', 'https://newsroom.spotify.com/2025-10-14/netflix-partnership-the-ringer-spotify-studios-video-podcasts/']
+    - ['NVDA', '259960.KS', 납품, '게임 속 AI 동료 캐릭터 기술', 'https://developer.nvidia.com/blog/how-krafton-built-pubg-ally-a-co-playable-character-powered-by-nvidia-ace/']

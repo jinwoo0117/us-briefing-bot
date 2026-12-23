@@ -1,5 +1,7 @@
-"""테마 사전: valuechain.yaml(테마 → 밸류체인 단계 → 종목)을 읽어 화면 자료로 만들고, 단계별 월간 수익률을 쌓음."""
+"""테마 사전: valuechain.yaml(테마 → 밸류체인 단계 → 종목, 납품 관계)을 읽어 화면 자료로 만들고, 단계별 월간 수익률을 쌓음."""
 import json
+import time
+from datetime import date
 
 import pandas as pd
 
@@ -7,6 +9,8 @@ from .prices import metrics
 from .util import ROOT
 
 HIST = ROOT / "state" / "chain_hist.json"  # {테마: {단계: {"2026-12": 수익률}}}
+SHARES = ROOT / "state" / "chain_shares.json"  # 국내 종목 발행주식수 {코드: [주식수, 받은 날]}
+SHARES_DAYS = 30
 SHOW_MONTHS = 12
 PERIODS = ("p", "ch", "w", "m1", "m3", "ytd")
 
@@ -47,7 +51,43 @@ def history(vc: dict, frames: dict, path=HIST, save=True) -> dict:
     return old
 
 
-def build(vc: dict, frames: dict, save=True) -> dict:
+def _kr_shares(symbols, save=True) -> dict:
+    """국내 종목 발행주식수(야후 분기 재무). 한 달에 한 번만 새로 받고, 못 받으면 저장해 둔 값을 씀."""
+    try:
+        box = json.loads(SHARES.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        box = {}
+    if not save:
+        return {t: v[0] for t, v in box.items()}
+    from curl_cffi import requests as web  # yfinance가 같이 설치함. 야후는 보통 requests를 429로 막음
+    today, now, miss = date.today(), int(time.time()), 0
+    for t in symbols:
+        if t in box and (today - date.fromisoformat(box[t][1])).days < SHARES_DAYS:
+            continue
+        if miss >= 3:  # 야후가 막은 날은 그만 물어봄
+            break
+        try:
+            r = web.get(f"https://query1.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/{t}"
+                         f"?symbol={t}&type=quarterlyOrdinarySharesNumber&period1=493590046&period2={now}", impersonate="chrome", timeout=20).json()
+            v = [x for x in r["timeseries"]["result"][0]["quarterlyOrdinarySharesNumber"] if x]
+            box[t] = [float(v[-1]["reportedValue"]["raw"]), today.isoformat()]
+        except Exception:  # noqa: BLE001  한 종목 실패는 넘어감
+            miss += 1
+        time.sleep(0.15)
+    if box:
+        SHARES.write_text(json.dumps(box, separators=(",", ":"), sort_keys=True), encoding="utf-8")
+    return {t: v[0] for t, v in box.items()}
+
+
+def leader(stage: dict, caps: dict):
+    """단계에서 시가총액(달러)이 가장 큰 종목. 한 종목뿐이거나 절반 넘게 시가총액을 모르면 고르지 않음."""
+    ts = [str(t) for side in ("us", "kr") for t in stage.get(side) or {}]
+    got = [t for t in ts if caps.get(t)]
+    return max(got, key=caps.get) if len(ts) > 1 and len(got) * 2 > len(ts) else None
+
+
+def build(vc: dict, frames: dict, rows=(), save=True) -> dict:
+    """rows: 미국 종목 표(d["uni_rows"]). 대장주를 고를 때 시가총액을 씀."""
     hist = history(vc, frames, save=save)
     months = sorted({m for a in hist.values() for b in a.values() for m in b})[-SHOW_MONTHS:]
     kr = {}
@@ -55,6 +95,14 @@ def build(vc: dict, frames: dict, save=True) -> dict:
         if t in frames:
             m = metrics(frames[t])
             kr[t] = {k: round(m[k], 2) for k in PERIODS if m.get(k) is not None}
+    caps = {r["t"]: r.get("c") for r in rows}
+    fx = frames["KRW=X"]["Close"].dropna() if "KRW=X" in frames else []
+    if len(fx):
+        shares = _kr_shares(kr, save)
+        for t, x in kr.items():
+            if shares.get(t) and x.get("p"):
+                x["c"] = round(shares[t] * x["p"])  # 원
+                caps[t] = x["c"] / float(fx.iloc[-1])
     return {
         "names": {str(k): v for k, v in vc["names"].items()}, "kr": kr, "months": months,
         "themes": [{"n": name, "d": x["desc"], "s": [{
@@ -62,5 +110,6 @@ def build(vc: dict, frames: dict, save=True) -> dict:
             "us": [[str(t), role] for t, role in (s.get("us") or {}).items()],
             "kr": [[t, *v] for t, v in (s.get("kr") or {}).items()],
             "m": [hist.get(name, {}).get(s["n"], {}).get(m) for m in months],
-        } for s in x["stages"]]} for name, x in vc["themes"].items()],
+            "top": leader(s, caps),
+        } for s in x["stages"]], "l": (vc.get("links") or {}).get(name) or []} for name, x in vc["themes"].items()],
     }

@@ -101,7 +101,7 @@ def demo_data(cfg):
     d["uni_rows"] = [{"t": t, **u, "c": caps.get(t), **met[t]} for t, u in uni.items()]
     d["themes"] = themes.build(cfg["themes"], d["uni_rows"])
     kr = {t: _fake_frame(rng, start=float(rng.uniform(20000, 600000))) for t in chain.tickers(cfg["valuechain"], "kr")}
-    d["chain"] = chain.build(cfg["valuechain"], {**frames, **kr}, save=False)
+    d["chain"] = chain.build(cfg["valuechain"], {**frames, **kr, "KRW=X": _fake_frame(rng, start=1450.0)}, d["uni_rows"], save=False)
     hist = {}
     for i in range(26):  # 추이 그래프 확인용 가짜 기록 (주말은 비움)
         day = date(2026, 12, 11) - timedelta(days=i)

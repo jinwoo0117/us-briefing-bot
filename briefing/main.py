@@ -114,7 +114,7 @@ def collect(cfg: dict, state: dict) -> dict:
     d["rotation"] = safe("섹터 로테이션", sentiment.rotation, frames, cfg["sectors"], default=[]) or []
     d["breadth"] = safe("시장 폭", sentiment.breadth, rows, met, d.get("market_date"), default={}) or {}
     d["themes"] = safe("주도테마", themes.build, cfg.get("themes"), rows, default=[]) or []
-    d["chain"] = safe("테마 사전", chain.build, cfg["valuechain"], frames, default={}) or {}
+    d["chain"] = safe("테마 사전", chain.build, cfg["valuechain"], frames, rows, default={}) or {}
     d["mflow"] = safe("돈의 흐름", moneyflow.summary, frames, d["themes"], default={}) or {}
     d["hot"] = safe("돈 몰린 업종", moneyflow.hot_sectors, rows, default=[]) or []
     dcache = safe("배당 기록", dividends.refresh, cfg, uni, default={}) or {}
