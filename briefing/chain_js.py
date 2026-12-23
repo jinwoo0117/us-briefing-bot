@@ -1,4 +1,4 @@
-"""테마 사전 화면의 동작(JS_CHAIN)과 모양(CSS_CHAIN). 자료는 chain.py가 만든 chain-data."""
+"""밸류체인 화면의 동작(JS_CHAIN)과 모양(CSS_CHAIN). 자료는 chain.py가 만든 chain-data."""
 
 CSS_CHAIN = """
 .vc-top{padding-bottom:14px}.vc-top h2{font-size:22px;margin-bottom:2px}.vc-top>.sub{margin:0 0 14px}
@@ -195,7 +195,7 @@ window.chainStart=()=>{if(!TS.length||!$('#vc-map'))return;if(ready){lines(true)
   $('#vc-pop').innerHTML=['NVDA','TSLA','SPCX','PLTR','GOOGL','MSFT','AMZN','RKLB','OKLO','BE','IONQ','LLY','CRCL','JOBY','005930.KS','000660.KS','012450.KS','034020.KS'].filter(t=>IN[t]).map(t=>`<button class="vc-chip" data-vq="${t}">${esc(IN[t].n)}</button>`).join('');
   map();rels();hist();
   const inp=$('#vc-q'),box=$('#vc-box'),go=b=>{box.hidden=true;inp.value='';inp.blur();b.dataset.k==='t'?pick(+b.dataset.v):pickStock(b.dataset.v);};
-  inp.addEventListener('input',()=>{const r=find(inp.value);box.innerHTML=r.map(x=>`<button data-k="${x[4]}" data-v="${esc(x[5])}"><b>${esc(x[2])}</b><span class="nmline">${x[1]} · ${esc(x[3])}</span></button>`).join('')||'<p class="empty" style="padding:10px 14px">찾는 테마나 종목이 사전에 없어요.</p>';box.hidden=!inp.value.trim();});
+  inp.addEventListener('input',()=>{const r=find(inp.value);box.innerHTML=r.map(x=>`<button data-k="${x[4]}" data-v="${esc(x[5])}"><b>${esc(x[2])}</b><span class="nmline">${x[1]} · ${esc(x[3])}</span></button>`).join('')||'<p class="empty" style="padding:10px 14px">찾는 테마나 종목이 여기에 없어요.</p>';box.hidden=!inp.value.trim();});
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=box.querySelector('button');if(b&&!box.hidden)go(b);}if(e.key==='Escape')box.hidden=true;});
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b);});
   document.addEventListener('click',e=>{if(!e.target.closest('.vc-sb'))box.hidden=true;});
@@ -209,19 +209,19 @@ window.chainStart=()=>{if(!TS.length||!$('#vc-map'))return;if(ready){lines(true)
     else if(d.vs!=null){const g=$('#vc-g'),s=b.closest('.vc-s'),on=!s.classList.contains('on');g.classList.toggle('dim',on);g.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));if(on){s.classList.add('on');const p=g.querySelector(`path[data-si="${d.vs}"]`);if(p)p.classList.add('on');}}});
   let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw&&document.body.dataset.tab==='chain'){lines(true);arrow();}rw=innerWidth;});  // 휴대폰은 스크롤만 해도 높이가 바뀌어서 너비만 봄
   if(document.fonts)document.fonts.ready.then(()=>{lines(true);arrow();});};
-// 다른 화면(테마·종목·아래 창)에서 테마 사전으로 넘어오기
+// 다른 화면(테마·종목·아래 창)에서 밸류체인으로 넘어오기
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vgo]');if(!b)return;e.preventDefault();e.stopPropagation();closeSheet();openTab('chain',true);const t=b.dataset.vgt;pick(+b.dataset.vgo,t||null);if(t){const el=$('#vc-map .hit');if(el)setTimeout(()=>el.scrollIntoView({block:'center'}),60);}});
 if(document.body.dataset.tab==='chain')chainStart();}
 """
 
 
 def panel_chain(d, fail) -> str:
-    """테마 사전 틀. fail: 자료가 없을 때 보여 줄 문구."""
+    """밸류체인 틀. fail: 자료가 없을 때 보여 줄 문구."""
     if not (d.get("chain") or {}).get("themes"):
-        return f'<div class="card"><h2>테마 사전</h2>{fail}</div>'
+        return f'<div class="card"><h2>밸류체인</h2>{fail}</div>'
     svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
-    return ('<div class="card vc-top"><h2>테마 사전</h2><p class="sub">테마를 고르면 재료부터 완성품까지, 어느 회사가 어느 단계를 맡는지 보여 줘요.</p>'
-            f'<div class="vc-sb"><div class="search">{svg}<input id="vc-q" type="search" placeholder="테마나 종목 찾기 (예: 우주, 엔비디아, 변압기)" autocomplete="off" aria-label="테마 사전 검색"></div><div class="suggest" id="vc-box" hidden></div></div>'
+    return ('<div class="card vc-top"><h2>밸류체인</h2><p class="sub">테마를 고르면 재료부터 완성품까지, 어느 회사가 어느 단계를 맡는지 보여 줘요.</p>'
+            f'<div class="vc-sb"><div class="search">{svg}<input id="vc-q" type="search" placeholder="테마나 종목 찾기 (예: 우주, 엔비디아, 변압기)" autocomplete="off" aria-label="밸류체인 검색"></div><div class="suggest" id="vc-box" hidden></div></div>'
             '<div class="vc-mn" id="vc-mn"><h3>요즘 메인 테마</h3><p class="sub">돈이 많이 몰리면서 최근에 오르고 있는 테마예요. 장이 끝날 때마다 다시 골라요.</p><div class="vc-ms" id="vc-ms"></div>'
             '<p class="note">최근 1달 수익률이 플러스이고 전체 테마의 중간보다 높은 테마만 놓고, 거래대금(최근 20일 평균) 순위와 상승률(1달·1주) 순위를 반반 합쳐 최대 5개를 골라요. 여러 테마에 들어 있는 종목의 거래대금은 나눠서 셌고, 미국 종목만 써요. 앞으로 오른다는 뜻은 아니에요.</p></div>'
             '<h3 class="vc-al">전체 테마 <small style="font-weight:500;font-size:13px;color:var(--ink2)">오늘 많이 오른 순서</small></h3><div class="vc-chips" id="vc-chips"></div></div>'

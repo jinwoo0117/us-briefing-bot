@@ -1,4 +1,4 @@
-"""테마 사전: valuechain.yaml(테마 → 밸류체인 단계 → 종목, 납품 관계)을 읽어 화면 자료로 만들고, 단계별 월간 수익률을 쌓음."""
+"""밸류체인: valuechain.yaml(테마 → 밸류체인 단계 → 종목, 납품 관계)을 읽어 화면 자료로 만들고, 단계별 월간 수익률을 쌓음."""
 import json
 import time
 from collections import Counter

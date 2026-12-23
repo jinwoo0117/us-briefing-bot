@@ -1350,7 +1350,7 @@ def compact_opt(opts, only=None):
 
 
 # 메뉴 5개: (이름, 아이콘, 안에 들어가는 화면들). 첫 번째 화면이 메뉴를 눌렀을 때 열림
-GROUPS = [("시장", "M3 12l3-3 4 4 7-8 4 4", [("market", "오늘 시장"), ("live", "실시간 주도주"), ("heatmap", "히트맵"), ("themes", "테마·섹터"), ("chain", "테마 사전"), ("sentiment", "심리·수급")]),
+GROUPS = [("시장", "M3 12l3-3 4 4 7-8 4 4", [("market", "오늘 시장"), ("live", "실시간 주도주"), ("heatmap", "히트맵"), ("themes", "테마·섹터"), ("chain", "밸류체인"), ("sentiment", "심리·수급")]),
           ("종목", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4", [("stock", "종목 찾기"), ("rank", "순위"), ("discover", "발굴"), ("options", "옵션")]),
           ("기관·내부자", "M4 20V10l8-6 8 6v10zM9 20v-6h6v6", [("insider", "임원 매매"), ("congress", "의원·대통령"), ("funds", "투자 대가")]),
           ("서학개미", "M4 18h16M6 15l4-4 3 3 5-6M18 8h-3M18 8v3", [("seohak", "서학개미 데일리")]),
@@ -1503,7 +1503,7 @@ def render_page(d: dict, archive: bool = False) -> str:
               f'<section class="panel" id="p-heatmap">{panel_heatmap()}</section>'
               f'<section class="panel" id="p-rank">{panel_rank(d)}</section>'
               f'<section class="panel" id="p-themes">{panel_themes(d)}</section>'
-              f'<section class="panel" id="p-chain">{panel_chain(d, none_or_fail(d, "테마 사전", "자료가 없어요."))}</section>'
+              f'<section class="panel" id="p-chain">{panel_chain(d, none_or_fail(d, "밸류체인", "자료가 없어요."))}</section>'
               f'<section class="panel" id="p-portfolio">{panel_portfolio()}</section>'
               f'<section class="panel" id="p-stock">{panel_stock(d)}</section>'
               f'<section class="panel" id="p-etf">{panel_etf(d)}</section>'
