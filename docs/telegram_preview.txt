@@ -1,77 +1,103 @@
-<b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-23 장)
+<b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-24 장)
 
-<b>📌 다우 5만선 돌파 및 AI 낙관론에 주요 지수 상승</b>
-• 엔비디아 반등과 미·중 무역 휴전 연장 소식으로 다우지수가 50,000선을 돌파했어요 [3].
-• 하락한 유가와 AI에 대한 낙관적 투자 심리가 홀리데이 마켓 반등을 이끌었어요 [20].
-• 미국과 중국이 관세 및 칩 수출 법안 등 긴장 속에서도 무역 휴전을 6개월 연장했어요 [26].
+<b>📌 미·중 무역 휴전 연장에 산타 랠리 지속, 3대 지수 상승</b>
+• 미국과 중국이 무역 휴전을 6개월 연장하기로 합의하며 시장 전반에 안도감이 유입되었습니다. [45], [76]
+• 연말 산타 랠리 기대감과 메가캡 주식들의 상승이 지수를 견인했습니다. [4], [7]
+• 트럼프의 대중국 AI 칩 수출 규제 법안 서명 소식에 반도체주 일부는 하락 압력을 받았습니다. [6], [49]
 
 <b>지수</b>
-🔺 S&amp;P 500 7,378.44 (+0.82%)
-🔺 나스닥 25,028.96 (+1.14%)
-🔺 다우 50,106.46 (+0.65%)
-🔺 러셀2000 2,688.78 (+0.45%)
-🔺 반도체(SOXX) 143.13 (+1.79%)
-😨 VIX 15.7 (-9.6%) · 공포탐욕 49 중립
-📊 200일선 위 54%(50일선 46%) · 신고가 3·신저가 0 · AAII 낙관 39%/비관 40%
-💵 10년물 5.02%(+0bp, FRED 12-22) · 달러 106.35(+0.2%) · 환율 1,337.04(+0.4%) · 유가 81.23(-3.7%) · 금 3,642.50(+1.0%)
-🏭 강한 섹터 산업재 +1.3% / 약한 섹터 에너지 +0.1%
+🔺 S&amp;P 500 7,430.93 (+0.71%)
+🔺 나스닥 25,187.15 (+0.63%)
+🔺 다우 50,539.15 (+0.86%)
+🔺 러셀2000 2,701.40 (+0.47%)
+🔻 반도체(SOXX) 141.76 (-0.96%)
+😨 VIX 14.8 (-5.5%) · 공포탐욕 54 중립
+📊 200일선 위 58%(50일선 52%) · 신고가 10·신저가 0 · AAII 낙관 42%/비관 33%
+💵 10년물 5.02%(+0bp, FRED 12-22) · 달러 106.06(-0.3%) · 환율 1,333.23(-0.2%) · 유가 80.93(-0.4%) · 금 3,646.70(+0.8%)
+🏭 강한 섹터 커뮤니케이션 +1.2% / 약한 섹터 기술 +0.4%
 
 <b>💰 거래대금 상위</b>
-🔺 NVDA $27.7B (+4.4%)
-🔻 MU $17.9B (-0.4%)
-🔺 SPCX $17.4B (+3.0%)
-🔺 AAPL $8.3B (+0.3%)
-🔺 TSLA $8.2B (+0.5%)
+🔺 NVDA $16.6B (+0.7%)
+🔺 ANT $16.3B (+2.7%)
+🔻 MU $11.9B (-1.4%)
+🔺 SPCX $6.9B (+0.2%)
+🔻 TSLA $5.4B (-0.1%)
 
 <b>🔥 주도테마</b> (종목 평균)
-1. AI 서버·데이터센터 +3.3%, 1주 +7.5% · 대장주 ORCL -0.2%
-2. 비트코인·가상자산 +2.7%, 1주 +8.7% · 대장주 MSTR -0.2%
-3. 전력·원전 +1.9%, 1주 +9.8% · 대장주 GEV +1.9%
+1. 비트코인·가상자산 +3.1%, 1주 +3.7% · 대장주 MSTR +7.3%
+2. AI 소프트웨어 +1.7%, 1주 +5.0% · 대장주 MSFT +1.4%
+3. 로봇·자동화 +1.3%, 1주 +1.2% · 대장주 ISRG +0.5%
 
 <b>🔎 종목발굴</b>
-• 신고가: DIS, FTNT, WELL, RBRK, THC
-• 거래량 급증: CRML, USAR, UUUU
-• 골든크로스: NXPI, FISV, AZO, LOW, SO
-• 임원 매수: PRLD, GLNG, CMCT
-🎲 SPY 감마 플러스·전환점 728 · 콜월 750 · 풋월 695 · 예상폭 ±0.4%
-🎲 QQQ 감마 플러스·전환점 670 · 콜월 670 · 풋월 660 · 예상폭 ±0.6%
+• 신고가: CSCO, V, ANET, MA, DIS
+• 거래량 급증: MP, CRML
+• 골든크로스: NXPI, LSCC, AZO, RKT, LOW
+• 임원 매수: PRLD, GLNG
+🎲 SPY 감마 플러스·전환점 725 · 콜월 775 · 풋월 650 · 예상폭 ±0.5%
+🎲 QQQ 감마 플러스·전환점 669 · 콜월 700 · 풋월 630 · 예상폭 ±0.7%
 
-<b>📰 주요 뉴스</b> (전체 110건은 대시보드)
-🚨[속보] <a href="https://investorshub.advfn.com/market-news/article/42315/dow-closes-above-50000-nvidia-rebound-us-china-truce?.tsrc=rss">엔비디아(NVDA) 반등과 미·중 무역 휴전 연장에 다우지수 50,000선 돌파 마감</a>
-🚨[속보] <a href="https://www.fool.com/coverage/stock-market-today/2026/12/23/stock-market-today-dec-23-nvidia-rises-on-reports-of-usd250-billion-spacex-chip-order/?.tsrc=rss">[증시 오늘] 12월 23일: 엔비디아(NVDA), 스페이스X의 2,500억 달러 규모 칩 주문 보도에 상승</a>
-• <a href="https://www.fool.com/coverage/stock-market-today/2026/12/23/stock-market-today-dec-23-dow-tops-50-000-nasdaq-surges-as-falling-oil-prices-fuel-a-holiday-market-rebound/?.tsrc=rss">[증시 오늘] 12월 23일: 유가 하락 속 연말 반등 장세… 다우지수 50,000선 돌파, 나스닥 급등</a>
-• <a href="https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html">미·중, 무역 휴전 6개월 연장… 트럼프는 AI 칩 수출 규제법 검토 중</a> (외 2곳)
-• <a href="https://www.wsj.com/finance/stocks/u-s-stocks-rise-as-ai-optimism-returns-ab1765dd?mod=rss_markets_main">AI 낙관론 재개에 미국 증시 상승</a>
-• <a href="https://www.cnbc.com/2026/12/23/treasury-yields-bonds-fed.html">인플레이션 고착화 우려에 미 10년물 국채금리 5.02%로 상승</a>
-• <a href="https://www.ibtimes.com/us-stocks-rise-despite-inflation-chipmakers-recover-3811277?.tsrc=rss">예상치 웃돈 인플레이션 지표 털어낸 시장, 미 증시 일제히 상승</a>
+<b>📰 주요 뉴스</b> (전체 87건은 대시보드)
+🚨[속보] <a href="https://www.fool.com/coverage/stock-market-today/2026/12/24/stock-market-today-dec-24-stocks-keep-climbing-as-easing-trade-tensions-fuel-a-santa-claus-rally/?.tsrc=rss">12월 24일 증시: 무역 갈등 완화 속 &#x27;산타 랠리&#x27; 이어지며 증시 상승 지속</a>
+🚨[속보] <a href="https://www.investing.com/news/stock-market-news/trump-to-sign-chip-export-controls-into-law-soon-nbc-news-reports-5103996">트럼프, 중국의 AI 반도체 접근 제한 법안 서명 예정… 베이징, 보복 조치 경고</a>
+🚨[속보] <a href="https://www.investing.com/news/stock-market-news/us-stock-futures-edge-higher-as-uschina-trade-truce-lifts-sentiment-5103746">뉴욕증시, 무역 낙관론과 초대형주 상승에 힘입어 성탄 전야 상승 마감</a>
+• <a href="https://www.fool.com/coverage/stock-market-today/2026/12/24/stock-market-today-dec-24-anthropic-stock-hits-record-high-putting-its-usd2-trillion-valuation-in-focus/?.tsrc=rss">12월 24일 증시: 앤스로픽 주가 신고가 경신, 기업가치 2조 달러 주목</a>
+• <a href="https://www.investing.com/news/stock-market-news/factboxmajor-chipgear-makers-facing-revenue-risks-from-tighter-us-curbs-on-china-5104026">[팩트박스] 미국의 대중국 규제 강화로 매출 타격 위기에 처한 주요 반도체 장비 기업들</a>
+• <a href="https://finance.yahoo.com/markets/stocks/articles/p-500-chip-stocks-slip-183513972.html?.tsrc=rss">S&amp;P 500·반도체주, 트럼프 &#x27;반도체 수출 규제법 서명할 것&#x27; 발언에 하락</a>
+• <a href="https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html">미·중, 무역 휴전 6개월 연장 합의... 트럼프는 AI 반도체 수출 규제법 고심</a> (외 2곳)
 
-<b>📑 중요 공시</b> (전체 8-K 352건)
+<b>📑 중요 공시</b> (전체 8-K 175건)
 • CRWD: 임원·이사 변동
-• CEG: 기타 중요 사항
-• BAM: 기타 중요 사항
 • TDG: 기타 중요 사항
 • HOOD: 임원·이사 변동
-• AFL: 실적 발표
+• RMD: 중요 계약 체결, 대규모 차입
+• CHD: 임원·이사 변동
+• NRG: 기타 중요 사항
 
 <b>🕵️ 임원 큰 매수</b>
-• KOD +$163,800,000 (Dir, 10%)
-• DMRA +$9,999,990 (Dir, 10%)
 • PRLD +$8,000,000 (Dir, 10%) 👥
+• PRLD +$8,000,000 (Dir, 10%) 👥
+• APEI +$6,477,384 (See Footnotes)
 
 <b>🗓 다가오는 일정</b>
-• 12/24 조기 폐장 (크리스마스 이브) (한국 12/25 03:00)
 • 12/25 미국 증시 휴장 (크리스마스)
 • 12/30 FOMC 의사록 공개 (한국 12/31 04:00)
 • 01/01 미국 증시 휴장 (새해 첫날)
 • 01/05 JOLTS 구인 (한국 1/6 00:00)
 • 01/08 고용보고서(비농업 고용) (한국 1/8 22:30)
 • 01/12 UNH 실적
-👀 2026-12-24 조기 폐장 (크리스마스 이브) 일정
-👀 2026-12-25 미국 증시 휴장 (크리스마스) 일정
-👀 2026-12-30 FOMC 의사록 공개 일정
+• 01/13 CPI 소비자물가 (한국 1/13 22:30)
+👀 12월 25일 미국 증시 크리스마스 휴장
+👀 12월 30일(한국 12/31 04:00) FOMC 의사록 공개
+👀 트럼프의 대중국 AI 반도체 수출 통제 법안 서명 여부와 후속 영향
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/#market">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#sentiment">심리·수급</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
 
 <i>일부 자료 수집 실패 1건 (대시보드 맨 아래 참고)</i>
+
+<i>※ 이 자료는 투자 권유가 아니라 정보 제공용이에요. 투자 판단과 책임은 본인에게 있어요.</i>
+
+────────
+
+<b>🗓 주간 리포트</b> (12/21~12/24)
+<b>S&amp;P 500 +1.78%, 나스닥 +1.20% · 2주 연속 상승 · 가장 강한 섹터 커뮤니케이션 +3.5%</b>
+
+🔺 S&amp;P 500 +1.78% · 2주 연속 상승
+🔺 나스닥 +1.20% · 2주 연속 상승
+🔺 다우 +1.95% · 2주 연속 상승
+🔺 러셀2000 +0.53% · 2주 연속 상승
+🔻 반도체(SOXX) -4.69%
+
+🏭 강한 섹터 커뮤니케이션 +3.5%, 에너지 +3.4% / 약한 섹터 기술 -0.4%, 필수소비재 -0.1%
+🚀 많이 오른 큰 회사: MSTR +11.4%, HPQ +10.3%, RBRK +8.8%, SHOP +8.6%
+🧊 많이 내린 큰 회사: IONQ -15.5%, ALAB -13.9%, CDNS -13.8%, COHR -12.2%
+🔥 강한 테마: 사이버보안 +9.9%, 전력·원전 +5.6%, 방산 +5.4%
+💵 10년물 금리 +5bp · 달러인덱스 -0.2% · 원/달러 -0.4% · WTI 유가 -0.4% · 금 -0.8% · 비트코인 +5.1%
+😨 공포탐욕 54 (1주 전 37) · VIX 17.4→14.8
+
+<b>📅 다음 주 볼 것</b>
+• 12/30(수) FOMC 의사록 공개
+• 01/01(금) 미국 증시 휴장 (새해 첫날)
+
+👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/#weekly">주간 리포트 그림으로 보기</a>
 
 <i>※ 이 자료는 투자 권유가 아니라 정보 제공용이에요. 투자 판단과 책임은 본인에게 있어요.</i>
