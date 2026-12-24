@@ -1,8 +1,8 @@
-"""실시간 주도주: 장중에 몇 분마다 '오늘 돈이 몰리며 크게 오르는 종목'을 모아 경주처럼 보여 줍니다.
+"""실시간 주도주: 장중에 몇 분마다 '오늘 돈이 몰리며 크게 오르는 종목'을 모아 순위로 보여 줍니다.
 
 - 야후 상승 종목 검색(yf.screen)으로 상승률·거래량을 받아 거래대금(가격×거래량)을 계산
-- 조건(config.yaml의 live)을 넘은 종목을 단계로 나눔: 예선 8% → 본선 10% → 준결승 15% → 결승 20%
-- 주도주 확정: 결승(20%) + 거래대금 5억 달러 이상
+- 조건(config.yaml의 live)을 넘은 종목을 단계로 나눔: 포착 8% → 상승 10% → 강세 15% → 급등 20%
+- 주도주 확정: 급등(20%) + 거래대금 5억 달러 이상
 - 한 번 돌 때마다 docs/live/날짜.json 에 '그 시각의 순위'를 한 줄씩 쌓음 → 화면에서 다시보기 가능
 - GitHub Actions(live.yml)가 정규장 동안 10분마다 실행. 장 시간이 아니면 바로 끝남
 
@@ -23,7 +23,7 @@ OUT = ROOT / "docs" / "live"
 SECTOR_CACHE = ROOT / "state" / "live_sector.json"
 
 DEFAULT = {"min_change": 8, "min_dv": 100e6, "min_price": 2,
-           "stages": [[8, "예선"], [10, "본선"], [15, "준결승"], [20, "결승"]],
+           "stages": [[8, "포착"], [10, "상승"], [15, "강세"], [20, "급등"]],
            "confirm_change": 20, "confirm_dv": 500e6, "lanes": 5, "keep": 30}
 
 SECTOR_KO = {"Technology": "기술", "Communication Services": "커뮤니케이션", "Consumer Cyclical": "경기소비재",
@@ -38,7 +38,7 @@ def rules(cfg: dict) -> dict:
 
 
 def stage_of(ch: float, r: dict) -> int:
-    """0: 아직 예선 전, 1: 예선, 2: 본선, 3: 준결승, 4: 결승."""
+    """0: 아직 포착 전, 1: 포착, 2: 상승, 3: 강세, 4: 급등."""
     s = 0
     for i, (lim, _) in enumerate(r["stages"]):
         if ch >= lim:
@@ -115,7 +115,7 @@ def money(v: float) -> str:
 
 
 def events(prev: list, cur: list, day: dict, r: dict, names: dict) -> list:
-    """앞 순위와 비교해서 '경기 기록' 문장을 만듦. prev/cur: [[티커, 상승률, 거래대금, 고가%], ...] (거래대금 순)."""
+    """앞 순위와 비교해서 '타임라인' 문장을 만듦. prev/cur: [[티커, 상승률, 거래대금, 고가%], ...] (거래대금 순)."""
     out = []
     before = {x[0]: x for x in prev}
     stage_names = [s for _, s in r["stages"]]
