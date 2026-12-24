@@ -481,6 +481,11 @@ CSS += """
 @media (min-width:1000px){.one-m{display:none}}
 @media (max-width:759px){.appbar .wrap{height:52px}.cmd-btn{width:42px;padding:0;justify-content:center}.cmd-btn span{display:none}}
 @media (min-width:760px){.tabs{display:flex}.bnav{display:none}footer.wrap{padding-bottom:40px}.cmd-btn{width:250px}.appbar .wrap{height:62px}.brand{font-size:19px}}
+/* 좁은 PC 창·태블릿: 검색을 줄이고, 더 좁으면 메뉴 간격도 좁혀서 옆으로 넘치지 않게 */
+@media (min-width:760px) and (max-width:1299px){.cmd-btn{flex:0 1 250px;min-width:0;white-space:nowrap}}
+@media (min-width:760px) and (max-width:1229px){.cmd-btn{flex:none;width:42px;padding:0;justify-content:center}.cmd-btn span{display:none}}
+@media (min-width:760px) and (max-width:1099px){.appbar .wrap{gap:8px}.appbar .asof,.all-btn span{display:none}.tabs{margin-left:0}.tabs .tab{padding:0 9px}}
+@media (min-width:760px) and (max-width:919px){.brand{font-size:16px}.tabs .tab{padding:0 5px}.tabs .tab .en{font-size:13px}.tabs .tab small{font-size:10px}}
 
 /* 시장 탭 */
 .home{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.home .card{margin:0;padding:14px 16px}

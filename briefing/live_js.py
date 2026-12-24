@@ -178,7 +178,16 @@ async function loadDay(date,keep){
   view();const last=DAY.snaps.length-1;cur=keep&&!atEnd?Math.min(cur,last):last;
   const key=d.date+'|'+IDX.latest+'|'+VIEW;if(shown!==key||!$('#ld-r')){shell();shown=key;okPrev=null;}
   if($('#ld-r')){$('#ld-r').max=last;draw();}
-  clearInterval(timer);if(isLive())timer=setInterval(async()=>{if(document.body.dataset.tab!=='live'||document.hidden)return;IDX=await getJ('index.json')||IDX;loadDay(IDX.latest,true);},60e3);
+  clearInterval(timer);if(DAY.date===IDX.latest)timer=setInterval(tick,60e3); // 지난 날짜를 골라 보는 중에는 바꾸지 않음
+}
+// 장중(미 동부 평일 9:30~16:10)에는 1분마다 새 기록이 있는지 봄. 개장 전에 켜 둔 화면도 장이 열리면 오늘 것으로 넘어감
+const nyOpen=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value])),m=+p.hour*60+ +p.minute;return !/Sat|Sun/.test(p.weekday)&&m>=570&&m<=970;};
+async function tick(){
+  if(document.body.dataset.tab!=='live'||document.hidden||!DAY||DAY.date!==IDX.latest||!nyOpen())return;
+  const x=await getJ('index.json');if(!x||!x.latest||DAY.date!==IDX.latest)return;
+  if(x.latest!==DAY.date&&(play||cur<DAY.snaps.length-1))return; // 어제 것을 돌려 보는 중이면 끝까지 본 뒤에
+  if(x.latest===DAY.date&&x.upd&&x.upd===DAY.upd)return;
+  const fresh=x.latest!==DAY.date;IDX=x;loadDay(x.latest,!fresh);
 }
 function shell(){
   const r=R(),dates=(IDX.dates||[]).slice().reverse();
@@ -319,6 +328,6 @@ function log(){
 }
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(DAY&&document.body.dataset.tab==='live'&&$('#ld-ch'))draw();},150);});
 window.liveStart=start;if(document.body.dataset.tab==='live')start();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.dataset.tab==='live'&&isLive())loadDay(IDX.latest,true);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
 })();
 """

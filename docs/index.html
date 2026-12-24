@@ -465,6 +465,11 @@ select.e-box{appearance:none;-webkit-appearance:none;font-weight:700;padding-rig
 @media (min-width:1000px){.one-m{display:none}}
 @media (max-width:759px){.appbar .wrap{height:52px}.cmd-btn{width:42px;padding:0;justify-content:center}.cmd-btn span{display:none}}
 @media (min-width:760px){.tabs{display:flex}.bnav{display:none}footer.wrap{padding-bottom:40px}.cmd-btn{width:250px}.appbar .wrap{height:62px}.brand{font-size:19px}}
+/* 좁은 PC 창·태블릿: 검색을 줄이고, 더 좁으면 메뉴 간격도 좁혀서 옆으로 넘치지 않게 */
+@media (min-width:760px) and (max-width:1299px){.cmd-btn{flex:0 1 250px;min-width:0;white-space:nowrap}}
+@media (min-width:760px) and (max-width:1229px){.cmd-btn{flex:none;width:42px;padding:0;justify-content:center}.cmd-btn span{display:none}}
+@media (min-width:760px) and (max-width:1099px){.appbar .wrap{gap:8px}.appbar .asof,.all-btn span{display:none}.tabs{margin-left:0}.tabs .tab{padding:0 9px}}
+@media (min-width:760px) and (max-width:919px){.brand{font-size:16px}.tabs .tab{padding:0 5px}.tabs .tab .en{font-size:13px}.tabs .tab small{font-size:10px}}
 
 /* 시장 탭 */
 .home{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.home .card{margin:0;padding:14px 16px}
@@ -2308,7 +2313,16 @@ async function loadDay(date,keep){
   view();const last=DAY.snaps.length-1;cur=keep&&!atEnd?Math.min(cur,last):last;
   const key=d.date+'|'+IDX.latest+'|'+VIEW;if(shown!==key||!$('#ld-r')){shell();shown=key;okPrev=null;}
   if($('#ld-r')){$('#ld-r').max=last;draw();}
-  clearInterval(timer);if(isLive())timer=setInterval(async()=>{if(document.body.dataset.tab!=='live'||document.hidden)return;IDX=await getJ('index.json')||IDX;loadDay(IDX.latest,true);},60e3);
+  clearInterval(timer);if(DAY.date===IDX.latest)timer=setInterval(tick,60e3); // 지난 날짜를 골라 보는 중에는 바꾸지 않음
+}
+// 장중(미 동부 평일 9:30~16:10)에는 1분마다 새 기록이 있는지 봄. 개장 전에 켜 둔 화면도 장이 열리면 오늘 것으로 넘어감
+const nyOpen=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value])),m=+p.hour*60+ +p.minute;return !/Sat|Sun/.test(p.weekday)&&m>=570&&m<=970;};
+async function tick(){
+  if(document.body.dataset.tab!=='live'||document.hidden||!DAY||DAY.date!==IDX.latest||!nyOpen())return;
+  const x=await getJ('index.json');if(!x||!x.latest||DAY.date!==IDX.latest)return;
+  if(x.latest!==DAY.date&&(play||cur<DAY.snaps.length-1))return; // 어제 것을 돌려 보는 중이면 끝까지 본 뒤에
+  if(x.latest===DAY.date&&x.upd&&x.upd===DAY.upd)return;
+  const fresh=x.latest!==DAY.date;IDX=x;loadDay(x.latest,!fresh);
 }
 function shell(){
   const r=R(),dates=(IDX.dates||[]).slice().reverse();
@@ -2449,7 +2463,7 @@ function log(){
 }
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(DAY&&document.body.dataset.tab==='live'&&$('#ld-ch'))draw();},150);});
 window.liveStart=start;if(document.body.dataset.tab==='live')start();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.dataset.tab==='live'&&isLive())loadDay(IDX.latest,true);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
 })();
 </script><script>
 {const VC=J('chain-data'),TS=VC.themes||[],COL=['#74cdbd','#e0b86e','#b0a2ee','#a3cd84','#84baec','#ea98ae','#d3ad92','#9fd3e6'];
