@@ -26,10 +26,9 @@ CSS_LIVE = """
 .ld-one span{display:block}
 .ld-one .r{font-size:13px;color:#a3adbf}
 .ld-one .t{font-size:46px;font-weight:800;letter-spacing:-.045em;line-height:1.12;margin-top:2px;overflow-wrap:anywhere}
-.ld-one .n{font-size:14px;color:#a3adbf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ld-one .c{font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.2;color:#ff8b97;margin-top:12px}
 .ld-one .c em{font-style:normal;font-size:15px;font-weight:500;letter-spacing:0;color:#c5ccd9;margin-left:9px}
-.ld-one .s{font-size:13px;color:#c5ccd9;margin-top:8px}
+.ld-one .s{word-break:keep-all;font-size:13px;color:#c5ccd9;margin-top:8px}
 .ld-one .s.ok{color:#ecc87a;font-weight:700}
 .ld-two{display:block;width:100%;border:0;border-top:1px solid rgba(255,255,255,.1);background:none;color:inherit;text-align:left;cursor:pointer;padding:12px 0 0;margin-top:16px;font-size:13px}
 .ld-two .l{display:flex;gap:8px;align-items:baseline;white-space:nowrap}
@@ -70,13 +69,18 @@ CSS_LIVE = """
 .ld-ax>div span:first-child{transform:translateX(-100%);padding:0 6px 0 0;text-align:right}
 .ld-ax>div b{display:block;color:var(--ink);font-weight:650}
 .ld-ax>span{text-align:right;align-self:end}
-.ld-row{width:100%;border:0;border-top:1px solid var(--line);background:var(--surface);padding:0;text-align:left;cursor:pointer;height:62px;position:relative}
+.ld-row{width:100%;border:0;border-top:1px solid var(--line);background:var(--surface);padding:0;text-align:left;cursor:pointer;min-height:62px;position:relative}
+.ld-row .w{padding:8px 0}
 .ld-row:hover{background:#f9fafc}
 .ld-row .k{font-size:15px;font-weight:700;color:var(--ink2);text-align:center}
 .ld-row .w{min-width:0}
 .ld-row .w b{display:flex;align-items:center;gap:7px;font-size:16px;font-weight:750;letter-spacing:-.02em;line-height:1.35}
 .ld-row .w>span{display:block;font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ld-ok{flex:none;font-size:11px;font-weight:800;letter-spacing:0;color:#1b1608;background:linear-gradient(180deg,#f3d68f,#d9ac52);border-radius:6px;padding:0 6px;line-height:18px;white-space:nowrap}
+.ld-ok{font-style:normal}.ld-ok.cl{background:var(--track);color:var(--ink2);font-weight:700}
+.ld-why{display:inline-block;max-width:100%;font-size:12.5px;font-weight:650;color:var(--ink);text-decoration:underline;text-decoration-color:#b9c1ce;text-underline-offset:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.ld-why small{font-size:12px;font-weight:400;color:var(--ink2);margin-left:6px}
+.ld-hero .ld-why{font-size:13px;color:#eef1f6;text-decoration-color:#5d6880;margin-top:7px}.ld-hero .ld-why small{color:#a3adbf}
 .ld-row .c{font-size:16px;font-weight:750;color:var(--up-text);text-align:right;letter-spacing:-.02em}
 .ld-row .d{font-size:13.5px;color:var(--ink2);text-align:right;line-height:1.35}
 .ld-row .d small{display:block;font-size:12px;white-space:nowrap}.ld-row .d small.x{color:var(--ink);font-weight:700}
@@ -92,7 +96,7 @@ CSS_LIVE = """
 .ld-row.glow{animation:lvg 1.8s ease-out}
 @keyframes lvg{0%{background:#fbe9bd}100%{background:var(--surface)}}
 .ld-lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--ink2);border-top:1px solid var(--line);padding-top:11px}
-.ld-lg span{display:inline-flex;align-items:center;gap:6px}.ld-lg i{width:16px;height:8px;border-radius:0 4px 4px 0}
+.ld-lg span{display:inline-flex;align-items:center;gap:6px}.ld-lg i:not(.ld-ok){width:16px;height:8px;border-radius:0 4px 4px 0}
 
 .ld-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
 .ld-th{display:flex;gap:2px;height:12px;margin:2px 0 10px}
@@ -121,7 +125,7 @@ CSS_LIVE = """
 .ld-one .c{margin-top:6px}
 .ld-g{grid-template-columns:20px minmax(0,1fr) auto 70px;column-gap:8px}
 .ld-ax>div{grid-column:1/-1}.ld-ax>span{display:none}
-.ld-row{height:76px;grid-template-rows:46px 22px}
+.ld-row{min-height:76px;grid-template-rows:auto 22px;padding-bottom:6px}.ld-row .w{padding:7px 0 2px}
 .ld-row .k{text-align:left;font-size:14px}
 .ld-row .w b{font-size:15.5px}
 .ld-row .ld-tr{grid-row:2;grid-column:1/-1}
@@ -141,10 +145,14 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const getJ=async p=>{try{const r=await fetch((META.live?META.live+'/':META.base+'live/')+p,{cache:'no-cache'});if(r.ok)return await r.json();}catch(e){}return null;};
 const R=()=>DAY.rule,stage=ch=>{let s=0;R().stages.forEach((x,i)=>{if(ch>=x[0])s=i+1;});return s;};
 const sn=i=>{const n=R().stages[i][1];return SN[n]||n;};
-const nm=t=>(DAY.info[t]||[t])[0],th=t=>(DAY.info[t]||['','기타'])[1];
+const th=t=>(DAY.info[t]||['','기타'])[1];
 // 확정 기준과 순위 점수 (대형 주도주는 평소 대비 거래량 x[4]도 봄)
 const isOk=x=>{const r=R();return x[1]>=r.confirm_change&&x[2]>=r.confirm_dv&&(!r.confirm_rv||x[4]>=r.confirm_rv);};
-const score=x=>x[1]*Math.sqrt(x[2]/1e9*x[4]);
+const score=x=>x[1]*Math.sqrt(x[2]/1e9*x[4])*Math.min(1,x[4])**2; // 평소보다 적게 거래되면 깎음 (worker.js와 같게)
+// 확정됐지만 지금은 기준 상승률 아래로 내려온 종목
+const cool=(x,conf)=>conf.has(x[0])&&x[1]<R().confirm_change;
+// 왜 오르는지: 뉴스 제목에 이유가 적힌 것만 (서버가 찾아 둠). 다시보기에서는 찾은 시각부터 보임
+const why=(t,pre)=>{const w=(ALL.why||{})[t];return w&&w.at<=DAY.snaps[cur][0]&&/^https:/.test(w.u)?`<a class="ld-why" href="${esc(w.u)}" target="_blank" rel="noopener" title="${esc(w.h)}">${pre||''}${esc(w.k)}<small>${esc(w.p)}</small></a>`:'';};
 const m0=v=>money(v).replace('.0B','B'); // 기준값은 $1B처럼 짧게
 const rvt=x=>x[4]==null?'':'평소 '+(x[4]>=10?x[4].toFixed(0):x[4].toFixed(1))+'배';
 const pc=v=>(v>=0?'+':'')+v.toFixed(1)+'%';
@@ -182,12 +190,12 @@ function shell(){
    <div class="ld-main"><div id="ld-lead"></div><div class="ld-flow"><div id="ld-ch"></div>
    <input id="ld-r" class="ld-r" type="range" min="0" max="${DAY.snaps.length-1}" value="${cur}" aria-label="시각">
    <div class="ld-ctl"><button id="ld-play">▶ 다시보기</button>${sel}</div></div></div></div>
-   <div class="card"><div class="ld-h"><h2>리더보드</h2><span>${big?'많이 오르고, 거래대금이 크고, 평소보다 많이 거래될수록 위':'단계가 높은 순, 같은 단계면 거래대금이 큰 순'}</span></div>
+   <div class="card"><div class="ld-h"><h2>리더보드</h2><span>${big?'많이 오르고, 거래대금이 크고, 평소보다 많이 거래될수록 위. 평소보다 적게 거래되면 아래로':'단계가 높은 순, 같은 단계면 거래대금이 큰 순'}</span></div>
    <div class="ld-g ld-ax" id="ld-ax"></div><div id="ld-rows"></div>
-   <div class="ld-lg"><span><i style="background:#2a3650"></i>지금 상승률</span><span><i style="background:#dfe4ec"></i>오늘 고가</span><span><i style="background:#d9ac52"></i>주도주 확정: ${r.confirm_change}% 이상 + 거래대금 ${m0(r.confirm_dv)} 이상${r.confirm_rv?` + 거래량 평소 ${r.confirm_rv}배 이상`:''}</span></div></div>
+   <div class="ld-lg"><span><i style="background:#2a3650"></i>지금 상승률</span><span><i style="background:#dfe4ec"></i>오늘 고가</span><span><i style="background:#d9ac52"></i>주도주 확정: ${r.confirm_change}% 이상 + 거래대금 ${m0(r.confirm_dv)} 이상${r.confirm_rv?` + 거래량 평소 ${r.confirm_rv}배 이상`:''}</span><span><i class="ld-ok cl">확정 후 밀림</i>확정됐다가 ${r.confirm_change}% 아래로 내려온 종목</span></div></div>
    <div class="ld-duo"><div class="card"><div class="ld-h"><h2>돈이 몰리는 테마</h2><span>${r.min_change}% 넘게 오른 종목의 거래대금</span></div><div id="ld-th"></div></div>
-   <div class="card"><div class="ld-h"><h2>타임라인</h2><span>미 동부 시간</span></div><ul class="ld-log" id="ld-log"></ul><button class="ld-more" id="ld-more"></button></div></div>
-   <p class="note">${big?`시가총액 ${m0(r.min_cap)} 이상, `:''}거래대금 ${money(r.min_dv)} 이상이면서 ${r.min_change}% 넘게 오른 종목을 야후파이낸스 시세로 장중 1분마다 모아요 (야후 사정에 따라 조금 늦을 수 있어요). ${big?'‘평소 N배’는 최근 3개월 평균 거래량을 그 시각까지의 보통 진도로 나눠 비교한 추정치예요. ':''}많이 오른 종목을 보여 주는 것일 뿐, <b>매수·매도 추천이 아니에요.</b> 급등주는 그만큼 급락도 커요.</p>`;
+   <div class="card"><div class="ld-h"><h2>타임라인</h2><span>한국 시간</span></div><ul class="ld-log" id="ld-log"></ul><button class="ld-more" id="ld-more"></button></div></div>
+   <p class="note">${big?`시가총액 ${m0(r.min_cap)} 이상, `:''}거래대금 ${money(r.min_dv)} 이상이면서 ${r.min_change}% 넘게 오른 종목을 야후파이낸스 시세로 장중 1분마다 모아요 (야후 사정에 따라 조금 늦을 수 있어요). ${big?'‘평소 N배’는 최근 3개월 평균 거래량을 그 시각까지의 보통 진도로 나눠 비교한 추정치예요. ':''}오르는 이유는 야후에 올라온 뉴스 제목에 이유가 적혀 있을 때만 보여요. 많이 오른 종목을 보여 주는 것일 뿐, <b>매수·매도 추천이 아니에요.</b> 급등주는 그만큼 급락도 커요.</p>`;
   wire();
   $('#ld-r').oninput=e=>{stop();cur=+e.target.value;draw();};
   $('#ld-more').onclick=()=>{all=!all;log();};
@@ -201,19 +209,20 @@ function draw(){
   const q=rows.filter(x=>stage(x[1])&&x[2]>=r.min_dv).sort((a,b)=>r.rank==='score'?score(b)-score(a):stage(b[1])-stage(a[1])||b[2]-a[2]),rest=rows.filter(x=>!q.includes(x));
   const lanes=q.concat(rest).slice(0,r.lanes||5),live=isLive()&&cur===end;
   $('#ld-r').value=cur;$('#ld-r').style.setProperty('--v',(end?cur/end*100:100)+'%');
-  $('#ld-k').innerHTML=`<b>${hm}</b> 미 동부 · 한국 ${kst(hm)}`;
+  $('#ld-k').innerHTML=`<b>${kst(hm)}</b> 한국 · 미 동부 ${hm}`;
   $('#ld-st').innerHTML=live?'<span class="ld-live on"><i></i>LIVE</span>':`<span class="ld-live"><i></i>${DAY.closed&&cur===end?'장 마감':'다시보기'} · ${DAY.date.slice(5).replace('-','.')}</span>`;
   lead(lanes[0],lanes[1],conf,r);flow(lanes[0],lanes[1],conf,r);board(lanes,q,conf,r);theme(q);log();
   okPrev=new Set(conf.keys());
+  box.querySelectorAll('.ld-why').forEach(x=>x.onclick=e=>e.stopPropagation()); // 기사 링크는 종목 창을 열지 않음
 }
 function lead(a,b,conf,r){
   if(!a){$('#ld-lead').innerHTML=`<span style="color:#a3adbf">아직 ${r.min_change}% 넘게 오른 종목이 없어요.</span>`;return;}
   const s=stage(a[1]),need=[];
   if(a[1]<r.confirm_change)need.push((r.confirm_change-a[1]).toFixed(1)+'%p 더');if(a[2]<r.confirm_dv)need.push('거래대금 '+money(r.confirm_dv-a[2])+' 더');if(r.confirm_rv&&a[4]<r.confirm_rv)need.push('거래량 평소 '+r.confirm_rv+'배 이상');
-  const st=conf.has(a[0])?`<span class="s ok">주도주 확정 · ${conf.get(a[0])}</span>`:`<span class="s">${s?sn(s-1)+' 단계 · ':''}확정까지 ${need.join(', ')}</span>`;
-  let h=`<button class="ld-one" data-stock="${esc(a[0])}"><span class="r">지금 1위 · ${esc(th(a[0]))}</span><span class="t">${esc(a[0])}</span><span class="n">${esc(nm(a[0]))}</span>
-    <span class="c">${pc(a[1])}<em>${money(a[2])}</em></span>${st}</button>`;
-  if(b)h+=`<button class="ld-two" data-stock="${esc(b[0])}"><span class="l"><span>2위</span><b>${esc(b[0])}</b><em>${pc(b[1])}</em><span>${money(b[2])}</span></span></button>`;
+  const st=cool(a,conf)?`<span class="s">${kst(conf.get(a[0]))}에 확정된 뒤 ${r.confirm_change}% 아래로 밀림</span>`:conf.has(a[0])?`<span class="s ok">주도주 확정 · ${kst(conf.get(a[0]))}</span>`:`<span class="s">${s?sn(s-1)+' 단계 · ':''}확정까지 ${need.join(', ')}</span>`;
+  let h=`<button class="ld-one" data-stock="${esc(a[0])}"><span class="r">지금 1위 · ${esc(th(a[0]))}</span><span class="t">${esc(a[0])}</span>
+    <span class="c">${pc(a[1])}<em>${money(a[2])}</em></span>${st}</button>${why(a[0],'왜 오르나 · ')}`;
+  if(b)h+=`<button class="ld-two" data-stock="${esc(b[0])}"><span class="l"><span>2위</span><b>${esc(b[0])}</b><em>${pc(b[1])}</em><span>${money(b[2])}</span></span></button>${why(b[0],'왜 오르나 · ')}`;
   // 돈이 평소보다 얼마나 몰렸나 (세로 선 = 평소만큼)
   const rv=[a,b].filter(x=>x&&x[4]!=null),top=Math.max(2,...rv.map(x=>Math.min(x[4],10)));
   if(rv.length)h+=`<div class="ld-rv"><div class="h">평소 대비 거래량</div>${rv.map(x=>`<div class="g"><b>${esc(x[0])}</b><span><i class="${x===a?'':'two'}" style="width:${Math.min(100,x[4]/top*100)}%"></i><u style="left:${100/top}%"></u></span><em>${rvt(x).slice(3)}</em></div>`).join('')}<div class="g f"><span><small style="left:${100/top}%">평소</small></span></div></div>`;
@@ -252,7 +261,7 @@ function flow(a,b,conf,r){
   const tag=(x,c,py,ty,w)=>{const px=X(cur),nm=`<tspan font-weight="750">${esc(x[0])}</tspan>`;
     return `<circle cx="${px}" cy="${py}" r="${w}" fill="${c}"/>`+(sm?`<text x="${px+10}" y="${ty-2}" font-size="12.5" fill="${c}">${nm}<tspan x="${px+10}" dy="15">${pc(x[1])}</tspan></text>`:`<text x="${px+12}" y="${ty+4.5}" font-size="13" fill="${c}">${nm} ${pc(x[1])}</text>`);};
   if(b)s+=tag(b,CB,Y(b[1]),tb,4);s+=tag(a,CA,ya,ta,5);
-  [0,Math.round((n-1)/2),n-1].filter((x,i,l)=>l.indexOf(x)===i).forEach((i,k,l)=>{s+=`<text x="${X(i)}" y="${H-4}" text-anchor="${k===0?'start':k===l.length-1?'end':'middle'}" font-size="11.5" fill="#a3adbf">${DAY.snaps[i][0]}</text>`;});
+  [0,Math.round((n-1)/2),n-1].filter((x,i,l)=>l.indexOf(x)===i).forEach((i,k,l)=>{s+=`<text x="${X(i)}" y="${H-4}" text-anchor="${k===0?'start':k===l.length-1?'end':'middle'}" font-size="11.5" fill="#a3adbf">${kst(DAY.snaps[i][0])}</text>`;});
   el.innerHTML=s+'</svg>';
 }
 function board(lanes,q,conf,r){
@@ -264,14 +273,14 @@ function board(lanes,q,conf,r){
   el.querySelectorAll('.empty').forEach(x=>x.remove());
   if(!lanes.length)el.innerHTML='<p class="empty">아직 크게 오른 종목이 없어요.</p>';
   lanes.forEach((x,i)=>{
-    const t=x[0],ok=conf.has(t);let w=old.get(t);
-    if(!w){w=document.createElement('button');w.dataset.stock=t;
-      w.innerHTML='<span class="k"></span><span class="w"><b></b><span></span></span><span class="ld-tr"></span><span class="c"></span><span class="d"></span>';
+    const t=x[0],cl=cool(x,conf),ok=conf.has(t)&&!cl;let w=old.get(t);
+    if(!w){w=document.createElement('div');w.dataset.stock=t;w.tabIndex=0;w.setAttribute('role','button');w.onkeydown=e=>{if(e.key==='Enter'&&e.target===w)w.click();};
+      w.innerHTML='<span class="k"></span><span class="w"><b></b><span class="th"></span><span class="y"></span></span><span class="ld-tr"></span><span class="c"></span><span class="d"></span>';
       w.querySelector('.ld-tr').innerHTML=st.map(()=>'<u></u>').join('')+'<span class="hi"></span><span class="now"></span><span class="ov"></span>';}
     old.delete(t);w.className='ld-g ld-row'+(ok?' ok':'')+(q.includes(x)?'':' pre')+(w.classList.contains('glow')?' glow':'');
     w.querySelector('.k').textContent=i+1;
-    w.querySelector('.w b').innerHTML=esc(t)+(ok?'<i class="ld-ok" style="font-style:normal">확정</i>':'');
-    w.querySelector('.w>span').textContent=th(t)+' · '+nm(t);
+    w.querySelector('.w b').innerHTML=esc(t)+(ok?'<i class="ld-ok">확정</i>':cl?'<i class="ld-ok cl">확정 후 밀림</i>':'');
+    w.querySelector('.th').textContent=th(t);w.querySelector('.y').innerHTML=why(t);
     w.querySelectorAll('u').forEach((u,k)=>{u.style.left=X(st[k])+'%';u.className=st[k]===r.confirm_change?'z':'';});
     w.querySelector('.hi').style.width=X(x[3])+'%';w.querySelector('.now').style.width=X(x[1])+'%';
     w.querySelector('.ov').style.display=x[1]>mx?'':'none';
@@ -305,7 +314,7 @@ function say(m){
 function log(){
   const hm=DAY.snaps[cur][0],L=DAY.log.filter(x=>x[0]<=hm).map(x=>[x[0],...say(x[1])]).reverse(),okAt=new Set(L.filter(x=>x[3]==='ok').map(x=>x[0]+x[1])),
     key=L.filter((x,i)=>x[4]&&!(/단계/.test(x[2])&&(okAt.has(x[0]+x[1])||L.slice(i+1).some(y=>y[1]===x[1]&&y[2]===x[2])))),v=all?L:key.slice(0,8);
-  $('#ld-log').innerHTML=v.map(x=>`<li class="${x[3]}"><time>${x[0]}</time><span><b>${esc(x[1])}</b> ${esc(x[2])}</span></li>`).join('')||'<li style="display:block" class="empty">아직 큰 움직임이 없어요.</li>';
+  $('#ld-log').innerHTML=v.map(x=>`<li class="${x[3]}"><time>${kst(x[0])}</time><span><b>${esc(x[1])}</b> ${esc(x[2])}</span></li>`).join('')||'<li style="display:block" class="empty">아직 큰 움직임이 없어요.</li>';
   const b=$('#ld-more');b.style.display=L.length>Math.min(8,key.length)?'':'none';b.textContent=all?'중요한 순간만 보기':`전체 기록 ${L.length}개 보기`;
 }
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(DAY&&document.body.dataset.tab==='live'&&$('#ld-ch'))draw();},150);});

@@ -116,8 +116,8 @@ def fetch_big(now: datetime) -> list:
 
 
 def score(x: list) -> float:
-    """대형 주도주 순위 점수: 상승률 × √(거래대금(10억 달러) × 평소 대비 거래량). x: [티커, 상승률, 거래대금, 고가%, 거래량 배수]"""
-    return x[1] * (x[2] / 1e9 * x[4]) ** .5
+    """대형 주도주 순위 점수: 상승률 × √(거래대금(10억 달러) × 평소 대비 거래량), 평소보다 적게 거래되면(1배 미만) 배수의 제곱만큼 깎음. x: [티커, 상승률, 거래대금, 고가%, 거래량 배수]"""
+    return x[1] * (x[2] / 1e9 * x[4]) ** .5 * min(1, x[4]) ** 2
 
 
 def big_snapshot(day: dict, hm: str, rows: list, theme_fn) -> None:
@@ -167,21 +167,21 @@ def _theme_map(cfg: dict) -> dict:
     return tm
 
 
-def themes_for(ticks: list, cfg: dict) -> dict:
+def themes_for(ticks: list, cfg: dict, limit: int = 8) -> dict:
     """테마(config) → 업종(지수 구성종목) → 야후 업종(처음 본 종목만, 한 번에 8개까지) 순서로 찾음."""
     tm = _theme_map(cfg)
     try:
         cache = json.loads(SECTOR_CACHE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         cache = {}
-    new = [t for t in ticks if t not in tm and t not in cache][:8]
+    new = [t for t in ticks if t not in tm and t not in cache][:limit]
     if new:
         import yfinance as yf
         for t in new:
             try:
                 cache[t] = SECTOR_KO.get(yf.Ticker(t).info.get("sector") or "", "기타")
-            except Exception:  # noqa: BLE001 — 업종을 못 받아도 '기타'로 두고 진행
-                cache[t] = "기타"
+            except Exception:  # noqa: BLE001 — 못 받으면 적어 두지 않고 다음에 다시 (화면에는 '기타')
+                continue
         SECTOR_CACHE.write_text(json.dumps(cache, ensure_ascii=False, sort_keys=True, indent=0), encoding="utf-8")
     return {t: tm.get(t) or cache.get(t) or "기타" for t in ticks}
 
@@ -297,8 +297,17 @@ def save(day: dict, out_dir=OUT, closed: bool = False) -> None:
     (out_dir / "index.json").write_text(json.dumps(idx, ensure_ascii=False), encoding="utf-8")
 
 
+def _big_sectors(cfg: dict) -> None:
+    """표에 없는 대형주(새로 상장한 회사 등)의 업종을 하루 40개까지 찾아 둠. 안 그러면 화면에 '기타'로 나옴."""
+    import yfinance as yf
+    ts = {x["symbol"] for s in ("day_gainers", "most_actives") for x in yf.screen(s, count=250).get("quotes", [])
+          if x.get("quoteType") == "EQUITY" and (x.get("marketCap") or 0) >= BIG["min_cap"]}
+    themes_for(sorted(ts), cfg, 40)
+
+
 def write_themes(out_dir, cfg: dict) -> None:
     """중계 서버(cloudflare/worker.js)가 읽는 {티커: 테마 또는 업종} 표. 매일 브리핑 때 docs/live/themes.json 으로."""
+    safe("대형주 업종", _big_sectors, cfg)
     tm = _theme_map(cfg)
     try:
         tm.update({k: v for k, v in json.loads(SECTOR_CACHE.read_text(encoding="utf-8")).items() if k not in tm})
@@ -352,6 +361,8 @@ def demo(out_dir, date: str = "2026-12-18") -> None:
             big.append((t, n, round(c, 2), round(dv * (0.06 + 0.94 * f)), round(max(c, ch * min(1, g * 1.06)), 2), round(rv * (.75 + .25 * g), 2)))
         day = snapshot(cfg, now, rows, day, lambda ticks, _c: {t: names[t][1] if t in names else large[t][1] for t in ticks}, big, demo_line)
     day["upd"] = start.replace(hour=16, minute=0).isoformat(timespec="minutes")
+    day["why"] = {"MEGA": {"k": "계약·수주 소식", "p": "Demo News", "u": "https://example.com/", "h": "Mega Compute Rises on Chip Order", "pub": "11:00", "at": "11:10"},
+                  "QNTM": {"k": "실적·전망 소식", "p": "Demo News", "u": "https://example.com/", "h": "Quantum Leap Soars After Earnings", "pub": "09:35", "at": "09:50"}}
     save(day, out_dir, closed=True)
 
 

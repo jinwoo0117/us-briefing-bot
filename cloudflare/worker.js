@@ -14,7 +14,7 @@ const RULE = {
   stages: [[8, "포착"], [10, "상승"], [15, "강세"], [20, "급등"]],
   confirm_change: 20, confirm_dv: 500e6, lanes: 5, keep: 30,
 };
-// 대형 주도주. 순위 = 상승률 × √(거래대금 × 평소 대비 거래량). 파이썬 live.py의 BIG과 같게
+// 대형 주도주. 순위 = 상승률 × √(거래대금 × 평소 대비 거래량), 평소보다 적게 거래되면 깎음. 파이썬 live.py의 BIG과 같게
 const BIG = {
   min_cap: 10e9, min_change: 3, min_dv: 300e6,
   stages: [[3, "포착"], [5, "상승"], [7, "강세"], [10, "급등"]],
@@ -109,7 +109,8 @@ function addEvents(prev, cur, day) {
 }
 
 // 대형 주도주의 지금 순위 한 줄을 day.big에 더함 (파이썬 live.py의 big_snapshot과 같음)
-const score = x => x[1] * Math.sqrt(x[2] / 1e9 * x[4]);
+// 평소보다 적게 거래된 종목(1배 미만)은 배수의 제곱만큼 점수를 깎음
+const score = x => x[1] * Math.sqrt(x[2] / 1e9 * x[4]) * Math.min(1, x[4]) ** 2;
 function addBig(day, last, hm, rows, tm) {
   const b = day.big = day.big || { rule: BIG, info: {}, log: [], confirmed: [], lead: null };
   const cur = rows.filter(x => x[2] >= BIG.min_change && x[3] >= BIG.min_dv).map(([t, , ch, dv, hi, rv]) => [t, ch, dv, hi, rv])
@@ -155,6 +156,71 @@ async function addLines(day, hm, ticks) {
   }));
 }
 
+// 왜 오르는지: 오늘 나온 야후 뉴스 제목 가운데 '그 종목이 (오른다) + (이유)'가 함께 적힌 것만 골라 이유 종류를 붙임.
+// 제목에 이유가 없거나 종류를 알 수 없으면 비워 둠 (짐작하지 않음)
+const UP = /\b(ris(?:e|es|ing)|rose|jump(?:s|ed|ing)?|surg(?:e|es|ed|ing)|soar(?:s|ed|ing)?|gain(?:s|ed|ing)?|climb(?:s|ed|ing)?|rall(?:y|ies|ied|ying)|pop(?:s|ped)|spik(?:e|es|ed|ing)|skyrocket(?:s|ed|ing)?)\b/i;
+const OLD = /\?|\b(yesterday|last (?:week|month|year)|in a (?:week|month|year)|this (?:year|month|week)|year to date|ytd|in 20\d\d|since)\b|\bvs\b/i;
+const CAUSE = [
+  ["실적·전망 소식", /earnings|results|quarter|\bq[1-4]\b|revenue|guidance|outlook|forecast|profit/i],
+  ["임상·승인 소식", /\bfda\b|trial|approv|drug|phase [1-3]/i],
+  ["인수·합병 소식", /acqui|merger|takeover|buyout/i],
+  ["지수 편입 소식", /(?:join|added to|inclusion|enter).*(?:s&p|nasdaq|dow|index)/i],
+  ["정책·규제 소식", /tariff|export|\bban\b|trade (?:war|truce|deal)|truce|regulat|\bbill\b|white house|congress|sanction/i],
+  ["계약·수주 소식", /contract|\border|\bdeal\b|lease|customer|partner|agreement/i],
+  ["큰손 매수 소식", /\bbuys?\b|buying|bought|stake/i],
+  ["투자의견 소식", /analyst|upgrad|price target|rating|initiat|wall street/i],
+  ["신제품·기술 소식", /launch|unveil|product|breakthrough|debut/i],
+  ["생산·사업 소식", /\bmine\b|plant|production|expansion|steady/i],
+  ["자사주·배당 소식", /buyback|repurchase|dividend|stock split/i],
+  ["사업 매각 소식", /to sell|sale of|divest/i],
+  ["금리·물가 소식", /inflation|rate cut|\bfed\b|treasury/i],
+];
+const NICK = { SPCX: "SpaceX|Space Exploration", GOOGL: "Alphabet|Google", META: "Meta", SMCI: "Super ?micro", BRK: "Berkshire" };
+const COMMON = /^(the|first|american|united|general|applied|super|advanced|new|national|global|space|western|southwest|royal|critical|energy|digital|quantum|usa|us|bank|check|palo|taiwan)$/i;
+const GROUP = /\b(rare[- ]earth|chip|semiconductor|memory|crypto|bitcoin|quantum|nuclear|uranium|solar|airline|space|biotech|software|oil|gold|steel|bank)\s+(?:stocks|miners|shares)\b/i;
+function whyOf(t, name, news, today) {
+  const w = name.replace(/[^\w\s&.-]/g, " ").split(/\s+/).filter(Boolean);
+  const nick = NICK[t] || (w[0] && w[0].length >= 4 && !COMMON.test(w[0]) ? w[0] : w.slice(0, 2).join(" "));
+  const me = new RegExp(`\\b(?:${t.replace(/\W/g, "\\$&")}|${NICK[t] ? nick : nick.replace(/\W/g, "\\$&")})\\b`, NICK[t] || nick.length > 4 ? "i" : "");
+  for (const a of news || []) {
+    const h = a.title || "", rel = a.relatedTickers || [], at = nyNow(a.providerPublishTime * 1000);
+    if (at.date !== today || at.hm < "04:00" || OLD.test(h) || !/^https:\/\//.test(a.link || "")) continue;
+    const up = UP.exec(h);
+    if (!up) continue;
+    const before = h.slice(0, up.index), after = h.slice(up.index + up[0].length);
+    const m = me.exec(before), g = GROUP.exec(before);
+    // 주어가 이 종목(오른다는 말 바로 앞)이거나, 이 종목이 딸린 업종 이야기이거나, 이 종목만 다룬 기사
+    const mine = (m && up.index - m.index < 45) || (g && rel.includes(t)) || (rel.length === 1 && rel[0] === t);
+    if (!mine) continue;
+    const c = /(?:\b(?:as|after|on|following|amid|thanks to)\b|:)\s*(.+)/i.exec(after);
+    const cause = c ? c[1] : /;\s*(?:shares|stock)\s*$/i.test(before) ? before : "";
+    const k = cause && CAUSE.find(x => x[1].test(cause));
+    if (k && k[0].startsWith("큰손") && /\binto\b/i.test(cause) && !me.test(cause)) continue;  // 다른 회사를 산 이야기
+    if (k) return { k: k[0], p: a.publisher || "", u: a.link, h: h.slice(0, 200), pub: at.hm };
+  }
+  return null;
+}
+// 두 순위의 위 5종목 중 아직 이유를 못 찾은 것을 10분에 한 번씩 찾아봄 (한 번에 5종목까지)
+// 한 종목을 찾다가 나온 기사에 다른 종목의 이유가 있을 수 있어 받은 기사를 모두 모아서 봄. at = 화면에 보이기 시작할 시각
+async function addWhy(day, now_, at, ticks) {
+  const W = day.why = day.why || {}, tried = day.why_try = day.why_try || {}, now = +now_.hm.slice(0, 2) * 60 + +now_.hm.slice(3);
+  const todo = [...new Set(ticks)].filter(t => !W[t] && !(now - tried[t] < 10)).slice(0, 5);
+  if (!todo.length) return false;
+  const news = [];
+  await Promise.all(todo.map(async t => {
+    tried[t] = now;
+    try {
+      const r = await fetch(`https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(t)}&newsCount=10&quotesCount=0`, { headers: { "User-Agent": UA, Accept: "application/json" } });
+      if (r.ok) news.push(...((await r.json()).news || []));
+    } catch (e) { /* 다음에 다시 */ }
+  }));
+  for (const t of new Set(ticks)) {
+    const y = !W[t] && whyOf(t, (day.info[t] || day.big.info[t] || [t])[0], news, now_.date);
+    if (y) W[t] = { ...y, at };
+  }
+  return true;
+}
+
 // 하루 기록은 장 끝 무렵 수백 KB가 됨. 매분 통째로 풀었다 다시 묶으면 무료 요금제 계산 시간(한 번에 10ms)을 넘을 수 있어서,
 // 쌓인 순위(snaps)는 글자 그대로 두고 마지막 줄만 풀어 봄. 저장 모양: {"snaps":[…],"big_snaps":[…],"date":…나머지}
 const S1 = '{"snaps":[', S2 = '],"big_snaps":[', S3 = '],"date":';
@@ -181,6 +247,8 @@ function addSnap(s, hm, cur) {
   return s.startsWith(`["${hm}"`, at) ? s.slice(0, at) + line : s + "," + line;
 }
 
+const topOf = (cur, big) => [...big.slice(0, 5), ...ranked(cur).slice(0, 5)].map(x => x[0]);
+
 async function run(env, force = false, dry = false) {
   const now = nyNow();
   const { rows, big, state, lastTime } = await fetchRows(pace(now.date, now.hm));
@@ -191,6 +259,11 @@ async function run(env, force = false, dry = false) {
   const regular = state === "REGULAR";
   if (!force) {
     if (!fresh) return "오늘 거래 없음 (휴장)";
+    if (!regular && day && day.closed && day.big && old.snaps && old.big) {  // 장이 끝난 뒤에는 이유만 마저 찾음 (마감 기사)
+      const a = lastSnap(old.snaps), b = lastSnap(old.big);
+      if (await addWhy(day, now, b[0], topOf(a[1], b[1]))) await env.LIVE.put(key, pack(day, old.snaps, old.big), { expirationTtl: 60 * 60 * 24 * 90 });
+      return "장 마감, 이유만 찾음";
+    }
     if (!regular && (!day || day.closed)) return `장 시간 아님 (${state})`;
   }
   const keep = rows.filter(x => x[3] >= RULE.min_dv / 2 && x[2] >= RULE.min_change / 2)
@@ -207,9 +280,10 @@ async function run(env, force = false, dry = false) {
   for (const m of addEvents(prev, cur, day)) day.log.push([now.hm, m]);
   const bigCur = addBig(day, old && lastSnap(old.big), now.hm, big, tm);
   await addLines(day, now.hm, [...ranked(cur).slice(0, 2), ...bigCur.slice(0, 2)].map(x => x[0]));
+  await addWhy(day, now, now.hm, topOf(cur, bigCur));
   day.upd = now.iso;
   day.closed = !regular;
-  if (dry) return { 시험: "저장하지 않음", 시각: now.hm, 상태: state, 입장: cur.filter(x => stageOf(x[1]) && x[2] >= RULE.min_dv).length, 대형: bigCur.slice(0, 8), 급등: cur.slice(0, 8), 기록: day.log.slice(-5) };
+  if (dry) return { 시험: "저장하지 않음", 시각: now.hm, 상태: state, 입장: cur.filter(x => stageOf(x[1]) && x[2] >= RULE.min_dv).length, 대형: bigCur.slice(0, 8), 급등: cur.slice(0, 8), 이유: day.why, 기록: day.log.slice(-5) };
   await env.LIVE.put(key, pack(day, addSnap(old ? old.snaps : "", now.hm, cur), addSnap(old ? old.big : "", now.hm, bigCur)), { expirationTtl: 60 * 60 * 24 * 90 });  // 90일 보관
   const idx = (await env.LIVE.get("index", "json")) || { dates: [] };
   if (!idx.dates.includes(now.date) || idx.closed !== day.closed) {
