@@ -3,6 +3,8 @@
 - 야후 상승 종목 검색(yf.screen)으로 상승률·거래량을 받아 거래대금(가격×거래량)을 계산
 - 조건(config.yaml의 live)을 넘은 종목을 단계로 나눔: 포착 8% → 상승 10% → 강세 15% → 급등 20%
 - 주도주 확정: 급등(20%) + 거래대금 5억 달러 이상
+- 위 기준은 '급등주' 화면. 기본 화면 '대형 주도주'는 BIG 기준: 시총 100억 달러 이상, +3%부터,
+  순위 = 상승률 × √(거래대금 × 평소 대비 거래량), 확정 = +5%·거래대금 $1B·거래량 평소의 1.5배 → 같은 파일의 "big"에 담음
 - 한 번 돌 때마다 docs/live/날짜.json 에 '그 시각의 순위'를 한 줄씩 쌓음 → 화면에서 다시보기 가능
 - GitHub Actions(live.yml)가 정규장 동안 10분마다 실행. 장 시간이 아니면 바로 끝남
 
@@ -25,6 +27,15 @@ SECTOR_CACHE = ROOT / "state" / "live_sector.json"
 DEFAULT = {"min_change": 8, "min_dv": 100e6, "min_price": 2,
            "stages": [[8, "포착"], [10, "상승"], [15, "강세"], [20, "급등"]],
            "confirm_change": 20, "confirm_dv": 500e6, "lanes": 5, "keep": 30}
+
+# 대형 주도주. 2026년 6~12월 일봉으로 맞춤: +3% 이상은 하루 중앙값 33개, 확정은 하루 중앙값 2개 (worker.js의 BIG과 같게)
+BIG = {"min_cap": 10e9, "min_change": 3, "min_dv": 300e6, "stages": [[3, "포착"], [5, "상승"], [7, "강세"], [10, "급등"]],
+       "confirm_change": 5, "confirm_dv": 1e9, "confirm_rv": 1.5, "rank": "score", "lanes": 5, "keep": 20}
+# 개장 뒤 몇 분이면 하루 거래량의 얼마가 보통 끝나 있는지 (2026-12 대형주 40개 5분봉 중앙값)
+PACE = [[0, .04], [5, .09], [30, .196], [60, .295], [90, .362], [120, .436], [150, .496], [180, .554], [210, .598], [240, .641],
+        [270, .69], [300, .734], [330, .777], [360, .837], [385, .93], [390, 1]]
+HALF = ["2026-12-24", "2027-11-26"]  # 오후 1시에 끝나는 날
+SKIP = {"GOOG", "BRK-A", "FOX", "NWS"}  # 같은 회사의 다른 주식 (한 회사가 두 줄을 차지하지 않게)
 
 SECTOR_KO = {"Technology": "기술", "Communication Services": "커뮤니케이션", "Consumer Cyclical": "경기소비재",
              "Financial Services": "금융", "Healthcare": "헬스케어", "Industrials": "산업재", "Energy": "에너지",
@@ -66,6 +77,77 @@ def fetch(r: dict) -> list:
         out.append((x["symbol"], x.get("shortName") or x.get("longName") or x["symbol"], round(ch, 2),
                     round(p * x["regularMarketVolume"]), round(hich, 2)))
     return out
+
+
+def pace(now: datetime) -> float:
+    """지금까지 보통 하루 거래량의 몇 %가 거래됐을 시각인지 (0~1)."""
+    m = (now.hour - 9) * 60 + now.minute - 30
+    if m >= 390 or (m >= 210 and now.date().isoformat() in HALF):
+        return 1.0
+    m = max(0, m)
+    for (a, x), (b, y) in zip(PACE, PACE[1:]):
+        if m <= b:
+            return x + (y - x) * (m - a) / (b - a)
+    return 1.0
+
+
+def big_row(t, name, price, prev, vol, high, cap, avg_vol, now, ch=None):
+    """대형주 한 줄 (티커, 이름, 상승률, 거래대금, 고가 상승률, 평소 대비 거래량). 조건에 안 맞으면 None."""
+    if t in SKIP or not cap or cap < BIG["min_cap"] or not avg_vol or not prev:
+        return None
+    ch = (price / prev - 1) * 100 if ch is None else ch
+    hi = (high / prev - 1) * 100 if high else ch
+    return t, name, round(ch, 2), round(price * vol), round(hi, 2), round(vol / (avg_vol * pace(now)), 2)
+
+
+def fetch_big(now: datetime) -> list:
+    """야후 '많이 오른 종목'(시총 20억 달러 이상, +3% 이상) 목록에서 대형주만."""
+    import yfinance as yf
+    out = []
+    for x in yf.screen("day_gainers", count=250).get("quotes", []):
+        if x.get("quoteType") == "EQUITY" and x.get("regularMarketPrice") and x.get("regularMarketVolume"):
+            r = big_row(x["symbol"], x.get("shortName") or x["symbol"], x["regularMarketPrice"], x.get("regularMarketPreviousClose"),
+                        x["regularMarketVolume"], x.get("regularMarketDayHigh"), x.get("marketCap"),
+                        x.get("averageDailyVolume3Month"), now, x.get("regularMarketChangePercent"))
+            if r:
+                out.append(r)
+    return out
+
+
+def score(x: list) -> float:
+    """대형 주도주 순위 점수: 상승률 × √(거래대금(10억 달러) × 평소 대비 거래량). x: [티커, 상승률, 거래대금, 고가%, 거래량 배수]"""
+    return x[1] * (x[2] / 1e9 * x[4]) ** .5
+
+
+def big_snapshot(day: dict, hm: str, rows: list, theme_fn) -> None:
+    """대형 주도주의 지금 순위 한 줄을 day['big']에 더함."""
+    r = BIG
+    big = day.setdefault("big", {"rule": {k: v for k, v in r.items() if k != "keep"}, "info": {}, "snaps": [], "log": [], "confirmed": [], "lead": None})
+    cur = sorted(([t, ch, dv, hi, rv] for t, _, ch, dv, hi, rv in rows if ch >= r["min_change"] and dv >= r["min_dv"]), key=lambda x: -score(x))[:r["keep"]]
+    names = {x[0]: x[1] for x in rows}
+    new = [x[0] for x in cur if x[0] not in big["info"]]
+    th = theme_fn(new) if new else {}
+    for t in new:
+        big["info"][t] = [names[t], th.get(t) or "기타"]
+    before = {x[0]: stage_of(x[1], r) for x in (big["snaps"][-1][1] if big["snaps"] else [])}
+    out = []
+    for x in cur:
+        s, ps = stage_of(x[1], r), before.get(x[0], 0)
+        if s > ps:
+            out.append(f"{x[0]} {r['stages'][s - 1][1]} {'진출' if ps else '진입'}({r['stages'][s - 1][0]}%)")
+        if x[1] >= r["confirm_change"] and x[2] >= r["confirm_dv"] and x[4] >= r["confirm_rv"] and x[0] not in big["confirmed"]:
+            big["confirmed"].append(x[0])
+            out.append(f"{x[0]} 주도주 확정")
+    # 1·2위가 엎치락뒤치락할 때 기록이 도배되지 않게, 앞 1위보다 점수가 10% 넘게 높을 때만 적음
+    old = next((score(x) for x in cur if x[0] == big["lead"]), 0)
+    if cur and cur[0][0] != big["lead"] and score(cur[0]) > old * 1.1:
+        out.append(f"{cur[0][0]} 1등 {'역전' if big['lead'] else '출발'}")
+        big["lead"] = cur[0][0]
+    big["log"] += [[hm, m] for m in out]
+    if big["snaps"] and big["snaps"][-1][0] == hm:
+        big["snaps"][-1] = [hm, cur]
+    else:
+        big["snaps"].append([hm, cur])
 
 
 def _theme_map(cfg: dict) -> dict:
@@ -139,10 +221,13 @@ def events(prev: list, cur: list, day: dict, r: dict, names: dict) -> list:
     return out
 
 
-def snapshot(cfg: dict, now: datetime, rows: list | None = None, day: dict | None = None, theme_fn=None) -> dict:
+def snapshot(cfg: dict, now: datetime, rows: list | None = None, day: dict | None = None, theme_fn=None,
+             big: list | None = None) -> dict:
     """지금 순위 한 줄을 오늘 기록(day, 없으면 파일에서 읽음)에 더함. rows를 주면 야후 대신 그것을 씀 (데모용)."""
     r = rules(cfg)
-    rows = fetch(r) if rows is None else rows
+    if rows is None:
+        rows = fetch(r)
+        big = safe("대형 주도주", fetch_big, now) if big is None else big
     rows = [x for x in rows if x[3] >= r["min_dv"] / 2 and x[2] >= r["min_change"] / 2]
     rows.sort(key=lambda x: -x[3])
     rows = rows[:r["keep"]]
@@ -165,6 +250,8 @@ def snapshot(cfg: dict, now: datetime, rows: list | None = None, day: dict | Non
         day["snaps"][-1] = [hm, cur]
     else:
         day["snaps"].append([hm, cur])
+    if big is not None:
+        big_snapshot(day, hm, big, lambda ts: (theme_fn or themes_for)(ts, cfg))
     day["upd"] = now.isoformat(timespec="minutes")
     return day
 
@@ -201,6 +288,11 @@ def demo(out_dir, date: str = "2026-12-18") -> None:
     # (최종 상승률, 최종 거래대금, 상승이 빨라지는 시점 0~1)
     path = {"QNTM": (27.5, 1.9e9, .15), "ORBT": (23.0, 1.4e9, .05), "NUKE": (12.5, 6.2e8, .4), "CHIP": (9.4, 2.3e9, .1),
             "BOTZ": (16.8, 4.1e8, .55), "SAFE": (8.6, 3.0e8, .7), "GENE": (6.1, 2.2e8, .3), "COIN2": (10.8, 1.6e8, .8)}
+    # 대형주: (이름, 테마, 최종 상승률, 최종 거래대금, 평소 대비 거래량, 상승이 빨라지는 시점)
+    large = {"MEGA": ("Mega Compute Inc.", "AI 반도체", 7.4, 38e9, 1.8, .2), "CLDX": ("Cloud Axis", "클라우드·SW", 9.6, 6.2e9, 2.6, .1),
+             "MOTR": ("Motor Electric", "자동차", 5.2, 14e9, 1.3, .5), "DATA": ("Datahouse Corp", "클라우드·SW", 4.8, 2.4e9, 1.7, .4),
+             "PWRG": ("Power Grid Co", "전력·원전", 6.1, 1.2e9, 1.9, .6), "PHRM": ("Pharma One", "헬스케어", 3.9, 3.1e9, 1.1, .3),
+             "BNKR": ("Banker Group", "금융", 3.2, 2.0e9, .9, .7)}
     start = datetime.fromisoformat(f"{date}T09:40:00").replace(tzinfo=NY)
     day = None
     for k in range(39):
@@ -211,7 +303,12 @@ def demo(out_dir, date: str = "2026-12-18") -> None:
             g = 1 / (1 + math.exp(-12 * (f - at)))
             c = ch * g + 1.2 * math.sin(k * .7 + len(t))
             rows.append((t, names[t][0], round(c, 2), round(dv * (0.08 + 0.92 * f) * (0.6 + 0.4 * g)), round(max(c, ch * min(1, g * 1.05)), 2)))
-        day = snapshot(cfg, now, rows, day, lambda ticks, _c: {t: names[t][1] for t in ticks})
+        big = []
+        for t, (n, _, ch, dv, rv, at) in large.items():
+            g = 1 / (1 + math.exp(-10 * (f - at)))
+            c = ch * g + .35 * math.sin(k * .6 + len(n))
+            big.append((t, n, round(c, 2), round(dv * (0.06 + 0.94 * f)), round(max(c, ch * min(1, g * 1.06)), 2), round(rv * (.75 + .25 * g), 2)))
+        day = snapshot(cfg, now, rows, day, lambda ticks, _c: {t: names[t][1] if t in names else large[t][1] for t in ticks}, big)
     day["upd"] = start.replace(hour=16, minute=0).isoformat(timespec="minutes")
     save(day, out_dir, closed=True)
 
@@ -236,6 +333,10 @@ def main() -> None:
     last = day["snaps"][-1][1] if day["snaps"] else []
     for t, ch, dv, hi in last[:10]:
         print(f"{t:6} {ch:+6.1f}%  {money(dv):>7}  고가 {hi:+.1f}%  {day['info'].get(t, ['', ''])[1]}")
+    for x in (day.get("big") or {"snaps": []})["snaps"][-1:]:
+        print("대형 주도주")
+        for t, ch, dv, hi, rv in x[1][:10]:
+            print(f"{t:6} {ch:+6.1f}%  {money(dv):>7}  평소의 {rv}배")
     for hm, m in day["log"][-8:]:
         print(hm, m)
     if not dry:

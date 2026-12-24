@@ -3,6 +3,7 @@
 // 하는 일
 //  1) 1분마다(cron) 야후 '오늘 많이 오른 종목' 목록 두 개(중대형주·소형주)를 받아 거래대금을 계산
 //  2) 그 시각의 순위를 오늘 기록(KV 저장소의 day:날짜)에 한 줄 더하고, 단계 변화로 '타임라인' 기록을 씀
+//     - '급등주'(RULE)와 '대형 주도주'(BIG, 시총 100억 달러 이상)를 같은 기록 안에 따로 쌓음 (대형은 day.big)
 //  3) 브리핑 페이지가 GET /index.json, GET /2026-12-18.json 으로 읽어 감
 //
 // 규칙(입장·단계·확정 기준)은 아래 RULE. 파이썬 쪽 briefing/live.py와 같은 형식의 자료를 만듦.
@@ -13,10 +14,22 @@ const RULE = {
   stages: [[8, "포착"], [10, "상승"], [15, "강세"], [20, "급등"]],
   confirm_change: 20, confirm_dv: 500e6, lanes: 5, keep: 30,
 };
+// 대형 주도주. 순위 = 상승률 × √(거래대금 × 평소 대비 거래량). 파이썬 live.py의 BIG과 같게
+const BIG = {
+  min_cap: 10e9, min_change: 3, min_dv: 300e6,
+  stages: [[3, "포착"], [5, "상승"], [7, "강세"], [10, "급등"]],
+  confirm_change: 5, confirm_dv: 1e9, confirm_rv: 1.5, rank: "score", lanes: 5,
+};
+const BIG_KEEP = 20;
+// 개장 뒤 몇 분이면 하루 거래량의 얼마가 보통 끝나 있는지 (2026-12 대형주 40개 5분봉 중앙값)
+const PACE = [[0, .04], [5, .09], [30, .196], [60, .295], [90, .362], [120, .436], [150, .496], [180, .554], [210, .598], [240, .641],
+  [270, .69], [300, .734], [330, .777], [360, .837], [385, .93], [390, 1]];
+const HALF = ["2026-12-24", "2027-11-26"];  // 오후 1시에 끝나는 날
+const SKIP = new Set(["GOOG", "BRK-A", "FOX", "NWS"]);  // 같은 회사의 다른 주식
 const LISTS = ["day_gainers", "small_cap_gainers"];
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36";
 
-const stageOf = ch => RULE.stages.reduce((s, x, i) => (ch >= x[0] ? i + 1 : s), 0);
+const stageOf = (ch, r = RULE) => r.stages.reduce((s, x, i) => (ch >= x[0] ? i + 1 : s), 0);
 const money = v => (v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : `$${Math.round(v / 1e6)}M`);
 
 function nyNow(ms = Date.now()) {
@@ -29,15 +42,25 @@ function nyNow(ms = Date.now()) {
   return { date: `${p.year}-${p.month}-${p.day}`, hm: `${p.hour}:${p.minute}`, iso: `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}${offs}` };
 }
 
-async function fetchRows() {
-  const seen = new Map();
+function pace(date, hm) {
+  const [h, mi] = hm.split(":").map(Number), m = Math.max(0, (h - 9) * 60 + mi - 30);
+  if (m >= 390 || (m >= 210 && HALF.includes(date))) return 1;
+  const i = PACE.findIndex(x => m <= x[0]), [b, y] = PACE[i], [a, x] = PACE[i - 1] || [0, y];
+  return b === a ? y : x + (y - x) * (m - a) / (b - a);
+}
+
+async function fetchRows(pc) {
+  const seen = new Map(), big = new Map();
   let state = null, lastTime = 0;
-  for (const id of LISTS) {
-    const u = `https://query1.finance.yahoo.com/v1/finance/screener/predefined/saved?scrIds=${id}&count=250&formatted=false&lang=en-US&region=US`;
+  const todo = LISTS.map(id => [id, 0]);
+  for (const [id, from] of todo) {
+    const u = `https://query1.finance.yahoo.com/v1/finance/screener/predefined/saved?scrIds=${id}&start=${from}&count=250&formatted=false&lang=en-US&region=US`;
     const r = await fetch(u, { headers: { "User-Agent": UA, Accept: "application/json" } });
     if (!r.ok) throw new Error(`야후 ${id} ${r.status}`);
     const j = await r.json();
-    for (const x of j?.finance?.result?.[0]?.quotes || []) {
+    const res = j?.finance?.result?.[0];
+    if (id === "day_gainers" && !from && res?.total > 250) todo.push([id, 250]);  // 크게 오른 날은 다음 쪽까지
+    for (const x of res?.quotes || []) {
       if (x.quoteType !== "EQUITY" || !x.regularMarketPrice || !x.regularMarketVolume || x.regularMarketPrice < RULE.min_price) continue;
       state = state || x.marketState;
       lastTime = Math.max(lastTime, x.regularMarketTime || 0);
@@ -46,9 +69,13 @@ async function fetchRows() {
       const hi = x.regularMarketDayHigh && prev ? (x.regularMarketDayHigh / prev - 1) * 100 : ch;
       seen.set(x.symbol, [x.symbol, x.shortName || x.longName || x.symbol, +ch.toFixed(2),
         Math.round(x.regularMarketPrice * x.regularMarketVolume), +hi.toFixed(2)]);
+      if (x.marketCap >= BIG.min_cap && x.averageDailyVolume3Month && !SKIP.has(x.symbol)) {
+        const row = seen.get(x.symbol);
+        big.set(x.symbol, [...row, +(x.regularMarketVolume / (x.averageDailyVolume3Month * pc)).toFixed(2)]);
+      }
     }
   }
-  return { rows: [...seen.values()], state, lastTime };
+  return { rows: [...seen.values()], big: [...big.values()], state, lastTime };
 }
 
 async function themeMap(env) {
@@ -80,12 +107,65 @@ function addEvents(prev, cur, day) {
   return out;
 }
 
+// 대형 주도주의 지금 순위 한 줄을 day.big에 더함 (파이썬 live.py의 big_snapshot과 같음)
+const score = x => x[1] * Math.sqrt(x[2] / 1e9 * x[4]);
+function addBig(day, last, hm, rows, tm) {
+  const b = day.big = day.big || { rule: BIG, info: {}, log: [], confirmed: [], lead: null };
+  const cur = rows.filter(x => x[2] >= BIG.min_change && x[3] >= BIG.min_dv).map(([t, , ch, dv, hi, rv]) => [t, ch, dv, hi, rv])
+    .sort((x, y) => score(y) - score(x)).slice(0, BIG_KEEP);
+  const names = new Map(rows.map(x => [x[0], x[1]]));
+  for (const [t] of cur) if (!b.info[t]) b.info[t] = [names.get(t), tm[t] || "기타"];
+  const before = new Map((last ? last[1] : []).map(x => [x[0], stageOf(x[1], BIG)]));
+  for (const x of cur) {
+    const s = stageOf(x[1], BIG), ps = before.get(x[0]) || 0;
+    if (s > ps) b.log.push([hm, `${x[0]} ${BIG.stages[s - 1][1]} ${ps ? "진출" : "진입"}(${BIG.stages[s - 1][0]}%)`]);
+    if (x[1] >= BIG.confirm_change && x[2] >= BIG.confirm_dv && x[4] >= BIG.confirm_rv && !b.confirmed.includes(x[0])) {
+      b.confirmed.push(x[0]);
+      b.log.push([hm, `${x[0]} 주도주 확정`]);
+    }
+  }
+  // 1·2위가 엎치락뒤치락할 때 기록이 도배되지 않게, 앞 1위보다 점수가 10% 넘게 높을 때만 적음
+  const old = cur.find(x => x[0] === b.lead);
+  if (cur.length && cur[0][0] !== b.lead && score(cur[0]) > (old ? score(old) : 0) * 1.1) {
+    b.log.push([hm, `${cur[0][0]} 1등 ${b.lead ? "역전" : "출발"}`]);
+    b.lead = cur[0][0];
+  }
+  return cur;
+}
+
+// 하루 기록은 장 끝 무렵 수백 KB가 됨. 매분 통째로 풀었다 다시 묶으면 무료 요금제 계산 시간(한 번에 10ms)을 넘을 수 있어서,
+// 쌓인 순위(snaps)는 글자 그대로 두고 마지막 줄만 풀어 봄. 저장 모양: {"snaps":[…],"big_snaps":[…],"date":…나머지}
+const S1 = '{"snaps":[', S2 = '],"big_snaps":[', S3 = '],"date":';
+function unpack(text) {
+  if (!text) return null;
+  if (!text.startsWith(S1)) {  // 예전 모양으로 저장된 날
+    const { snaps, ...head } = JSON.parse(text);
+    return { head, snaps: JSON.stringify(snaps).slice(1, -1), big: "" };
+  }
+  const b = text.lastIndexOf(S2), c = text.lastIndexOf(S3);
+  return { head: JSON.parse('{"date":' + text.slice(c + S3.length)), snaps: text.slice(S1.length, b), big: text.slice(b + S2.length, c) };
+}
+const pack = (head, snaps, big) => {
+  const { date, ...rest } = head;
+  return S1 + snaps + S2 + big + S3 + JSON.stringify(date) + "," + JSON.stringify(rest).slice(1);
+};
+// 쌓인 글자에서 ':'은 시각("09:31")에만 나오므로, 마지막 ':'으로 마지막 줄의 시작을 찾음
+const lastAt = s => s.lastIndexOf(":") - 4;
+const lastSnap = s => (s ? JSON.parse(s.slice(lastAt(s))) : null);
+function addSnap(s, hm, cur) {
+  const line = JSON.stringify([hm, cur]);
+  if (!s) return line;
+  const at = lastAt(s);
+  return s.startsWith(`["${hm}"`, at) ? s.slice(0, at) + line : s + "," + line;
+}
+
 async function run(env, force = false, dry = false) {
   const now = nyNow();
-  const { rows, state, lastTime } = await fetchRows();
+  const { rows, big, state, lastTime } = await fetchRows(pace(now.date, now.hm));
   const fresh = lastTime && nyNow(lastTime * 1000).date === now.date;  // 오늘 거래된 값인지 (휴장일 걸러냄)
   const key = `day:${now.date}`;
-  let day = await env.LIVE.get(key, "json");
+  const old = unpack(await env.LIVE.get(key));
+  let day = old && old.head;
   const regular = state === "REGULAR";
   if (!force) {
     if (!fresh) return "오늘 거래 없음 (휴장)";
@@ -95,19 +175,19 @@ async function run(env, force = false, dry = false) {
     .sort((a, b) => b[3] - a[3]).slice(0, RULE.keep);
   if (!day) {
     day = { date: now.date, rule: { min_change: RULE.min_change, min_dv: RULE.min_dv, stages: RULE.stages,
-      confirm_change: RULE.confirm_change, confirm_dv: RULE.confirm_dv, lanes: RULE.lanes }, info: {}, snaps: [], log: [], confirmed: [], lead: null };
+      confirm_change: RULE.confirm_change, confirm_dv: RULE.confirm_dv, lanes: RULE.lanes }, info: {}, log: [], confirmed: [], lead: null };
   }
-  const tm = keep.some(x => !day.info[x[0]]) ? await themeMap(env) : {};
+  const known = day.big ? day.big.info : {};
+  const tm = keep.some(x => !day.info[x[0]]) || big.some(x => x[2] >= BIG.min_change && x[3] >= BIG.min_dv && !known[x[0]]) ? await themeMap(env) : {};
   for (const [t, n] of keep) if (!day.info[t]) day.info[t] = [n, tm[t] || "기타"];
   const cur = keep.map(([t, , ch, dv, hi]) => [t, ch, dv, hi]);
-  const prev = day.snaps.length ? day.snaps[day.snaps.length - 1][1] : [];
+  const prev = old && old.snaps ? lastSnap(old.snaps)[1] : [];
   for (const m of addEvents(prev, cur, day)) day.log.push([now.hm, m]);
-  const last = day.snaps[day.snaps.length - 1];
-  if (last && last[0] === now.hm) last[1] = cur; else day.snaps.push([now.hm, cur]);
+  const bigCur = addBig(day, old && lastSnap(old.big), now.hm, big, tm);
   day.upd = now.iso;
   day.closed = !regular;
-  if (dry) return { 시험: "저장하지 않음", 시각: now.hm, 상태: state, 입장: cur.filter(x => stageOf(x[1]) && x[2] >= RULE.min_dv).length, 순위: cur.slice(0, 8), 기록: day.log.slice(-5) };
-  await env.LIVE.put(key, JSON.stringify(day), { expirationTtl: 60 * 60 * 24 * 90 });  // 90일 보관
+  if (dry) return { 시험: "저장하지 않음", 시각: now.hm, 상태: state, 입장: cur.filter(x => stageOf(x[1]) && x[2] >= RULE.min_dv).length, 대형: bigCur.slice(0, 8), 급등: cur.slice(0, 8), 기록: day.log.slice(-5) };
+  await env.LIVE.put(key, pack(day, addSnap(old ? old.snaps : "", now.hm, cur), addSnap(old ? old.big : "", now.hm, bigCur)), { expirationTtl: 60 * 60 * 24 * 90 });  // 90일 보관
   const idx = (await env.LIVE.get("index", "json")) || { dates: [] };
   if (!idx.dates.includes(now.date) || idx.closed !== day.closed) {
     idx.dates = [...new Set([...idx.dates, now.date])].sort().slice(-60);
@@ -129,7 +209,7 @@ export default {
     const p = new URL(req.url).pathname.replace(/^\/+/, "");
     if (p === "index.json") {
       const idx = (await env.LIVE.get("index", "json")) || { dates: [] };
-      if (idx.latest) idx.upd = ((await env.LIVE.get(`day:${idx.latest}`, "json")) || {}).upd;
+      if (idx.latest) idx.upd = (((await env.LIVE.get(`day:${idx.latest}`)) || "").match(/"upd":"([^"]+)"/) || [])[1];
       return new Response(JSON.stringify(idx), { headers: CORS });
     }
     const m = p.match(/^(\d{4}-\d\d-\d\d)\.json$/);
