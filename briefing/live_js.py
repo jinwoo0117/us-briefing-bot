@@ -35,9 +35,15 @@ CSS_LIVE = """
 .ld-two .l{display:flex;gap:8px;align-items:baseline;white-space:nowrap}
 .ld-two .l span{color:#a3adbf}.ld-two .l b{font-size:15px}.ld-two .l em{font-style:normal;font-weight:700;color:#ff8b97}
 .ld-two .l span:last-child{margin-left:auto}
-.ld-two .b{display:flex;gap:2px;height:4px;margin:10px 0 5px}
-.ld-two .b i{border-radius:2px;background:#eef1f6}.ld-two .b i+i{flex:1;background:#46526b}
-.ld-two .p{display:flex;justify-content:space-between;font-size:12px;color:#a3adbf}
+.ld-rv{margin-top:16px;font-size:13px}
+.ld-rv .h{color:#a3adbf;margin-bottom:5px}
+.ld-rv .g{display:grid;grid-template-columns:58px minmax(0,1fr) 46px;gap:8px;align-items:center;height:22px}
+.ld-rv .g b{font-weight:700}.ld-rv .g em{font-style:normal;font-weight:700;text-align:right}
+.ld-rv .g span{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.09)}
+.ld-rv .g i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#fff}.ld-rv .g i.two{background:#72bdf2}
+.ld-rv .g u{position:absolute;top:-8px;bottom:-8px;width:1px;background:#8d99b0}
+.ld-rv .f{height:15px}.ld-rv .f span{grid-column:2;height:15px;background:none}
+.ld-rv small{position:absolute;top:0;transform:translateX(-50%);font-size:11.5px;line-height:15px;color:#a3adbf}
 .ld-flow{min-width:0}
 .ld-flow svg{display:block;width:100%;height:auto}
 .ld-flow text{font-family:inherit}
@@ -206,32 +212,47 @@ function lead(a,b,conf,r){
   if(a[1]<r.confirm_change)need.push((r.confirm_change-a[1]).toFixed(1)+'%p 더');if(a[2]<r.confirm_dv)need.push('거래대금 '+money(r.confirm_dv-a[2])+' 더');if(r.confirm_rv&&a[4]<r.confirm_rv)need.push('거래량 평소 '+r.confirm_rv+'배 이상');
   const st=conf.has(a[0])?`<span class="s ok">주도주 확정 · ${conf.get(a[0])}</span>`:`<span class="s">${s?sn(s-1)+' 단계 · ':''}확정까지 ${need.join(', ')}</span>`;
   let h=`<button class="ld-one" data-stock="${esc(a[0])}"><span class="r">지금 1위 · ${esc(th(a[0]))}</span><span class="t">${esc(a[0])}</span><span class="n">${esc(nm(a[0]))}</span>
-    <span class="c">${pc(a[1])}<em>${money(a[2])}${a[4]==null?'':' · '+rvt(a)}</em></span>${st}</button>`;
-  if(b){const sh=a[2]/(a[2]+b[2])*100;
-    h+=`<button class="ld-two" data-stock="${esc(b[0])}"><span class="l"><span>2위</span><b>${esc(b[0])}</b><em>${pc(b[1])}</em><span>${money(b[2])}</span></span>
-     <span class="b"><i style="width:${sh}%"></i><i></i></span><span class="p"><span>${esc(a[0])} ${sh.toFixed(0)}%</span><span>거래대금 비교</span><span>${(100-sh).toFixed(0)}% ${esc(b[0])}</span></span></button>`;}
+    <span class="c">${pc(a[1])}<em>${money(a[2])}</em></span>${st}</button>`;
+  if(b)h+=`<button class="ld-two" data-stock="${esc(b[0])}"><span class="l"><span>2위</span><b>${esc(b[0])}</b><em>${pc(b[1])}</em><span>${money(b[2])}</span></span></button>`;
+  // 돈이 평소보다 얼마나 몰렸나 (세로 선 = 평소만큼)
+  const rv=[a,b].filter(x=>x&&x[4]!=null),top=Math.max(2,...rv.map(x=>Math.min(x[4],10)));
+  if(rv.length)h+=`<div class="ld-rv"><div class="h">평소 대비 거래량</div>${rv.map(x=>`<div class="g"><b>${esc(x[0])}</b><span><i class="${x===a?'':'two'}" style="width:${Math.min(100,x[4]/top*100)}%"></i><u style="left:${100/top}%"></u></span><em>${rvt(x).slice(3)}</em></div>`).join('')}<div class="g f"><span><small style="left:${100/top}%">평소</small></span></div></div>`;
   $('#ld-lead').innerHTML=h;
 }
-// 1위·2위의 하루 흐름
+// 1위·2위의 하루 흐름. 자료의 lines(장 시작부터 5분마다)를 쓰고, 없으면(예전 날짜) 순위에 있던 시각끼리 이음
+const mins=hm=>{const [h,m]=hm.split(':').map(Number);return h*60+m;};
+function curve(t){
+  const T=DAY.snaps.map(s=>mins(s[0])),now=T[cur],L=(ALL.lines||{})[t],o=[];
+  if(L){let k=0;L.forEach((c,i)=>{const m=575+i*5;if(c==null||m<T[0]||m>=now)return;while(k<T.length-1&&T[k+1]<=m)k++;o.push([k+(k<T.length-1?(m-T[k])/(T[k+1]-T[k]):0),c]);});}
+  const at=DAY.snaps[cur][1].find(y=>y[0]===t);
+  if(!L)for(let i=0;i<cur;i++){const x=DAY.snaps[i][1].find(y=>y[0]===t);if(x)o.push([i,x[1]]);}
+  if(at)o.push([cur,at[1]]);return o;
+}
 function flow(a,b,conf,r){
-  const el=$('#ld-ch');if(!a){el.innerHTML='';return;}
-  const W=Math.max(280,el.clientWidth||600),H=W<480?170:226,P=8,T=22,B=22,n=DAY.snaps.length;
-  const pts=t=>{const o=[];for(let i=0;i<=cur;i++){const x=DAY.snaps[i][1].find(y=>y[0]===t);o.push(x?x[1]:null);}return o;};
-  const pa=pts(a[0]),pb=b?pts(b[0]):[],v=pa.concat(pb).filter(x=>x!=null);
-  const hi=Math.max(r.confirm_change*1.25,...v)*1.04,lo=Math.min(0,...v);
-  const X=i=>P+(n>1?i/(n-1):1)*(W-2*P),Y=c=>T+(hi-c)/(hi-lo)*(H-T-B);
-  const path=p=>{let s='',on=false;p.forEach((c,i)=>{if(c==null){on=false;return;}s+=(on?'L':'M')+X(i).toFixed(1)+' '+Y(c).toFixed(1);on=true;});return s;};
-  const ok=conf.has(a[0]),col=ok?'#ecc87a':'#eef1f6',f=pa.findIndex(x=>x!=null);
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(a[0])}${b?', '+esc(b[0]):''} 하루 상승률 흐름"><defs><linearGradient id="lvf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".26"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
-  const u=hi>60?10:hi>20?5:1,big=hi>r.confirm_change*2.6?Math.round(hi*.7/u)*u:0; // 아주 많이 오른 날은 아래 눈금이 겹치니 위쪽 하나만
-  (big?[big,null,r.confirm_change]:[0,r.confirm_change/2,r.confirm_change]).forEach((g,i)=>{if(g==null)return;s+=`<line x1="${P}" x2="${W-P}" y1="${Y(g)}" y2="${Y(g)}" stroke="#fff" stroke-opacity="${i===2?.3:.1}" ${i===2?'stroke-dasharray="3 4"':''}/><text x="${P}" y="${Y(g)-5}" font-size="11.5" fill="#a3adbf">${g}%</text>`;});
-  if(b)s+=`<path d="${path(pb)}" fill="none" stroke="#7485a5" stroke-width="1.8" stroke-linejoin="round"/>`;
-  if(pa.slice(f).every(x=>x!=null)&&cur>f)s+=`<path d="${path(pa)}L${X(cur)} ${Y(lo)}L${X(f)} ${Y(lo)}Z" fill="url(#lvf)"/>`;
-  s+=`<path d="${path(pa)}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round"/>`;
-  const tag=(x,c,up,big)=>{const px=X(cur),py=Y(x[1]),rt=px>W*.7;
-    return `<circle cx="${px}" cy="${py}" r="${big?4.5:3.5}" fill="${c}"/><text x="${px+(rt?-9:9)}" y="${py+(up?-9:18)}" text-anchor="${rt?'end':'start'}" font-size="${big?13:12}" font-weight="700" fill="${c}" stroke="#141a27" stroke-width="3" paint-order="stroke">${esc(x[0])}</text>`;};
-  const up=!b||a[1]>=b[1];if(b)s+=tag(b,'#a9b7d0',!up,false);s+=tag(a,col,up,true);
-  [0,Math.round((n-1)/2),n-1].filter((x,i,l)=>l.indexOf(x)===i).forEach((i,k,l)=>{s+=`<text x="${X(i)}" y="${H-3}" text-anchor="${k===0?'start':k===l.length-1?'end':'middle'}" font-size="11.5" fill="#a3adbf">${DAY.snaps[i][0]}</text>`;});
+  const el=$('#ld-ch'),rg=$('#ld-r');if(!a){el.innerHTML='';return;}
+  const W=Math.max(280,el.clientWidth||600),sm=W<480,H=sm?190:236,L=34,E=sm?62:112,T=16,B=24,n=DAY.snaps.length;
+  // 시각 막대가 그래프와 같은 자리에서 시작하고 끝나게 (손잡이 반지름 8px)
+  rg.style.marginLeft=L-8+'px';rg.style.width=W-L-E+16+'px';
+  const pa=curve(a[0]),pb=b?curve(b[0]):[],v=pa.concat(pb).map(x=>x[1]);
+  const hi=Math.max(r.confirm_change*1.2,...v)*1.05,lo=Math.min(0,...v)*1.05;
+  const X=i=>L+(n>1?i/(n-1):1)*(W-L-E),Y=c=>T+(hi-c)/(hi-lo)*(H-T-B);
+  const path=p=>p.map((x,i)=>(i?'L':'M')+X(x[0]).toFixed(1)+' '+Y(x[1]).toFixed(1)).join('');
+  const CA='#fff',CB='#72bdf2',GO='#ecc87a';
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(a[0])}${b?', '+esc(b[0]):''} 하루 상승률 흐름">`;
+  // 눈금: 0%, 확정 기준(금색 점선), 위로 많이 오르면 하나 더. 글자는 그래프 왼쪽 밖
+  const c0=r.confirm_change,u=hi>60?20:hi>20?10:5,up=Math.floor(hi/u)*u,tk=[0,c0];if(up>c0&&Y(c0)-Y(up)>30)tk.push(up);
+  tk.forEach(g=>{const go=g===c0;if(g===0&&Y(0)-Y(c0)<14)return;s+=`<line x1="${L}" x2="${W-E}" y1="${Y(g)}" y2="${Y(g)}" stroke="${go?GO:'#fff'}" stroke-opacity="${go?.75:.12}" ${go?'stroke-dasharray="3 4"':''}/><text x="${L-8}" y="${Y(g)+4}" text-anchor="end" font-size="11.5" ${go?'font-weight="700"':''} fill="${go?GO:'#a3adbf'}">${g}%</text>`;});
+  if(b)s+=`<path d="${path(pb)}" fill="none" stroke="${CB}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s+=`<path d="${path(pa)}" fill="none" stroke="${CA}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  // 이름표는 선 끝 오른쪽. 둘이 가까우면 위아래로 벌림
+  const gap=sm?33:20,ya=Y(a[1]);let ta=ya,tb=b?Y(b[1]):0;
+  if(b&&Math.abs(ta-tb)<gap){const m=(ta+tb)/2,d=ta<=tb?-1:1;ta=m+d*gap/2;tb=m-d*gap/2;}
+  const ps=sm?14:4,mx=H-B-(sm?10:0);[ta,tb]=[ta,tb].map(y=>Math.max(ps+4,y));
+  const over=Math.max(ta,b?tb:0)-mx;if(over>0){ta-=over;tb-=over;}
+  const tag=(x,c,py,ty,w)=>{const px=X(cur),nm=`<tspan font-weight="750">${esc(x[0])}</tspan>`;
+    return `<circle cx="${px}" cy="${py}" r="${w}" fill="${c}"/>`+(sm?`<text x="${px+10}" y="${ty-2}" font-size="12.5" fill="${c}">${nm}<tspan x="${px+10}" dy="15">${pc(x[1])}</tspan></text>`:`<text x="${px+12}" y="${ty+4.5}" font-size="13" fill="${c}">${nm} ${pc(x[1])}</text>`);};
+  if(b)s+=tag(b,CB,Y(b[1]),tb,4);s+=tag(a,CA,ya,ta,5);
+  [0,Math.round((n-1)/2),n-1].filter((x,i,l)=>l.indexOf(x)===i).forEach((i,k,l)=>{s+=`<text x="${X(i)}" y="${H-4}" text-anchor="${k===0?'start':k===l.length-1?'end':'middle'}" font-size="11.5" fill="#a3adbf">${DAY.snaps[i][0]}</text>`;});
   el.innerHTML=s+'</svg>';
 }
 function board(lanes,q,conf,r){

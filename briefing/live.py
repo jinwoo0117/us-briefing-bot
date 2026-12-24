@@ -57,8 +57,8 @@ def stage_of(ch: float, r: dict) -> int:
     return s
 
 
-def fetch(r: dict) -> list:
-    """야후에서 지금 많이 오른 미국 주식(ETF 빼고). [(티커, 이름, 상승률, 거래대금, 고가 기준 상승률)]"""
+def fetch(r: dict, now: datetime) -> list:
+    """야후에서 지금 많이 오른 미국 주식(ETF 빼고). [(티커, 이름, 상승률, 거래대금, 고가 기준 상승률, 평소 대비 거래량)]"""
     import yfinance as yf
     from yfinance import EquityQuery as Q
     q = Q("and", [Q("gt", ["percentchange", r["min_change"] / 2]), Q("eq", ["region", "us"]),
@@ -75,7 +75,8 @@ def fetch(r: dict) -> list:
         hi = x.get("regularMarketDayHigh")
         hich = (hi / prev - 1) * 100 if hi and prev else ch
         out.append((x["symbol"], x.get("shortName") or x.get("longName") or x["symbol"], round(ch, 2),
-                    round(p * x["regularMarketVolume"]), round(hich, 2)))
+                    round(p * x["regularMarketVolume"]), round(hich, 2),
+                    round(x["regularMarketVolume"] / (x["averageDailyVolume3Month"] * pace(now)), 2) if x.get("averageDailyVolume3Month") else None))
     return out
 
 
@@ -196,12 +197,31 @@ def money(v: float) -> str:
     return f"${v / 1e9:.1f}B" if v >= 1e9 else f"${v / 1e6:.0f}M"
 
 
+def ranked(cur: list, r: dict) -> list:
+    """급등주 순위: 단계가 높은 순, 같으면 거래대금 큰 순."""
+    return sorted((x for x in cur if stage_of(x[1], r) and x[2] >= r["min_dv"]), key=lambda x: (-stage_of(x[1], r), -x[2]))
+
+
+def fetch_line(t: str, done: int) -> list:
+    """장 시작부터 5분마다의 상승률 [09:35, 09:40, …]. 상승 목록에는 많이 오른 동안만 나와서, 1·2위의 선은 따로 받음."""
+    import yfinance as yf
+    tk = yf.Ticker(t)
+    h = tk.history(period="1d", interval="5m")["Close"]
+    prev = tk.history_metadata.get("chartPreviousClose")
+    out = [None] * done
+    for ts, c in h.items():
+        i = ((ts.hour - 9) * 60 + ts.minute - 30) // 5
+        if prev and 0 <= i < done and c == c:
+            out[i] = round((c / prev - 1) * 100, 2)
+    return out if any(v is not None for v in out) else []
+
+
 def events(prev: list, cur: list, day: dict, r: dict, names: dict) -> list:
     """앞 순위와 비교해서 '타임라인' 문장을 만듦. prev/cur: [[티커, 상승률, 거래대금, 고가%], ...] (거래대금 순)."""
     out = []
     before = {x[0]: x for x in prev}
     stage_names = [s for _, s in r["stages"]]
-    for t, ch, dv, _ in cur:
+    for t, ch, dv, *_ in cur:
         s = stage_of(ch, r)
         if s == 0 or dv < r["min_dv"]:
             continue
@@ -213,7 +233,7 @@ def events(prev: list, cur: list, day: dict, r: dict, names: dict) -> list:
         if ch >= r["confirm_change"] and dv >= r["confirm_dv"] and t not in day.setdefault("confirmed", []):
             day["confirmed"].append(t)
             out.append(f"{nm} 주도주 확정")
-    q = sorted((x for x in cur if stage_of(x[1], r) and x[2] >= r["min_dv"]), key=lambda x: (-stage_of(x[1], r), -x[2]))
+    q = ranked(cur, r)
     lead = q[0][0] if q else None
     if lead and lead != day.get("lead"):
         out.append(f"{names.get(lead, lead)} 1등 {'역전' if day.get('lead') else '출발'}")
@@ -222,11 +242,12 @@ def events(prev: list, cur: list, day: dict, r: dict, names: dict) -> list:
 
 
 def snapshot(cfg: dict, now: datetime, rows: list | None = None, day: dict | None = None, theme_fn=None,
-             big: list | None = None) -> dict:
+             big: list | None = None, line_fn=None) -> dict:
     """지금 순위 한 줄을 오늘 기록(day, 없으면 파일에서 읽음)에 더함. rows를 주면 야후 대신 그것을 씀 (데모용)."""
     r = rules(cfg)
     if rows is None:
-        rows = fetch(r)
+        rows = fetch(r, now)
+        line_fn = line_fn or fetch_line
         big = safe("대형 주도주", fetch_big, now) if big is None else big
     rows = [x for x in rows if x[3] >= r["min_dv"] / 2 and x[2] >= r["min_change"] / 2]
     rows.sort(key=lambda x: -x[3])
@@ -241,7 +262,7 @@ def snapshot(cfg: dict, now: datetime, rows: list | None = None, day: dict | Non
         if t in th:
             day["info"][t] = [n, th[t]]
     hm = now.strftime("%H:%M")
-    cur = [[t, ch, dv, hi] for t, _, ch, dv, hi in rows]
+    cur = [[t, ch, dv, hi, *rv] for t, _, ch, dv, hi, *rv in rows]
     names = {t: t for t in day["info"]}
     prev = day["snaps"][-1][1] if day["snaps"] else []
     for msg in events(prev, cur, day, r, names):
@@ -252,6 +273,15 @@ def snapshot(cfg: dict, now: datetime, rows: list | None = None, day: dict | Non
         day["snaps"].append([hm, cur])
     if big is not None:
         big_snapshot(day, hm, big, lambda ts: (theme_fn or themes_for)(ts, cfg))
+    if line_fn:
+        top = [x[0] for x in ranked(cur, r)[:2]] + [x[0] for x in (day.get("big") or {"snaps": [[0, []]]})["snaps"][-1][1][:2]]
+        done = max(0, min(78, ((now.hour - 9) * 60 + now.minute - 30) // 5))
+        lines = day.setdefault("lines", {})
+        for t in dict.fromkeys(top):
+            if len(lines.get(t, [])) < done:
+                got = safe(f"{t} 하루 흐름", line_fn, t, done)
+                if got:
+                    lines[t] = got
     day["upd"] = now.isoformat(timespec="minutes")
     return day
 
@@ -295,6 +325,18 @@ def demo(out_dir, date: str = "2026-12-18") -> None:
              "BNKR": ("Banker Group", "금융", 3.2, 2.0e9, .9, .7)}
     start = datetime.fromisoformat(f"{date}T09:40:00").replace(tzinfo=NY)
     day = None
+
+    def demo_line(t, done):
+        out = []
+        for i in range(done):
+            k = i / 2 - .5
+            if t in path:
+                ch, _, at = path[t]
+                out.append(round(ch / (1 + math.exp(-12 * (k / 38 - at))) + 1.2 * math.sin(k * .7 + len(t)), 2))
+            else:
+                n, _, ch, _, _, at = large[t]
+                out.append(round(ch / (1 + math.exp(-10 * (k / 38 - at))) + .35 * math.sin(k * .6 + len(n)), 2))
+        return out
     for k in range(39):
         now = start + timedelta(minutes=10 * k)
         f = k / 38
@@ -302,13 +344,13 @@ def demo(out_dir, date: str = "2026-12-18") -> None:
         for t, (ch, dv, at) in path.items():
             g = 1 / (1 + math.exp(-12 * (f - at)))
             c = ch * g + 1.2 * math.sin(k * .7 + len(t))
-            rows.append((t, names[t][0], round(c, 2), round(dv * (0.08 + 0.92 * f) * (0.6 + 0.4 * g)), round(max(c, ch * min(1, g * 1.05)), 2)))
+            rows.append((t, names[t][0], round(c, 2), round(dv * (0.08 + 0.92 * f) * (0.6 + 0.4 * g)), round(max(c, ch * min(1, g * 1.05)), 2), round(1 + ch / 5 * g, 2)))
         big = []
         for t, (n, _, ch, dv, rv, at) in large.items():
             g = 1 / (1 + math.exp(-10 * (f - at)))
             c = ch * g + .35 * math.sin(k * .6 + len(n))
             big.append((t, n, round(c, 2), round(dv * (0.06 + 0.94 * f)), round(max(c, ch * min(1, g * 1.06)), 2), round(rv * (.75 + .25 * g), 2)))
-        day = snapshot(cfg, now, rows, day, lambda ticks, _c: {t: names[t][1] if t in names else large[t][1] for t in ticks}, big)
+        day = snapshot(cfg, now, rows, day, lambda ticks, _c: {t: names[t][1] if t in names else large[t][1] for t in ticks}, big, demo_line)
     day["upd"] = start.replace(hour=16, minute=0).isoformat(timespec="minutes")
     save(day, out_dir, closed=True)
 
@@ -331,7 +373,7 @@ def main() -> None:
         print("수집 실패")
         sys.exit(1)
     last = day["snaps"][-1][1] if day["snaps"] else []
-    for t, ch, dv, hi in last[:10]:
+    for t, ch, dv, hi, *_ in last[:10]:
         print(f"{t:6} {ch:+6.1f}%  {money(dv):>7}  고가 {hi:+.1f}%  {day['info'].get(t, ['', ''])[1]}")
     for x in (day.get("big") or {"snaps": []})["snaps"][-1:]:
         print("대형 주도주")

@@ -69,10 +69,9 @@ async function fetchRows(pc) {
       const hi = x.regularMarketDayHigh && prev ? (x.regularMarketDayHigh / prev - 1) * 100 : ch;
       seen.set(x.symbol, [x.symbol, x.shortName || x.longName || x.symbol, +ch.toFixed(2),
         Math.round(x.regularMarketPrice * x.regularMarketVolume), +hi.toFixed(2)]);
-      if (x.marketCap >= BIG.min_cap && x.averageDailyVolume3Month && !SKIP.has(x.symbol)) {
-        const row = seen.get(x.symbol);
-        big.set(x.symbol, [...row, +(x.regularMarketVolume / (x.averageDailyVolume3Month * pc)).toFixed(2)]);
-      }
+      const row = seen.get(x.symbol), avg = x.averageDailyVolume3Month;
+      row.push(avg ? +(x.regularMarketVolume / (avg * pc)).toFixed(2) : null);  // 평소 대비 거래량
+      if (x.marketCap >= BIG.min_cap && avg && !SKIP.has(x.symbol)) big.set(x.symbol, row);
     }
   }
   return { rows: [...seen.values()], big: [...big.values()], state, lastTime };
@@ -85,6 +84,8 @@ async function themeMap(env) {
   } catch (e) { /* 없으면 '기타' */ }
   return {};
 }
+
+const ranked = cur => cur.filter(x => stageOf(x[1]) && x[2] >= RULE.min_dv).sort((a, b) => stageOf(b[1]) - stageOf(a[1]) || b[2] - a[2]);
 
 function addEvents(prev, cur, day) {
   const before = new Map(prev.map(x => [x[0], x]));
@@ -100,7 +101,7 @@ function addEvents(prev, cur, day) {
       out.push(`${t} 주도주 확정`);
     }
   }
-  const q = cur.filter(x => stageOf(x[1]) && x[2] >= RULE.min_dv).sort((a, b) => stageOf(b[1]) - stageOf(a[1]) || b[2] - a[2]);
+  const q = ranked(cur);
   const lead = q.length ? q[0][0] : null;
   if (lead && lead !== day.lead) out.push(`${lead} 1등 ${day.lead ? "역전" : "출발"}`);
   day.lead = lead || day.lead;
@@ -131,6 +132,27 @@ function addBig(day, last, hm, rows, tm) {
     b.lead = cur[0][0];
   }
   return cur;
+}
+
+// 1·2위의 장 시작부터 지금까지 5분 흐름. 야후 상승 목록에는 많이 오른 동안만 나오므로, 그 전 시간은 종목 차트에서 받아 옴.
+// day.lines[티커] = [09:35의 상승률, 09:40의 상승률, …] (없는 칸은 null). 못 받으면 다음 분에 다시 해 봄
+async function addLines(day, hm, ticks) {
+  const [h, mi] = hm.split(":").map(Number), done = Math.min(78, Math.floor(((h - 9) * 60 + mi - 30) / 5));
+  const L = day.lines = day.lines || {};
+  await Promise.all([...new Set(ticks)].filter(t => (L[t] || []).length < done).map(async t => {
+    try {
+      const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(t)}?interval=5m&range=1d`, { headers: { "User-Agent": UA, Accept: "application/json" } });
+      const x = r.ok && (await r.json())?.chart?.result?.[0];
+      const prev = x?.meta?.chartPreviousClose, open = x?.meta?.currentTradingPeriod?.regular?.start;
+      if (!prev || !open || !x.timestamp) return;
+      const out = [];
+      x.timestamp.forEach((s, k) => {
+        const i = Math.round((s - open) / 300), c = x.indicators.quote[0].close[k];
+        if (i >= 0 && i < done && c != null) out[i] = +((c / prev - 1) * 100).toFixed(2);
+      });
+      if (out.length) L[t] = Array.from(out, v => v ?? null);
+    } catch (e) { /* 다음 분에 다시 */ }
+  }));
 }
 
 // 하루 기록은 장 끝 무렵 수백 KB가 됨. 매분 통째로 풀었다 다시 묶으면 무료 요금제 계산 시간(한 번에 10ms)을 넘을 수 있어서,
@@ -180,10 +202,11 @@ async function run(env, force = false, dry = false) {
   const known = day.big ? day.big.info : {};
   const tm = keep.some(x => !day.info[x[0]]) || big.some(x => x[2] >= BIG.min_change && x[3] >= BIG.min_dv && !known[x[0]]) ? await themeMap(env) : {};
   for (const [t, n] of keep) if (!day.info[t]) day.info[t] = [n, tm[t] || "기타"];
-  const cur = keep.map(([t, , ch, dv, hi]) => [t, ch, dv, hi]);
+  const cur = keep.map(([t, , ch, dv, hi, rv]) => [t, ch, dv, hi, rv]);
   const prev = old && old.snaps ? lastSnap(old.snaps)[1] : [];
   for (const m of addEvents(prev, cur, day)) day.log.push([now.hm, m]);
   const bigCur = addBig(day, old && lastSnap(old.big), now.hm, big, tm);
+  await addLines(day, now.hm, [...ranked(cur).slice(0, 2), ...bigCur.slice(0, 2)].map(x => x[0]));
   day.upd = now.iso;
   day.closed = !regular;
   if (dry) return { 시험: "저장하지 않음", 시각: now.hm, 상태: state, 입장: cur.filter(x => stageOf(x[1]) && x[2] >= RULE.min_dv).length, 대형: bigCur.slice(0, 8), 급등: cur.slice(0, 8), 기록: day.log.slice(-5) };
