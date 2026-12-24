@@ -49,8 +49,8 @@ function pace(date, hm) {
   return b === a ? y : x + (y - x) * (m - a) / (b - a);
 }
 
-async function fetchRows(pc) {
-  const seen = new Map(), big = new Map();
+async function fetchRows(now) {
+  const seen = new Map(), big = new Map(), at = new Map();
   let state = null, lastTime = 0;
   const todo = LISTS.map(id => [id, 0]);
   for (const [id, from] of todo) {
@@ -70,9 +70,18 @@ async function fetchRows(pc) {
       seen.set(x.symbol, [x.symbol, x.shortName || x.longName || x.symbol, +ch.toFixed(2),
         Math.round(x.regularMarketPrice * x.regularMarketVolume), +hi.toFixed(2)]);
       const row = seen.get(x.symbol), avg = x.averageDailyVolume3Month;
-      row.push(avg ? +(x.regularMarketVolume / (avg * pc)).toFixed(2) : null);  // 평소 대비 거래량
+      row.push(avg ? x.regularMarketVolume / avg : null);
+      at.set(x.symbol, x.regularMarketTime || 0);
       if (x.marketCap >= BIG.min_cap && avg && !SKIP.has(x.symbol)) big.set(x.symbol, row);
     }
+  }
+  // 장이 막 열렸을 때는 아직 첫 거래가 안 잡힌 종목이 전날 값으로 나옴 → 가장 새 시세와 같은 날짜의 것만 씀
+  const last = nyNow(lastTime * 1000), [h, mi] = last.hm.split(":").map(Number);
+  const dayStart = lastTime - (h * 60 + mi + 1) * 60;
+  const pc = last.date === now.date ? pace(now.date, now.hm) : 1;  // 오늘 거래가 아직 없으면 지난 거래일 하루 치와 비교
+  for (const [t, row] of seen) {
+    if (at.get(t) < dayStart) { seen.delete(t); big.delete(t); }
+    else if (row[5] != null) row[5] = +(row[5] / pc).toFixed(2);  // 평소 대비 거래량
   }
   return { rows: [...seen.values()], big: [...big.values()], state, lastTime };
 }
@@ -251,7 +260,7 @@ const topOf = (cur, big) => [...big.slice(0, 5), ...ranked(cur).slice(0, 5)].map
 
 async function run(env, force = false, dry = false) {
   const now = nyNow();
-  const { rows, big, state, lastTime } = await fetchRows(pace(now.date, now.hm));
+  const { rows, big, state, lastTime } = await fetchRows(now);
   const fresh = lastTime && nyNow(lastTime * 1000).date === now.date;  // 오늘 거래된 값인지 (휴장일 걸러냄)
   const key = `day:${now.date}`;
   const old = unpack(await env.LIVE.get(key));

@@ -57,6 +57,13 @@ def stage_of(ch: float, r: dict) -> int:
     return s
 
 
+def _today(quotes: list) -> list:
+    """장이 막 열렸을 때 전날 값으로 남아 있는 종목을 뺌 (가장 새 시세와 같은 날짜의 것만)."""
+    day = lambda x: datetime.fromtimestamp(x.get("regularMarketTime") or 0, NY).date()
+    last = max(map(day, quotes), default=None)
+    return [x for x in quotes if day(x) == last]
+
+
 def fetch(r: dict, now: datetime) -> list:
     """야후에서 지금 많이 오른 미국 주식(ETF 빼고). [(티커, 이름, 상승률, 거래대금, 고가 기준 상승률, 평소 대비 거래량)]"""
     import yfinance as yf
@@ -65,7 +72,7 @@ def fetch(r: dict, now: datetime) -> list:
                   Q("gt", ["intradayprice", r["min_price"]]), Q("gt", ["dayvolume", 200000])])
     res = yf.screen(q, sortField="dayvolume", sortAsc=False, size=250)
     out = []
-    for x in res.get("quotes", []):
+    for x in _today(res.get("quotes", [])):
         if x.get("quoteType") != "EQUITY" or not x.get("regularMarketPrice") or not x.get("regularMarketVolume"):
             continue
         p, prev = x["regularMarketPrice"], x.get("regularMarketPreviousClose")
@@ -105,7 +112,7 @@ def fetch_big(now: datetime) -> list:
     """야후 '많이 오른 종목'(시총 20억 달러 이상, +3% 이상) 목록에서 대형주만."""
     import yfinance as yf
     out = []
-    for x in yf.screen("day_gainers", count=250).get("quotes", []):
+    for x in _today(yf.screen("day_gainers", count=250).get("quotes", [])):
         if x.get("quoteType") == "EQUITY" and x.get("regularMarketPrice") and x.get("regularMarketVolume"):
             r = big_row(x["symbol"], x.get("shortName") or x["symbol"], x["regularMarketPrice"], x.get("regularMarketPreviousClose"),
                         x["regularMarketVolume"], x.get("regularMarketDayHigh"), x.get("marketCap"),
