@@ -89,10 +89,8 @@ def fetch(r: dict, now: datetime) -> list:
 
 def pace(now: datetime) -> float:
     """지금까지 보통 하루 거래량의 몇 %가 거래됐을 시각인지 (0~1)."""
-    m = (now.hour - 9) * 60 + now.minute - 30
-    if m >= 390 or (m >= 210 and now.date().isoformat() in HALF):
-        return 1.0
-    m = max(0, m)
+    end = 210 if now.date().isoformat() in HALF else 390  # 일찍 끝나는 날은 보통 날 오후 1시까지의 거래량과 비교
+    m = min(end, max(0, (now.hour - 9) * 60 + now.minute - 30))
     for (a, x), (b, y) in zip(PACE, PACE[1:]):
         if m <= b:
             return x + (y - x) * (m - a) / (b - a)

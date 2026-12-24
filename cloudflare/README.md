@@ -20,7 +20,7 @@
 1. GitHub에서 `cloudflare/worker.js`를 열고 복사 단추(Copy raw file)로 전체 복사
 2. dash.cloudflare.com → Workers & Pages → `live-leaders` → Edit code
 3. 원래 있던 코드를 모두 지우고 붙여 넣은 뒤 Deploy
-4. 워커 주소 뒤에 `/test`를 붙여 열어서 `대형`과 `급등`이 둘 다 보이면 끝. 지금까지 쌓인 기록은 그대로 남아요
+4. 워커 주소 뒤에 `/test`를 붙여 열어서 맨 앞의 `버전`이 새 코드의 `VER`와 같으면 끝. 지금까지 쌓인 기록은 그대로 남아요
 
 ## 확인
 - `주소/index.json`: 모은 날짜 목록

@@ -9,6 +9,7 @@
 // 규칙(입장·단계·확정 기준)은 아래 RULE. 파이썬 쪽 briefing/live.py와 같은 형식의 자료를 만듦.
 // 키나 비밀번호는 쓰지 않음 (야후 공개 목록만 읽음).
 
+const VER = "12-24 조기 마감";  // /test 맨 앞에 보임 (붙여 넣은 코드가 새것인지 확인용)
 const RULE = {
   min_change: 8, min_dv: 100e6, min_price: 2,
   stages: [[8, "포착"], [10, "상승"], [15, "강세"], [20, "급등"]],
@@ -43,8 +44,8 @@ function nyNow(ms = Date.now()) {
 }
 
 function pace(date, hm) {
-  const [h, mi] = hm.split(":").map(Number), m = Math.max(0, (h - 9) * 60 + mi - 30);
-  if (m >= 390 || (m >= 210 && HALF.includes(date))) return 1;
+  const [h, mi] = hm.split(":").map(Number), end = HALF.includes(date) ? 210 : 390;  // 일찍 끝나는 날은 보통 날 오후 1시까지의 거래량과 비교
+  const m = Math.min(end, Math.max(0, (h - 9) * 60 + mi - 30));
   const i = PACE.findIndex(x => m <= x[0]), [b, y] = PACE[i], [a, x] = PACE[i - 1] || [0, y];
   return b === a ? y : x + (y - x) * (m - a) / (b - a);
 }
@@ -292,7 +293,7 @@ async function run(env, force = false, dry = false) {
   await addWhy(day, now, now.hm, topOf(cur, bigCur));
   day.upd = now.iso;
   day.closed = !regular;
-  if (dry) return { 시험: "저장하지 않음", 시각: now.hm, 상태: state, 입장: cur.filter(x => stageOf(x[1]) && x[2] >= RULE.min_dv).length, 대형: bigCur.slice(0, 8), 급등: cur.slice(0, 8), 이유: day.why, 기록: day.log.slice(-5) };
+  if (dry) return { 버전: VER, 시험: "저장하지 않음", 시각: now.hm, 상태: state, 입장: cur.filter(x => stageOf(x[1]) && x[2] >= RULE.min_dv).length, 대형: bigCur.slice(0, 8), 급등: cur.slice(0, 8), 이유: day.why, 기록: day.log.slice(-5) };
   await env.LIVE.put(key, pack(day, addSnap(old ? old.snaps : "", now.hm, cur), addSnap(old ? old.big : "", now.hm, bigCur)), { expirationTtl: 60 * 60 * 24 * 90 });  // 90일 보관
   const idx = (await env.LIVE.get("index", "json")) || { dates: [] };
   if (!idx.dates.includes(now.date) || idx.closed !== day.closed) {
