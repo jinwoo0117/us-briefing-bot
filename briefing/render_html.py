@@ -18,7 +18,7 @@ from .calendar_events import HOLIDAYS
 from .glossary import CATEGORIES, all_terms
 from .screener import SCREENS
 from .styles import CSS
-from .render_extra import CSS_EXTRA, emove_card, macro_board, panel_weekly
+from .render_extra import CSS_EXTRA, emove_card, fedspeak_card, macro_board, panel_weekly
 from .util import DISCLAIMER, KST
 
 GL = all_terms()
@@ -804,7 +804,7 @@ def panel_news(d):
 
 
 def panel_fed(d):
-    """경제·연준: 경제지표 예상치 + 앞으로 7일 발표 일정 | 최근 경제지표(FRED) + 연준 발표·연설."""
+    """경제·연준: 금리·달러 그림판, 연준 인사 발언, 경제지표 예상치 + 앞으로 7일 발표 일정 | 최근 경제지표(FRED) + 연준 발표·연설."""
     st = d.get("story") or {}
     fed = []
     for f in st.get("fed", []):
@@ -816,7 +816,7 @@ def panel_fed(d):
                   "CPIAUCSL": "CPI (소비자물가지수)", "UNRATE": "실업률", "ICSA": "신규 실업수당 청구건수"}
     fr = "".join(f'<tr><td>{T(r["name"], fred_terms.get(r.get("id")))}</td><td class="r"><b>{num(r["value"])}</b></td>'
                  f'<td class="r sm">{num(r["prev"])}</td><td class="r sm" style="white-space:nowrap">FRED<br>{e(str(r["date"])[5:])}</td></tr>' for r in d.get("fred", []))
-    return (macro_board(d) + '<div class="split2"><div>' + econ_fc_card(d) +
+    return (macro_board(d) + fedspeak_card(d) + '<div class="split2"><div>' + econ_fc_card(d) +
             f'<div class="card"><h2>앞으로 7일 발표 일정</h2>{cal or none_or_fail(d, "발표 일정", "큰 지표 발표가 없어요.")}'
             f'<p class="note">{T("FOMC", "FOMC (연방공개시장위원회)")} 일정은 <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">연준 공식 달력</a>에서 확인하세요. '
             '더 자세한 경제 일정: <a href="https://www.econoday.com" target="_blank" rel="noopener">econoday</a></p></div></div><div>'
@@ -1380,7 +1380,7 @@ SCREEN_INFO = {
     "filings": ("SEC 공시: 8-K·대량 보유·자사주 등", "공시 sec 8-k 13d 자사주"),
     "calendar": ("실적·경제지표·FOMC·휴장일 달력", "일정 달력 캘린더 휴장일 fomc"),
     "earnings": ("실적 결과·서프라이즈·옵션 예상 변동폭", "실적 어닝 eps 서프라이즈 예상 변동폭"),
-    "fed": ("금리 곡선·경제지표 예상치·연준 일정", "경제 연준 금리 cpi 고용 fomc 지표 예상치 국채"),
+    "fed": ("금리 곡선·연준 인사 발언·경제지표 예상치", "연준 인사 발언 연은 총재 의장 매파 비둘기파 경제 연준 금리 cpi 고용 fomc 지표 예상치 국채"),
     "portfolio": ("내 종목 수익·비중·리밸런싱·상관관계", "포트폴리오 보유 리밸런싱 상관관계 내 종목"),
     "etf": ("ETF 적립식으로 넣으면 얼마가 될까", "etf 적립식 dca 백테스트 예상"),
     "dividend": ("내 배당금 달력과 월별 배당 계산", "배당 배당금 커버드콜 리츠"),

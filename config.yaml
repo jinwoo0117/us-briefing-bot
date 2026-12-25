@@ -384,6 +384,35 @@ news_feeds:
   - {name: "인베스팅닷컴", url: "https://www.investing.com/rss/news_25.rss"}
   - {name: "시킹알파 마켓", url: "https://seekingalpha.com/market_currents.xml"}
 
+# 연준 인사 발언 (경제·연준 화면). 사람이 바뀌면 여기만 고치면 됨 (2026-12-25 연준 공식 명단 기준)
+# en: 기사 제목에서 찾을 영어 성, group: board=연준 이사 / bank=지역 연은 총재, vote: 금리 결정에 투표하는 해 (이사와 뉴욕은 항상)
+fed_officials:
+  - {en: Warsh, ko: "케빈 워시", role: "연준 의장", group: board}
+  - {en: Jefferson, ko: "필립 제퍼슨", role: "연준 부의장", group: board}
+  - {en: Bowman, ko: "미셸 보먼", role: "연준 부의장 (은행 감독)", group: board}
+  - {en: Waller, ko: "크리스토퍼 월러", role: "연준 이사", group: board}
+  - {en: Cook, ko: "리사 쿡", role: "연준 이사", group: board}
+  - {en: Barr, ko: "마이클 바", role: "연준 이사", group: board}
+  - {en: Powell, ko: "제롬 파월", role: "연준 이사 (전 의장)", group: board}
+  - {en: Williams, ko: "존 윌리엄스", role: "뉴욕 연은 총재", group: bank, vote: always}
+  - {en: Goolsbee, ko: "오스턴 굴스비", role: "시카고 연은 총재", group: bank, vote: [2027]}
+  - {en: Barkin, ko: "토머스 바킨", role: "리치먼드 연은 총재", group: bank, vote: [2027]}
+  - {en: Daly, ko: "메리 데일리", role: "샌프란시스코 연은 총재", group: bank, vote: [2027]}
+  - {en: Venable, ko: "셰릴 베너블", role: "애틀랜타 연은 총재 대행", group: bank}  # 새 총재가 정해지면 이름을 바꾸고 vote: [2027]
+  - {en: Musalem, ko: "알베르토 무살렘", role: "세인트루이스 연은 총재", group: bank, vote: [2027, 2028]}  # 2027은 애틀랜타 새 총재가 정해질 때까지 대신 투표. 정해지면 2027을 빼기
+  - {en: Hammack, ko: "베스 해맥", role: "클리블랜드 연은 총재", group: bank, vote: [2026, 2028]}
+  - {en: Kashkari, ko: "닐 카시카리", role: "미니애폴리스 연은 총재", group: bank, vote: [2026]}
+  - {en: Logan, ko: "로리 로건", role: "댈러스 연은 총재", group: bank, vote: [2026]}
+  - {en: Paulson, ko: "애나 폴슨", role: "필라델피아 연은 총재", group: bank, vote: [2026]}
+  - {en: Collins, ko: "수전 콜린스", role: "보스턴 연은 총재", group: bank, vote: [2028]}
+  - {en: Schmid, ko: "제프리 슈미드", role: "캔자스시티 연은 총재", group: bank, vote: [2028]}
+# official: true = 연설문 원문 목록. 나머지는 중앙은행 뉴스. 위 news_feeds의 뉴스 제목도 함께 봄
+fed_speak_feeds:
+  - {name: "연준 연설문", url: "https://www.federalreserve.gov/feeds/speeches_and_testimony.xml", official: true}
+  - {name: "댈러스 연은 연설문", url: "https://www.dallasfed.org/rss/speeches", official: true}
+  - {name: "인베스팅라이브", url: "https://investinglive.com/feed/centralbank"}
+  - {name: "FX스트리트", url: "https://www.fxstreet.com/rss/news"}
+
 # AI 요약에 쓸 Gemini 모델 (앞에서부터 차례로 시도)
 gemini_models: ["gemini-flash-latest", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 # 회사 소개처럼 양이 많은 일은 가벼운 모델부터 써서 시장 요약에 쓸 무료 한도를 남겨 둠

@@ -1,4 +1,4 @@
-"""2026-12-20 추가 화면: 주간 리포트(panel_weekly), 금리·달러 그림판(macro_board), 실적 예상 변동폭(emove_card).
+"""2026-12-20 추가 화면: 주간 리포트(panel_weekly), 금리·달러 그림판(macro_board), 실적 예상 변동폭(emove_card), 연준 인사 발언(fedspeak_card).
 render_html.py가 불러 씀. 모양은 아래 CSS_EXTRA."""
 import html
 from datetime import date
@@ -268,6 +268,46 @@ def macro_board(d) -> str:
             f'<div class="mb-g{" one" if not (left and right) else ""}">{left}{right}</div></section>')
 
 
+# ── 연준 인사 발언 ─────────────────────────
+STANCE = {"up": "더 올리자", "wait": "지켜보자", "down": "내리자", "none": "금리 언급 없음"}
+
+
+def fedspeak_card(d) -> str:
+    """위: 사람마다 가장 최근 발언의 금리 방향(세 칸). 아래: 발언 목록 (전체·이사·연은 총재·투표권으로 거르기)."""
+    fs = d.get("fedspeak") or {}
+    items = fs.get("items") or []
+    head = '<section class="card fs" data-f="all"><h2>연준 인사 발언 <span>이사·지역 연은 총재</span></h2>'
+    if not items:
+        bad = "연준 인사 발언" in (d.get("failed") or [])
+        return head + f'<p class="empty">{"수집 실패: 자료를 가져오지 못했어요. 다음 실행 때 다시 받아요." if bad else "아직 모인 발언이 없어요."}</p></section>'
+    latest = {}
+    for x in items:
+        if x.get("stance") in ("up", "wait", "down"):
+            latest.setdefault(x["who"], x)
+    cols = ""
+    for k in ("up", "wait", "down"):
+        ps = [x for x in latest.values() if x["stance"] == k]
+        chips = "".join(f'<span class="fs-p{" v" if x["v"] else ""}"><b>{e(x["n"].split()[-1])}</b>{e(x["role"].split(" 연은")[0].split(" (")[0])}</span>' for x in ps)
+        cols += f'<div class="fs-c {k}"><div class="fs-ch">{STANCE[k]} <b>{len(ps)}명</b></div><div class="fs-ps">{chips or "<em>없음</em>"}</div></div>'
+    meet = f'{_md(fs["meet"])} 회의 투표권' if fs.get("meet") else "투표권"
+    rows = []
+    for i, x in enumerate(items):
+        st = x.get("stance")
+        tag = f'<span class="fs-s {st}">{STANCE[st]}</span>' if st in STANCE else ""
+        rows.append(f'<li class="{x["g"]}{" v" if x["v"] else ""}{" x" if i >= 6 else ""}"><div class="fs-w"><b>{e(x["n"])}</b><span>{e(x["role"])}</span></div>'
+                    f'<div class="fs-t"><p>{e(x["ko"])}</p><div class="fs-m">{tag}<span>{e(_md(x["d"]))}</span>'
+                    f'<a href="{e(x["link"])}" target="_blank" rel="noopener">{e(x["src"])} ›</a></div></div></li>')
+    js = ("const c=this.closest('.fs');c.dataset.f=event.target.dataset.fs;c.dataset.all=1;"
+          "this.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===event.target))")
+    seg = "".join(f'<button data-fs="{k}" aria-pressed="{str(k == "all").lower()}">{t}</button>'
+                  for k, t in (("all", "전체"), ("board", "연준 이사"), ("bank", "연은 총재"), ("v", "투표권")))
+    more = f'<button class="fs-more" onclick="this.closest(\'.fs\').dataset.all=1">지난 발언 {len(items) - 6}개 더 보기</button>' if len(items) > 6 else ""
+    return (head + (f'<p class="fs-say">사람마다 가장 최근에 한 말로 나눈 금리 방향이에요. <i class="fs-dot"></i> {meet}이 있는 사람</p><div class="fs-cs">{cols}</div>' if latest else "")
+            + f'<div class="seg fs-seg" onclick="if(event.target.dataset.fs){{{js}}}">{seg}</div><ul class="fs-l">{"".join(rows)}</ul>{more}'
+            '<p class="note">연준 연설문과 뉴스에 나온 말을 AI가 짧게 옮기고 금리 방향을 나눴어요. 짧게 줄이면서 뜻이 달라질 수 있으니 중요한 말은 원문을 확인하세요. '
+            '금리 결정 회의에서는 연준 이사와 뉴욕 연은 총재가 항상, 나머지 연은 총재는 해마다 돌아가며 투표해요.</p></section>')
+
+
 # ── 실적: 옵션이 예상한 움직임 vs 실제 ─────────────
 def emove_card(d) -> str:
     """다가오는 발표: 카드마다 '옵션이 보는 하루 움직임 ±%'와 그만큼의 주가 범위.
@@ -320,6 +360,23 @@ def emove_card(d) -> str:
 
 
 CSS_EXTRA = """
+/* 연준 인사 발언 (2026-12-25) */
+.fs-say{margin:0 0 10px;font-size:13.5px;color:var(--ink2)}.fs-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:1px}
+.fs-cs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.fs-c{background:var(--sunk);border-radius:14px;padding:12px 14px}.fs-ch{font-size:14px;font-weight:700;margin-bottom:8px}
+.fs-c.up .fs-ch{color:var(--up-text)}.fs-c.down .fs-ch{color:var(--down-text)}
+.fs-ps{display:flex;flex-wrap:wrap;gap:6px}.fs-ps em{font-style:normal;font-size:13px;color:var(--ink2)}
+.fs-p{background:var(--surface);border-radius:10px;padding:5px 10px;font-size:12px;color:var(--ink2);white-space:nowrap}.fs-p b{color:var(--ink);font-size:13.5px;margin-right:5px}
+.fs-p.v::before,.fs-l li.v .fs-w b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);vertical-align:1px}
+.fs-p.v::before{margin-right:6px}.fs-l li.v .fs-w b::after{margin-left:6px}
+.fs-seg{margin:0 0 4px}
+.fs-l{list-style:none;margin:0;padding:0}.fs-l li{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 18px;padding:13px 0;border-bottom:1px solid var(--line)}
+.fs-w b{display:block;font-size:15px}.fs-w span{font-size:12.5px;color:var(--ink2)}
+.fs-t p{margin:0;font-size:15px;line-height:1.55;word-break:keep-all}.fs-m{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:5px;font-size:12.5px;color:var(--ink2)}
+.fs-s{font-weight:700;border-radius:6px;padding:1px 7px;background:var(--sunk);color:var(--ink2)}.fs-s.up{background:var(--up-soft);color:var(--up-text)}.fs-s.down{background:var(--down-soft);color:var(--down-text)}
+.fs:not([data-all]) .fs-l .x,.fs[data-f=board] .fs-l .bank,.fs[data-f=bank] .fs-l .board,.fs[data-f=v] .fs-l li:not(.v),.fs[data-all] .fs-more{display:none}
+.fs-more{display:block;width:100%;margin-top:12px;border:0;border-radius:12px;background:var(--sunk);padding:11px;font-weight:700;font-size:14px;cursor:pointer}
+@media (max-width:760px){.fs-cs{grid-template-columns:minmax(0,1fr);gap:8px}.fs-l li{grid-template-columns:minmax(0,1fr)}.fs-w b{display:inline;margin-right:6px}.fs-seg{display:flex}.fs-seg button{flex:1;padding:8px 2px;white-space:nowrap;font-size:13.5px}}
 /* 주간 리포트 (2026-12-20) */
 .wk-hero{background:linear-gradient(135deg,#101828 0%,#1d2939 60%,#243b53 100%);color:#fff;border-radius:20px;padding:22px 22px 18px;margin:12px 0;box-shadow:0 10px 30px rgba(16,24,40,.18)}
 .wk-hero h2{margin:4px 0 0;font-size:24px;font-weight:800;letter-spacing:-.02em;color:#fff}
