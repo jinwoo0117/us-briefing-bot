@@ -300,38 +300,52 @@ def _dot_svg(ds, rate) -> str:
     return "".join(o) + "</svg>"
 
 
-def _fs_hero(fs, latest) -> str:
+def _fs_headline(by) -> tuple[str, str]:
+    """그날 집계에 맞는 한 줄 제목과 설명."""
+    n = {k: len(v) for k, v in by.items()}
+    tot, top = sum(n.values()), max(n.values())
+    lead = [k for k in n if n[k] == top]
+    if len(lead) > 1:
+        return "금리, 의견이 갈린다", f"최근 발언한 {tot}명 가운데 " + ", ".join(f"{STANCE[k]} {n[k]}명" for k in lead) + "으로 같아요."
+    k = lead[0]
+    if top == tot:
+        return f"금리, 모두 {STANCE[k]}고 한다", f"최근 발언한 {tot}명이 모두 같은 쪽이에요."
+    side = {"up": "추가 인상", "wait": "지켜보자는", "down": "인하"}[k]
+    return f"금리, {STANCE[k]}는 쪽이 많다", f"최근 발언한 {tot}명 가운데 {top}명이 {side} 쪽이에요."
+
+
+def _fs_top(fs, latest) -> str:
+    """기준금리·다음 회의·연준 전망 숫자 + 한 줄 제목과 누가 어느 쪽인지 + 점도표."""
     facts = []
-    r = fs.get("rate") or []
+    r, ds = fs.get("rate") or [], fs.get("dots") or []
     if r:
-        facts.append(("지금 기준금리", f'{r[0]:.2f}~{r[1]:.2f}<small>%</small>', ""))
+        facts.append(("지금 기준금리", f'{r[0]:.2f}~{r[1]:.2f}<small>%</small>', f'{_md(fs["prev"])} 회의에서 결정' if fs.get("prev") else ""))
     if fs.get("meet"):
         n = fs["left"]
         facts.append(("다음 금리 결정", e(_md(fs["meet"])), f"{n}일 남음" if n else "오늘"))
-    ds = fs.get("dots") or []
     if ds and r:
         hikes = round((ds[0]["med"] - sum(r) / 2) / .25)
         facts.append((f'연준이 보는 {ds[0]["y"]}년 말', f'{ds[0]["med"]:.1f}<small>%</small>',
                       f'0.25%p씩 약 {abs(hikes)}번 {"인상" if hikes > 0 else "인하"}' if hikes else "지금과 비슷"))
     fh = "".join(f'<div><span>{a}</span><b>{b}</b><em>{c}</em></div>' for a, b, c in facts)
-    left = ""
+    left = right = ""
     if latest:
         by = {k: [x for x in latest.values() if x["stance"] == k] for k in ("up", "wait", "down")}
+        h, sub = _fs_headline(by)
         bar = "".join(f'<i class="{k}" style="flex:{len(v)}"></i>' for k, v in by.items() if v)
-        lanes = "".join(f'<div class="fs-ln {k}"><div class="fs-lh"><span>{STANCE[k]}</span><b>{len(v)}</b></div><div class="fs-ps">'
-                        + ("".join(f'<span class="fs-p{" v" if x["v"] else ""}"><b>{e(x["n"].split()[-1])}</b>{e(_place(x))}</span>' for x in v) or '<em>아직 없어요</em>')
-                        + '</div></div>' for k, v in by.items())
-        left = f'<div><h3>누가 어느 쪽인가 <span><i class="fs-dot"></i>다음 회의 투표권</span></h3><div class="fs-bar">{bar}</div>{lanes}</div>'
-    right = ""
+        lanes = "".join(f'<div class="fs-ln {k}"><div class="fs-lh"><b>{len(v)}</b><span>{STANCE[k]}</span></div><div class="fs-ps">'
+                        + ("".join(f'<span{" class=v" if x["v"] else ""}><b>{e(x["n"].split()[-1])}</b>{e(_place(x))}</span>' for x in v) or "<em>아직 없어요</em>")
+                        + "</div></div>" for k, v in by.items())
+        left = f'<div><p class="fs-hl">{h}</p><p class="fs-sub">{sub}</p><div class="fs-bar">{bar}</div>{lanes}<p class="fs-lg"><span><i class="gd"></i>다음 회의 투표권</span></p></div>'
     if ds:
-        right = (f'<div><h3>점도표 <span>{e(_md(fs["dots_meet"]))} 회의 · 점 하나가 참가자 한 명</span></h3>{_dot_svg(ds, r)}'
-                 f'<div class="fs-lg"><span><i class="md"></i>중간값</span>{"<span><i class=now></i>지금 기준금리</span>" if r else ""}</div></div>')
-    return (f'<section class="fs-hero"><div class="fs-top"><div class="fs-ti"><span>FEDSPEAK</span><h2>연준 인사 발언</h2></div>'
-            f'<div class="fs-fa">{fh}</div></div>' + (f'<div class="fs-g{"" if left and right else " one"}">{left}{right}</div>' if left or right else "") + '</section>')
+        right = (f'<div><h3>점도표 <span>{e(_md(fs["dots_meet"]))} 회의 · 점 하나가 한 명</span></h3>{_dot_svg(ds, r)}'
+                 f'<p class="fs-lg"><span><i class="md"></i>중간값</span>{"<span><i class=now></i>지금 기준금리</span>" if r else ""}</p></div>')
+    return (f'<div class="fs-top"><div class="fs-ti"><span>FEDSPEAK</span><h2>연준 인사 발언</h2></div><div class="fs-fa">{fh}</div></div>'
+            + (f'<div class="fs-g{"" if left and right else " one"}">{left}{right}</div>' if left or right else ""))
 
 
 def fedspeak_card(d) -> str:
-    """위(짙은 카드): 기준금리·다음 회의·금리 방향·점도표. 아래: 다가오는 발언과 발언 목록 (이사·연은 총재·투표권으로 거르기)."""
+    """흰 카드에 남색·금색. 위: 기준금리·다음 회의·금리 방향·점도표. 아래: 발언 목록 (이사·연은 총재·투표권으로 거르기)과 다가오는 발언."""
     fs = d.get("fedspeak") or {}
     items = fs.get("items") or []
     latest = {}
@@ -340,14 +354,13 @@ def fedspeak_card(d) -> str:
             latest.setdefault(x["who"], x)
     nx = "".join(f'<div class="fs-n{" v" if x["v"] else ""}"><span>{e(_md(x["d"]))}</span><b>{e(x["n"])}</b><em>{e(_place(x))} · {e(x["what"])}{" · " + e(x["time"]) if x.get("time") else ""}</em></div>'
                  for x in (fs.get("next") or [])[:8])
-    nxt = '<h3>다가오는 발언</h3>' + (f'<div class="fs-ns">{nx}</div>' if nx else '<p class="empty">아직 잡힌 일정이 없어요. 새 일정이 나오면 여기에 보여요.</p>')
+    nxt = '<div class="fs-nx"><h3>다가오는 발언</h3>' + (f'<div class="fs-ns">{nx}</div>' if nx else '<p class="empty">아직 잡힌 일정이 없어요. 새 일정이 나오면 여기에 보여요.</p>') + '</div>'
     rows = []
     for i, x in enumerate(items):
         st = x.get("stance")
         tag = f'<span class="fs-s {st}">{STANCE[st]}</span>' if st in STANCE else ""
-        rows.append(f'<li class="{x["g"]}{" v" if x["v"] else ""}{" x" if i >= 6 else ""}"><span class="fs-a {st or "none"}">{e(x["n"].split()[-1][0])}</span>'
-                    f'<div class="fs-w"><b>{e(x["n"])}</b><span>{e(x["role"])}</span></div><p>{e(x["ko"])}</p>'
-                    f'<div class="fs-m">{tag}<span>{e(_md(x["d"]))}</span><a href="{e(x["link"])}" target="_blank" rel="noopener">{e(x["src"])} ›</a></div></li>')
+        rows.append(f'<li class="{x["g"]}{" v" if x["v"] else ""}{" x" if i >= 6 else ""}"><div class="fs-w"><b>{e(x["n"])}</b><span>{e(x["role"])}</span></div><div><p>{e(x["ko"])}</p>'
+                    f'<div class="fs-m">{tag}<span>{e(_md(x["d"]))}</span><a href="{e(x["link"])}" target="_blank" rel="noopener">{e(x["src"])} ›</a></div></div></li>')
     js = ("const c=this.closest('.fs');c.dataset.f=event.target.dataset.fs;c.dataset.all=1;"
           "this.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===event.target))")
     seg = "".join(f'<button data-fs="{k}" aria-pressed="{str(k == "all").lower()}">{t}</button>'
@@ -357,8 +370,8 @@ def fedspeak_card(d) -> str:
         body = f'<div class="fs-h"><h3>최근 발언</h3><div class="seg fs-seg" onclick="if(event.target.dataset.fs){{{js}}}">{seg}</div></div><ul class="fs-l">{"".join(rows)}</ul>{more}'
     else:
         bad = "연준 인사 발언" in (d.get("failed") or [])
-        body = f'<h3>최근 발언</h3><p class="empty">{"수집 실패: 자료를 가져오지 못했어요. 다음 실행 때 다시 받아요." if bad else "아직 모인 발언이 없어요."}</p>'
-    return (_fs_hero(fs, latest) + f'<section class="card fs" data-f="all">{body}{nxt}'
+        body = f'<div class="fs-h"><h3>최근 발언</h3></div><p class="empty">{"수집 실패: 자료를 가져오지 못했어요. 다음 실행 때 다시 받아요." if bad else "아직 모인 발언이 없어요."}</p>'
+    return (f'<section class="card fs" data-f="all">{_fs_top(fs, latest)}{body}{nxt}'
             '<p class="note">연준 연설문과 뉴스에 나온 말을 AI가 짧게 옮기고 금리 방향을 나눴어요. 짧게 줄이면서 뜻이 달라질 수 있으니 중요한 말은 원문을 확인하세요. '
             '금색 점은 다음 회의에서 투표하는 사람이에요. 연준 이사와 뉴욕 연은 총재는 항상, 나머지 연은 총재는 해마다 돌아가며 투표해요. '
             '점도표는 연준 참가자들이 각자 적정하다고 본 연말 금리예요. 약속이 아니라 전망이고, 3·6·9·12월 회의 때 바뀌어요. 이름은 공개되지 않아요. '
@@ -417,39 +430,34 @@ def emove_card(d) -> str:
 
 
 CSS_EXTRA = """
-/* 연준 인사 발언 (2026-12-25) */
-.fs-hero{color:#eef1f6;border-radius:22px;padding:28px 30px 24px;margin:0 0 12px;background:radial-gradient(60% 80% at 88% 0%,#26334d 0%,rgba(38,51,77,0) 100%),linear-gradient(160deg,#141b29 0%,#0c111b 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 18px 40px -22px rgba(12,17,27,.6)}
-.fs-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px 40px;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid rgba(255,255,255,.1)}
-.fs-ti span{font-size:11.5px;font-weight:700;letter-spacing:.2em;color:#d9bd84}.fs-ti h2{margin:4px 0 0;font-size:27px;font-weight:800;letter-spacing:-.03em;color:#fff}
-.fs-fa{display:flex}.fs-fa>div{padding:0 26px;border-left:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column}.fs-fa>div:last-child{padding-right:0}.fs-fa>div:first-child{padding-left:0;border-left:0}
-.fs-fa span{font-size:12.5px;color:#9dabc0}.fs-fa b{font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.4;white-space:nowrap}.fs-fa small{font-size:14px;margin-left:1px;color:#c4cede}.fs-fa em{font-style:normal;font-size:12.5px;color:#d9bd84;min-height:1.6em}
-.fs-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 48px;padding-top:20px}.fs-g.one{grid-template-columns:minmax(0,1fr)}
-.fs-g h3{margin:0 0 14px;font-size:15px;font-weight:700;color:#fff;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.fs-g h3 span{font-size:12.5px;font-weight:500;color:#9dabc0}
-.fs-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#d9bd84;margin-right:6px;vertical-align:1px}
-.fs-bar{display:flex;gap:3px;height:6px;margin-bottom:6px}.fs-bar i{border-radius:3px}.fs-bar .up{background:#ff8a97}.fs-bar .wait{background:#8f9db3}.fs-bar .down{background:#7fa8ff}
-.fs-ln{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:15px 0;border-bottom:1px solid rgba(255,255,255,.08)}.fs-ln:last-child{border-bottom:0}
-.fs-lh span{display:block;font-size:13px;font-weight:600}.fs-lh b{font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.03em}.up .fs-lh{color:#ff9aa5}.wait .fs-lh{color:#c4cede}.down .fs-lh{color:#8fb2ff}
-.fs-ps{display:flex;flex-wrap:wrap;gap:7px;align-content:center}.fs-ps em{font-style:normal;font-size:13px;color:#8593a8}
-.fs-p{border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 12px;font-size:12px;color:#9dabc0;white-space:nowrap}.fs-p b{color:#fff;font-size:13.5px;font-weight:650;margin-right:6px}
-.fs-p.v::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#d9bd84;margin-right:7px;vertical-align:2px}
-.fs-dp{display:block;width:100%;max-width:560px}.fs-dp circle{fill:#dfe6f1}.fs-dp .gl{stroke:rgba(255,255,255,.08)}.fs-dp .gt{font-size:11px;fill:#8593a8}.fs-dp .yt{font-size:12px;fill:#c4cede;font-weight:600}.fs-dp .md{stroke:#d9bd84;stroke-width:1.6}.fs-dp .now{fill:rgba(127,168,255,.16)}
-.fs-lg{display:flex;gap:16px;font-size:12px;color:#9dabc0;margin-top:4px}.fs-lg span{display:inline-flex;align-items:center;gap:6px}.fs-lg .md{width:16px;height:2px;background:#d9bd84}.fs-lg .now{width:16px;height:9px;border-radius:2px;background:rgba(127,168,255,.35)}
-.fs{padding:22px 30px}.fs h3{font-size:16px;margin:22px 0 8px}.fs-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.fs-h h3{margin:0}.fs-seg{margin:0}
-.fs-l{list-style:none;margin:6px 0 0;padding:0}
-.fs-l li{display:grid;grid-template-columns:44px 170px minmax(0,1fr);grid-template-areas:"a w p" "a w m";column-gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
-.fs-a{grid-area:a;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:700;background:var(--sunk);color:var(--ink2)}.fs-a.up{background:var(--up-soft);color:var(--up-text)}.fs-a.down{background:var(--down-soft);color:var(--down-text)}
-.fs-w{grid-area:w}.fs-w b{display:block;font-size:15px;font-weight:700}.fs-w span{font-size:12.5px;color:var(--ink2)}
-.fs-l li.v .fs-w b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#c9a55c;margin-left:6px;vertical-align:1px}
-.fs-l p{grid-area:p;margin:0;font-size:16px;font-weight:500;line-height:1.6;word-break:keep-all}
-.fs-m{grid-area:m;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:7px;font-size:12.5px;color:var(--ink2)}
-.fs-s{font-weight:700;border-radius:6px;padding:1px 7px;background:var(--sunk);color:var(--ink2)}.fs-s.up{background:var(--up-soft);color:var(--up-text)}.fs-s.down{background:var(--down-soft);color:var(--down-text)}
+/* 연준 인사 발언 (2026-12-25): 흰 바탕에 남색 #16233f · 금색 #c39a4b, 금리 방향은 빨강·회색·파랑 */
+.fs{padding:0 32px 24px;border-top:4px solid #16233f;border-radius:6px 6px 18px 18px;color:#16233f}
+.fs-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px 40px;flex-wrap:wrap;padding:26px 0 22px}
+.fs-ti span{font-size:11.5px;font-weight:700;letter-spacing:.2em;color:#a07c35}.fs-ti h2{font-size:27px;letter-spacing:-.03em;margin:4px 0 0}
+.fs-fa{display:flex}.fs-fa>div{display:flex;flex-direction:column;padding:0 26px;border-left:1px solid #dfe4ec}.fs-fa>div:first-child{border:0;padding-left:0}.fs-fa>div:last-child{padding-right:0}
+.fs-fa span{font-size:12.5px;color:var(--ink2)}.fs-fa b{font-size:23px;line-height:1.4;letter-spacing:-.02em;white-space:nowrap}.fs-fa small{font-size:14px;color:var(--ink2)}.fs-fa em{font-style:normal;font-size:12.5px;color:#8f6d2a;font-weight:600}
+.fs-g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 48px;border-top:1px solid #16233f;padding-top:20px}.fs-g.one{grid-template-columns:minmax(0,1fr)}
+.fs h3{margin:0 0 14px;font-size:15.5px}.fs-g h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.fs-g h3 span{font-size:12.5px;font-weight:500;color:var(--ink2)}
+.fs-hl{margin:0;font-size:25px;font-weight:800;letter-spacing:-.04em;line-height:1.35}.fs-sub{margin:4px 0 16px;font-size:14.5px;color:var(--ink2);word-break:keep-all}
+.fs-bar{display:flex;gap:3px;height:8px;margin-bottom:4px}.fs-bar i{border-radius:1px}.fs-bar .up{background:#cf3347}.fs-bar .wait{background:#8794a8}.fs-bar .down{background:#2f66cc}
+.fs-ln{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;padding:15px 0;border-bottom:1px solid #edf0f5}.fs-ln.down{border:0}
+.fs-lh{display:flex;align-items:baseline;gap:7px}.fs-lh b{font-size:30px;line-height:1;letter-spacing:-.03em}.fs-lh span{font-size:13px;font-weight:600;white-space:nowrap}.up .fs-lh{color:#c4263b}.wait .fs-lh{color:#5d6a7f}.down .fs-lh{color:#2459b8}
+.fs-ps{display:flex;flex-wrap:wrap;gap:6px 18px}.fs-ps span{font-size:12.5px;color:var(--ink2);white-space:nowrap}.fs-ps span b{font-size:14.5px;color:#16233f;margin-right:5px}.fs-ps em{font-style:normal;font-size:13px;color:var(--ink2)}
+.fs-ps .v::before,.fs-l li.v .fs-w b::after,.fs-n.v b::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#c39a4b;vertical-align:2px}.fs-ps .v::before{margin-right:6px}.fs-l li.v .fs-w b::after,.fs-n.v b::after{margin-left:6px}
+.fs-dp{display:block;width:100%;max-width:560px}.fs-dp circle{fill:#16233f}.fs-dp .gl{stroke:#e9edf3}.fs-dp .gt{font-size:11px;fill:var(--ink2)}.fs-dp .yt{font-size:12px;fill:#16233f;font-weight:600}.fs-dp .md{stroke:#c39a4b;stroke-width:2}.fs-dp .now{fill:#f3ecdd}
+.fs-lg{display:flex;gap:16px;font-size:12px;color:var(--ink2);margin:4px 0 0}.fs-lg span{display:inline-flex;align-items:center;gap:6px}.fs-lg .gd{width:7px;height:7px;border-radius:50%;background:#c39a4b}.fs-lg .md{width:16px;height:2px;background:#c39a4b}.fs-lg .now{width:16px;height:9px;border-radius:2px;background:#eadfc6}
+.fs-h{display:flex;justify-content:space-between;align-items:center;margin-top:26px;padding-top:20px;border-top:1px solid #16233f;gap:10px;flex-wrap:wrap}.fs-h h3{margin:0}.fs-seg{margin:0}.fs .fs-seg button[aria-pressed=true]{background:#16233f}
+.fs-l{list-style:none;margin:0;padding:0}.fs-l li{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;padding:17px 0;border-bottom:1px solid #edf0f5}
+.fs-w b{display:block;font-size:15px}.fs-w span{font-size:12.5px;color:var(--ink2)}.fs-l p{margin:0;font-size:16px;font-weight:500;line-height:1.6;word-break:keep-all}
+.fs-m{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12.5px;color:var(--ink2);align-items:center}.fs-m a{color:#8f6d2a}
+.fs-s{font-weight:700;border-radius:4px;padding:0 7px;background:#eef1f5;color:#5d6a7f}.fs-s.up{background:#fdecee;color:#c4263b}.fs-s.down{background:#e8effc;color:#2459b8}
 .fs:not([data-all]) .fs-l .x,.fs[data-f=board] .fs-l .bank,.fs[data-f=bank] .fs-l .board,.fs[data-f=v] .fs-l li:not(.v),.fs[data-all] .fs-more{display:none}
-.fs-more{display:block;width:100%;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:none;padding:11px;font-weight:700;font-size:14px;cursor:pointer}
-.fs-ns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.fs-n{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;min-width:0}
-.fs-n span{font-size:12.5px;font-weight:700;color:var(--accent)}.fs-n b{font-size:15px}.fs-n em{font-style:normal;font-size:12.5px;color:var(--ink2);word-break:keep-all}
-@media (max-width:1000px){.fs-g{grid-template-columns:minmax(0,1fr)}.fs-ns{grid-template-columns:repeat(2,minmax(0,1fr))}.fs-fa{width:100%}.fs-fa>div:first-child{padding-left:0;border-left:0}}
-@media (max-width:760px){.fs-hero{padding:22px 18px 18px;border-radius:20px}.fs-ti h2{font-size:24px}.fs-fa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0}.fs-fa>div{padding:0 0 0 16px}.fs-fa>div:nth-child(odd){padding-left:0;border-left:0}.fs-fa b{font-size:20px}.fs-ln{grid-template-columns:76px minmax(0,1fr);gap:10px}.fs-lh b{font-size:26px}
-.fs{padding:18px 16px}.fs-seg{display:flex;width:100%}.fs-seg button{flex:1;padding:8px 2px;white-space:nowrap;font-size:13.5px}.fs-l li{grid-template-columns:40px minmax(0,1fr);grid-template-areas:"a w" "p p" "m m";column-gap:12px}.fs-a{width:40px;height:40px}.fs-l p{margin-top:9px}}
+.fs-more{display:block;width:100%;margin-top:16px;border:1px solid var(--line);border-radius:12px;background:none;padding:11px;font-weight:700;font-size:14px;cursor:pointer}
+.fs-nx{margin-top:22px}.fs-nx h3{margin:0 0 8px}.fs-nx .empty{margin:0;padding:0}.fs-ns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fs-n{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;min-width:0}.fs-n span{font-size:12.5px;font-weight:700;color:#8f6d2a}.fs-n b{font-size:15px}.fs-n em{font-style:normal;font-size:12.5px;color:var(--ink2);word-break:keep-all}
+@media (max-width:1000px){.fs-ns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.fs{padding:0 18px 18px}.fs-g{grid-template-columns:minmax(0,1fr)}.fs-hl{font-size:22px}.fs-fa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0;width:100%}.fs-fa>div{padding:0 0 0 16px}.fs-fa>div:nth-child(odd){border:0;padding-left:0}.fs-fa b{font-size:20px}
+.fs-l li{grid-template-columns:minmax(0,1fr);gap:6px}.fs-w b{display:inline;margin-right:6px}.fs-seg{display:flex;width:100%}.fs-seg button{flex:1;padding:8px 2px;white-space:nowrap;font-size:13.5px}}
 /* 주간 리포트 (2026-12-20) */
 .wk-hero{background:linear-gradient(135deg,#101828 0%,#1d2939 60%,#243b53 100%);color:#fff;border-radius:20px;padding:22px 22px 18px;margin:12px 0;box-shadow:0 10px 30px rgba(16,24,40,.18)}
 .wk-hero h2{margin:4px 0 0;font-size:24px;font-weight:800;letter-spacing:-.02em;color:#fff}

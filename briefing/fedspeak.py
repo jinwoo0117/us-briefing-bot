@@ -41,6 +41,11 @@ def next_meeting(today: date) -> str:
     return next((d for d, (decides, _) in sorted(FOMC.items()) if decides and d >= today.isoformat()), "")
 
 
+def last_decision(today: date) -> str:
+    """지금 기준금리를 정한 회의 날짜."""
+    return max((d for d, (decides, _) in FOMC.items() if decides and d <= today.isoformat()), default="")
+
+
 def _speech_text(url: str) -> str:
     """연설문에서 금리·물가 이야기가 있는 문단만 (없으면 앞부분)."""
     try:
@@ -253,7 +258,7 @@ def board(items: list[dict], cfg: dict, today: date, st: dict | None = None) -> 
             continue  # 12월 회의의 '올해 말'은 이미 정해진 값
         vs = sorted(float(k) for k, n in c.items() for _ in range(n))
         dd.append({"y": y, "c": sorted((float(k), n) for k, n in c.items()), "med": (vs[(len(vs) - 1) // 2] + vs[len(vs) // 2]) / 2, "n": len(vs)})
-    return {"meet": meet, "left": (date.fromisoformat(meet) - today).days if meet else None, "rate": st.get("rate") or [],
+    return {"meet": meet, "prev": last_decision(today), "left": (date.fromisoformat(meet) - today).days if meet else None, "rate": st.get("rate") or [],
             "dots": dd, "dots_meet": dp.get("meet", ""),
             "next": [full(x, ("d", "time", "what")) for x in st.get("next") or [] if x["who"] in off and x["d"] >= today.isoformat()],
             "items": [full(x, ("who", "d", "ko", "stance", "link", "src")) for x in items if x["who"] in off]}
