@@ -45,8 +45,9 @@ def _speech_text(url: str) -> str:
         soup = BeautifulSoup(http_get(url, retries=1).text, "lxml")
     except Exception:  # noqa: BLE001
         return ""
-    ps = [t for t in (p.get_text(" ", strip=True) for p in soup.find_all("p")) if len(t) > 60]
-    return ("\n".join(p for p in ps if RATE.search(p)) or "\n".join(ps))[:3500]
+    body = soup.select_one("#article") or soup  # 연준 사이트는 본문이 #article 안에 있음 (메뉴 글 빼기)
+    ps = [t for t in (p.get_text(" ", strip=True) for p in body.find_all("p")) if len(t) > 60]
+    return ("\n".join(p for p in ps if RATE.search(p)) or "\n".join(ps))[:6000]
 
 
 def _candidates(cfg: dict, news: list[dict], known: set) -> list[dict]:
