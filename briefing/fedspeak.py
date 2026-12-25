@@ -47,7 +47,7 @@ def _speech_text(url: str) -> str:
         return ""
     body = soup.select_one("#article") or soup  # 연준 사이트는 본문이 #article 안에 있음 (메뉴 글 빼기)
     ps = [t for t in (p.get_text(" ", strip=True) for p in body.find_all("p")) if len(t) > 60]
-    return ("\n".join(p for p in ps if RATE.search(p)) or "\n".join(ps))[:6000]
+    return ("\n".join(p for p in ps if RATE.search(p)) or "\n".join(ps))[:18000]  # 금리 전망은 연설 끝쪽에 나올 때가 많아 넉넉히
 
 
 def _candidates(cfg: dict, news: list[dict], known: set) -> list[dict]:
