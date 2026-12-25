@@ -1,0 +1,148 @@
+{
+ "items": [
+  {
+   "k": "seedhammack2026-12-17",
+   "d": "2026-12-17",
+   "link": "https://www.hawaiitribune-herald.com/2026/12/18/nation-world-news/fed-officials-united-on-inflation-fight-but-keeping-rate-view-cards-close/",
+   "src": "로이터",
+   "official": false,
+   "who": "Hammack",
+   "ko": "물가를 낮추는 게 가장 먼저라며, 목표에 제때 닿으려면 2027년에 금리를 몇 번 더 올려야 한다고 했어요.",
+   "stance": "up"
+  },
+  {
+   "k": "seedgoolsbee2026-12-17",
+   "d": "2026-12-17",
+   "link": "https://www.hawaiitribune-herald.com/2026/12/18/nation-world-news/fed-officials-united-on-inflation-fight-but-keeping-rate-view-cards-close/",
+   "src": "로이터",
+   "official": false,
+   "who": "Goolsbee",
+   "ko": "인상이든 동결이든 인하든 미리 약속하면 안 된다고 했어요. 물가가 2%로 돌아가는 길에 있는지에 달렸다고 봤어요.",
+   "stance": "wait"
+  },
+  {
+   "k": "seedbowman2026-12-16",
+   "d": "2026-12-16",
+   "link": "https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm",
+   "src": "연준 연설문",
+   "official": true,
+   "who": "Bowman",
+   "ko": "12월 인상은 지지했지만 정해진 길은 없다며, 상황에 따라 적절한 금리 경로에 대한 생각을 바꿀 준비가 돼 있다고 했어요.",
+   "stance": "wait"
+  },
+  {
+   "k": "seedwilliams2026-12-15",
+   "d": "2026-12-15",
+   "link": "https://finance.yahoo.com/economy/policy/articles/feds-williams-says-further-tightening-181638951.html",
+   "src": "로이터",
+   "official": false,
+   "who": "Williams",
+   "ko": "내년에 통화정책을 조금 더 조이는 게 적절할 것 같다고 했어요.",
+   "stance": "up"
+  },
+  {
+   "k": "seedmusalem2026-12-14",
+   "d": "2026-12-14",
+   "link": "https://finance.yahoo.com/economy/policy/articles/feds-williams-says-further-tightening-181638951.html",
+   "src": "로이터",
+   "official": false,
+   "who": "Musalem",
+   "ko": "물가를 낮추려면 할 일이 더 남았다며, 금리를 몇 번 더 올릴 것으로 본다고 했어요.",
+   "stance": "up"
+  },
+  {
+   "k": "seedkashkari2026-12-13",
+   "d": "2026-12-13",
+   "link": "https://247wallst.com/investing/2026/12/14/feds-kashkari-says-inflation-is-still-way-too-high-and-more-rate-hikes-are-likely-in-2027/",
+   "src": "24/7 월스트리트",
+   "official": false,
+   "who": "Kashkari",
+   "ko": "물가가 아직 너무 높다며, 9월과 12월의 만장일치 인상이 물가를 잡겠다는 굳은 의지를 보여 준다고 했어요.",
+   "stance": "up"
+  },
+  {
+   "k": "seedwaller2026-12-11",
+   "d": "2026-12-11",
+   "link": "https://finance.yahoo.com/economy/policy/articles/feds-waller-says-supported-quarter-202558530.html",
+   "src": "로이터",
+   "official": false,
+   "who": "Waller",
+   "ko": "새 금리 전망이 '아주 매파적인 신호'였고 그게 필요했다고 했어요. 앞으로의 대응은 지표에 달렸다고 했어요.",
+   "stance": "up"
+  },
+  {
+   "k": "seedcook2026-12-11",
+   "d": "2026-12-11",
+   "link": "https://www.goodman-macro.com/en/articles/20261212-fed/",
+   "src": "굿맨 매크로",
+   "official": false,
+   "who": "Cook",
+   "ko": "금리를 두세 번 더 올려야 한다고 했어요.",
+   "stance": "up"
+  },
+  {
+   "k": "seedbarkin2026-12-11",
+   "d": "2026-12-11",
+   "link": "https://www.goodman-macro.com/en/articles/20261212-fed/",
+   "src": "굿맨 매크로",
+   "official": false,
+   "who": "Barkin",
+   "ko": "금리는 조금씩 조정하는 쪽이 좋다고 했어요. 내년 초 기업들이 가격을 올리려 할 것으로 봤어요.",
+   "stance": "wait"
+  },
+  {
+   "k": "seedwarsh2026-12-09",
+   "d": "2026-12-09",
+   "link": "https://singjupost.com/transcript-fed-chairman-warsh-speaks-after-fed-raised-interest-rates/",
+   "src": "기자회견 전문",
+   "official": false,
+   "who": "Warsh",
+   "ko": "자신의 금리 전망은 내지 않았다며, 다음 회의 때 가서 판단하겠다고 했어요.",
+   "stance": "wait"
+  }
+ ],
+ "skip": [],
+ "dots": {
+  "meet": "2026-12-09",
+  "y": {
+   "2026": {
+    "4.125": 18
+   },
+   "2027": {
+    "4.875": 8,
+    "4.625": 9,
+    "3.625": 1
+   },
+   "2028": {
+    "4.875": 1,
+    "4.625": 3,
+    "4.375": 2,
+    "4.125": 5,
+    "3.875": 5,
+    "3.625": 1
+   },
+   "2029": {
+    "4.125": 2,
+    "3.875": 6,
+    "3.625": 4,
+    "3.375": 3,
+    "3.125": 2
+   },
+   "장기": {
+    "4.000": 1,
+    "3.875": 2,
+    "3.625": 3,
+    "3.500": 3,
+    "3.375": 3,
+    "3.250": 2,
+    "3.125": 1,
+    "3.000": 3
+   }
+  }
+ },
+ "rate": [
+  4.0,
+  4.25
+ ],
+ "next": []
+}

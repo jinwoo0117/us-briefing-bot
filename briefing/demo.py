@@ -288,6 +288,14 @@ def demo_data(cfg):
         ("Retail Sales m/m", "2026-12-17T08:30:00-05:00", "High", "0.5%", "0.4%"), ("Unemployment Claims", "2026-12-17T08:30:00-05:00", "High", "225K", "242K"),
         ("Philly Fed Manufacturing Index", "2026-12-17T08:30:00-05:00", "Medium", "3.1", "-5.5")]])
     econ_fc.attach(d["events"], d["econ_fc"])
+    from . import fedspeak
+    d["fedspeak"] = fedspeak.board([{"who": w, "d": f"2026-12-{day:02d}", "ko": "(샘플) " + ko, "stance": s, "src": "연준 연설문", "link": "https://www.federalreserve.gov"}
+                                    for w, day, s, ko in [("Waller", 11, "up", "물가가 잡힐 때까지 금리를 더 올려야 한다고 했어요."), ("Williams", 10, "wait", "앞으로 나올 물가 지표를 보고 정하겠다고 했어요."),
+                                                          ("Barr", 9, "none", "은행 자본 규제를 다시 살펴보겠다고 했어요."), ("Goolsbee", 8, "down", "고용이 약해지면 금리를 내릴 수 있다고 했어요."),
+                                                          ("Hammack", 7, "up", "물가 목표까지 갈 길이 남았다고 했어요."), ("Daly", 4, "wait", "서두를 필요가 없다고 했어요."),
+                                                          ("Cook", 3, "wait", "두 방향의 위험이 비슷하다고 했어요."), ("Waller", 2, "up", "지금 금리는 충분히 높지 않다고 했어요.")]], cfg, date(2026, 12, 11), {
+        "rate": [4.0, 4.25], "next": [{"who": "Williams", "d": "2026-12-15", "time": "한국 12/16 02:00", "what": "연설"}, {"who": "Bowman", "d": "2026-12-16", "time": "", "what": "의회 증언"}],
+        "dots": {"meet": "2026-12-09", "y": {"2026": {"4.125": 18}, "2027": {"4.875": 4, "4.625": 8, "4.375": 4, "3.875": 2}, "2028": {"4.625": 3, "4.125": 8, "3.875": 7}, "장기": {"3.875": 5, "3.375": 9, "3.000": 4}}}})
     d["_est"] = {t: dict(f["est"]) for t, f in fund.items() if f.get("est")}
     d["_season"] = {}
     for i, t in enumerate(stocks_only):

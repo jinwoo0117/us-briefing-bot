@@ -44,6 +44,9 @@ NAMES = [
 ]
 
 
+RAW: list[dict] = []  # 이번 실행에서 받은 원래 일정 (연준 인사 연설 일정은 fedspeak.py가 여기서 찾음)
+
+
 def _name(title: str):
     for en, ko, grp in NAMES:
         if title.strip().lower() == en.lower():
@@ -81,7 +84,9 @@ def refresh(today: date) -> list[dict]:
     got, err = [], None
     for i, u in enumerate(URLS):
         try:
-            got += parse(http_get(u).json())
+            rows = http_get(u).json()
+            RAW.extend(rows)
+            got += parse(rows)
         except Exception as ex:  # noqa: BLE001  다음 주 파일은 없을 때가 많음
             if i == 0:
                 err = ex

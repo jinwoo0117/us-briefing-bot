@@ -12,7 +12,7 @@ import sys
 import json as _json
 from datetime import timedelta
 
-from . import (breaking, chain, earn_move, weekly, live, calendar_events, caps, congress, digest, dividends, seohak, econ_fc, estimates, etf, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
+from . import (breaking, chain, earn_move, weekly, live, calendar_events, caps, congress, digest, dividends, seohak, econ_fc, estimates, etf, fedspeak, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
                prices, screener, sec, sentiment, themes, universe)
 from .render_html import MOVED, render_page, write_manifests
 from .telegram import build_message, build_weekly, send_telegram
@@ -211,6 +211,10 @@ def collect(cfg: dict, state: dict) -> dict:
     # 7) 뉴스: 전부 번역 + AI 요약
     heads = safe("뉴스", feeds.headlines, cfg["news_feeds"], default=[]) or []
     d["news"] = safe("뉴스 번역", llm.translate_headlines, heads, cfg, default=heads) or heads
+    # 연준 인사 발언 (fedspeak.py): 실패하면 저장해 둔 지난 발언을 보여 줌
+    said = safe("연준 인사 발언", fedspeak.refresh, cfg, heads, ny_today)
+    safe("연준 점도표·일정", fedspeak.extras, cfg, ny_today)
+    d["fedspeak"] = fedspeak.board(said if said is not None else fedspeak.load()["items"], cfg, ny_today)
     d["digest"] = digest.build(d)
     upcoming = "\n".join(f"{e['d']} {e['title']} {e.get('time') or ''}" for e in d["events"]
                           if e["d"] >= ny_today.isoformat() and e["imp"] >= 2)[:1500]
