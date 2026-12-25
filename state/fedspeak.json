@@ -1,6 +1,16 @@
 {
  "items": [
   {
+   "k": "bowmanopeningremarks",
+   "d": "2026-12-18",
+   "link": "https://www.federalreserve.gov/newsevents/speech/bowman20261218a.htm",
+   "src": "연준 연설문",
+   "official": true,
+   "who": "Bowman",
+   "ko": "은행 규제와 감독을 리스크에 맞게 조정해 부담을 덜고, 자본 규정도 개정해 전통적 은행 활동의 실제 위험을 적절히 반영하도록 했다고 했어요.",
+   "stance": "none"
+  },
+  {
    "k": "seedhammack2026-12-17",
    "d": "2026-12-17",
    "link": "https://www.hawaiitribune-herald.com/2026/12/18/nation-world-news/fed-officials-united-on-inflation-fight-but-keeping-rate-view-cards-close/",
@@ -101,7 +111,9 @@
    "stance": "wait"
   }
  ],
- "skip": [],
+ "skip": [
+  "bowmancrosscurrentsintheuseconomyandoutlookformonetarypolicy"
+ ],
  "dots": {
   "meet": "2026-12-09",
   "y": {

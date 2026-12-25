@@ -1,5 +1,5 @@
 {
- "generated_kst": "2026-12-25 07:14",
+ "generated_kst": "2026-12-26 07:13",
  "market_date": "2026-12-24",
  "problems": [
   "뉴스 나스닥닷컴: HTTPSConnectionPool(host='www.nasdaq.com', port=443): Read timed out. (read timeout=20)"
