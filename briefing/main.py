@@ -213,6 +213,7 @@ def collect(cfg: dict, state: dict) -> dict:
     d["news"] = safe("뉴스 번역", llm.translate_headlines, heads, cfg, default=heads) or heads
     # 연준 인사 발언 (fedspeak.py): 실패하면 저장해 둔 지난 발언을 보여 줌
     said = safe("연준 인사 발언", fedspeak.refresh, cfg, heads, ny_today)
+    safe("연준 점도표·일정", fedspeak.extras, cfg, ny_today)
     d["fedspeak"] = fedspeak.board(said if said is not None else fedspeak.load()["items"], cfg, ny_today)
     d["digest"] = digest.build(d)
     upcoming = "\n".join(f"{e['d']} {e['title']} {e.get('time') or ''}" for e in d["events"]

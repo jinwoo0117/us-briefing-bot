@@ -2,8 +2,10 @@
 
 모으는 곳: config.yaml의 fed_speak_feeds(연준·연은 연설문, 중앙은행 뉴스 RSS) + 그날 받은 뉴스 제목.
 제목에 이름(config의 fed_officials)이 있는 글만 골라 AI가 '누가 무슨 말을 했는지' 한 줄로 옮기고 금리 방향을 나눠요.
-state/fedspeak.json: items = 발언, skip = AI가 발언이 아니라고 본 글 (다시 묻지 않으려고).
+state/fedspeak.json: items = 발언, skip = AI가 발언이 아니라고 본 글 (다시 묻지 않으려고),
+dots = 점도표(연준 전망 표), rate = 지금 기준금리 범위, next = 다가오는 발언 일정.
 """
+import html
 import json
 import re
 from datetime import date, datetime, timedelta
@@ -11,10 +13,10 @@ from datetime import date, datetime, timedelta
 import feedparser
 from bs4 import BeautifulSoup
 
-from . import llm
-from .calendar_events import FOMC
+from . import econ_fc, llm, macro
+from .calendar_events import FOMC, kst_label
 from .feeds import _t
-from .util import NY, PROBLEMS, ROOT, http_get, now_utc
+from .util import NY, PROBLEMS, ROOT, http_get, now_utc, safe
 
 FILE = ROOT / "state" / "fedspeak.json"
 STANCES = ("up", "wait", "down", "none")  # 더 올리자 / 상황 보고 / 내리자 / 금리 이야기 없음
@@ -128,9 +130,81 @@ def _merge(items: list[dict], today: date) -> list[dict]:
 
 def load() -> dict:
     try:
-        return json.loads(FILE.read_text(encoding="utf-8"))
+        st = json.loads(FILE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return {"items": [], "skip": []}
+        st = {}
+    return {"items": [], "skip": [], "dots": {}, "rate": [], "next": [], **st}
+
+
+def save(st: dict) -> None:
+    FILE.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+# ── 점도표·기준금리·다가오는 발언 ─────────────────
+def parse_dots(page: bytes) -> dict:
+    """연준 전망 표에서 점도표: {"2027": {"4.875": 8, ...}, ..., "장기": {...}}"""
+    for t in BeautifulSoup(page, "lxml").find_all("table"):
+        rows = [[c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])] for tr in t.find_all("tr")]
+        if not rows or not rows[0] or not rows[0][0].startswith("Midpoint of target range"):
+            continue
+        cols = ["장기" if c.lower().startswith("longer") else c for c in rows[0][1:]]
+        out = {c: {} for c in cols}
+        for r in rows[1:]:
+            for c, v in zip(cols, r[1:]):
+                if v.isdigit():
+                    out[c][r[0]] = int(v)
+        if all(out.values()):
+            return out
+    raise RuntimeError("점도표 표를 찾지 못함")
+
+
+def dots(today: date, old: dict) -> dict:
+    """점도표는 3·6·9·12월 회의 때만 나와서, 새 회의가 있을 때만 받음."""
+    meet = max((d for d, (_, sep) in FOMC.items() if sep and d <= today.isoformat()), default="")
+    if not meet or old.get("meet") == meet:
+        return old
+    page = http_get(f"https://www.federalreserve.gov/monetarypolicy/fomcprojtabl{meet.replace('-', '')}.htm").content
+    return {"meet": meet, "y": parse_dots(page)}
+
+
+def upcoming(cfg: dict, today: date) -> list[dict]:
+    """앞으로 3주 안의 발언: 연준 이사는 연준 공식 달력, 연은 총재는 ForexFactory 주간 일정(이번 주만)."""
+    out, end = {}, today + timedelta(days=21)
+    officials = cfg["fed_officials"]
+
+    def add(title, d, h, m, what):
+        who = who_in(title, officials)
+        if len(who) == 1 and today <= d <= end:
+            out.setdefault((who[0], d.isoformat()), {"who": who[0], "d": d.isoformat(), "time": kst_label(d.isoformat(), h, m) if h is not None else "", "what": what})
+
+    cal = json.loads(http_get("https://www.federalreserve.gov/json/calendar.json").content.decode("utf-8-sig"))
+    for ev in cal.get("events", []):
+        if ev.get("type") not in ("Speeches", "Testimony"):
+            continue
+        t = re.match(r"(\d+):(\d+)\s*([ap])", ev.get("time") or "")
+        h = int(t[1]) % 12 + (12 if t[3] == "p" else 0) if t else None
+        for day in re.findall(r"\d+", str(ev.get("days") or "")):
+            try:
+                d = date.fromisoformat(f"{ev['month']}-{int(day):02d}")
+            except (KeyError, ValueError):
+                continue
+            add(html.unescape(ev.get("title") or ""), d, h, int(t[2]) if t else 0, "의회 증언" if ev["type"] == "Testimony" else "연설")
+    for ev in econ_fc.RAW:
+        if ev.get("country") == "USD" and re.search(r"speaks|testifies", ev.get("title", ""), re.I):
+            t = datetime.fromisoformat(ev["date"]).astimezone(NY)
+            add(ev["title"], t.date(), t.hour, t.minute, "의회 증언" if "estif" in ev["title"] else "연설")
+    return sorted(out.values(), key=lambda x: x["d"])
+
+
+def extras(cfg: dict, today: date) -> None:
+    """발언 말고 함께 보여 줄 자료. 하나가 실패하면 지난번 값을 그대로 둠."""
+    st = load()
+    st["dots"] = safe("점도표", dots, today, st["dots"], default=st["dots"])
+    r = safe("기준금리 범위", macro.fred_latest, {"DFEDTARL": "하단", "DFEDTARU": "상단"}, default=[])
+    if len(r) == 2:
+        st["rate"] = [x["value"] for x in r]
+    st["next"] = safe("다가오는 연준 발언", upcoming, cfg, today, default=[x for x in st["next"] if x["d"] >= today.isoformat()])
+    save(st)
 
 
 def refresh(cfg: dict, news: list[dict], today: date) -> list[dict]:
@@ -161,15 +235,25 @@ def refresh(cfg: dict, news: list[dict], today: date) -> list[dict]:
         kos = llm.translate([x["title"] for x in said]) if said else []
         st["items"] = done + [{**base(x), "who": x["who"][0], "ko": k, "stance": "", "ai": False} for x, k in zip(said, kos)]
     st["items"] = _merge(st["items"], today)
-    FILE.write_text(json.dumps(st, ensure_ascii=False, indent=1), encoding="utf-8")
+    save(st)
     return st["items"]
 
 
-def board(items: list[dict], cfg: dict, today: date) -> dict:
-    """화면에 넘길 모양: 발언마다 이름·직함·다음 회의 투표권을 붙임."""
+def board(items: list[dict], cfg: dict, today: date, st: dict | None = None) -> dict:
+    """화면에 넘길 모양: 발언·일정마다 이름·직함·다음 회의 투표권을 붙이고, 점도표에서 중간값을 셈."""
+    st = load() if st is None else st
     meet = next_meeting(today)
     off = {o["en"]: {"n": o["ko"], "role": o["role"], "g": o["group"],
                      "v": o["group"] == "board" or o.get("vote") == "always" or int(meet[:4] or 0) in (o.get("vote") or [])}
            for o in cfg["fed_officials"]}
-    return {"meet": meet, "items": [{**off[x["who"]], **{k: x.get(k) for k in ("who", "d", "ko", "stance", "link", "src")}}
-                                    for x in items if x["who"] in off]}
+    full = lambda x, ks: {**off[x["who"]], **{k: x.get(k) for k in ks}}  # noqa: E731
+    dp, dd = st.get("dots") or {}, []
+    for y, c in (dp.get("y") or {}).items():
+        if y == dp["meet"][:4] and dp["meet"][5:7] == "12":
+            continue  # 12월 회의의 '올해 말'은 이미 정해진 값
+        vs = sorted(float(k) for k, n in c.items() for _ in range(n))
+        dd.append({"y": y, "c": sorted((float(k), n) for k, n in c.items()), "med": (vs[(len(vs) - 1) // 2] + vs[len(vs) // 2]) / 2, "n": len(vs)})
+    return {"meet": meet, "left": (date.fromisoformat(meet) - today).days if meet else None, "rate": st.get("rate") or [],
+            "dots": dd, "dots_meet": dp.get("meet", ""),
+            "next": [full(x, ("d", "time", "what")) for x in st.get("next") or [] if x["who"] in off and x["d"] >= today.isoformat()],
+            "items": [full(x, ("who", "d", "ko", "stance", "link", "src")) for x in items if x["who"] in off]}
