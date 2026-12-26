@@ -1,4 +1,5 @@
-"""2026-12-20 추가 화면: 주간 리포트(panel_weekly), 금리·달러 그림판(macro_board), 실적 예상 변동폭(emove_card), 연준 인사 발언(fedspeak_card).
+"""2026-12-20 추가 화면: 주간 리포트(panel_weekly), 금리·달러 그림판(macro_board), 실적 예상 변동폭(emove_card), 연준 인사 발언(fedspeak_card),
+시중 자금과 경기 신호(signals_card), 미국 개미(panel_reddit).
 render_html.py가 불러 씀. 모양은 아래 CSS_EXTRA."""
 import html
 from datetime import date
@@ -429,7 +430,159 @@ def emove_card(d) -> str:
               '시가총액 100억 달러 이상 회사만, 하루 40곳까지 계산해요. 출처: 야후파이낸스 옵션</p></div>')
 
 
+# ── 시중 자금과 경기 신호 (macro.money_signals) ─────────────
+def _liq_svg(liq) -> str:
+    """시중 자금 2년 선. 왼쪽 눈금은 조 달러, 아래는 연·월."""
+    W, H, L, R, T, B = 560, 200, 34, 46, 14, 24
+    vs = [x["v"] for x in liq]
+    lo, hi = min(vs), max(vs)
+    pad = max((hi - lo) * .12, .02)
+    lo, hi = lo - pad, hi + pad
+    x = lambda i: L + i * (W - L - R) / (len(vs) - 1)  # noqa: E731
+    y = lambda v: T + (hi - v) / (hi - lo) * (H - T - B)  # noqa: E731
+    step = next(s for s in (.05, .1, .2, .5, 1, 2, 5) if (hi - lo) / s <= 5)
+    o = [f'<svg class="lq" viewBox="0 0 {W} {H}" role="img" aria-label="시중 자금 {vs[0]:.2f}조 달러에서 {vs[-1]:.2f}조 달러로">']
+    g = (int(lo / step) + 1) * step
+    while g < hi:
+        o.append(f'<line x1="{L}" x2="{W - R}" y1="{y(g):.1f}" y2="{y(g):.1f}" class="gl"/><text x="{L - 6}" y="{y(g) + 4:.1f}" text-anchor="end">{g:.{2 if step < .1 else 1}f}</text>')
+        g += step
+    seen = set()
+    for i, r in enumerate(liq):
+        ym = r["d"][:7]
+        if ym[5:] in ("01", "07") and ym not in seen:
+            seen.add(ym)
+            if x(i) < W - R - 14:
+                o.append(f'<text x="{x(i):.1f}" y="{H - 6}" text-anchor="{"start" if i < 3 else "middle"}">{ym[2:4]}.{int(ym[5:])}</text>')
+    line = "M" + "L".join(f"{x(i):.1f},{y(v):.1f}" for i, v in enumerate(vs))
+    o.append(f'<path d="{line}L{x(len(vs) - 1):.1f},{H - B}L{L},{H - B}Z" class="ar"/><path d="{line}" class="ln"/>')
+    for i, r in enumerate(liq):
+        o.append(f'<rect x="{x(i) - 3:.1f}" y="{T}" width="6" height="{H - T - B}" fill="transparent" data-tip="{e(_md(r["d"]))} {r["d"][:4]}\n시중 자금 {r["v"]:.2f}조 달러"/>')
+    o.append(f'<circle cx="{x(len(vs) - 1):.1f}" cy="{y(vs[-1]):.1f}" r="4.5" class="pt"/><text x="{x(len(vs) - 1) + 8:.1f}" y="{y(vs[-1]) + 5:.1f}" class="vt">{vs[-1]:.2f}</text></svg>')
+    return "".join(o)
+
+
+def _meter(v, lo, hi, marks, zones) -> str:
+    """가로 눈금 위의 점 하나. zones: (끝 값, 색 이름), marks: (값, 글자)."""
+    pos = lambda a: (min(max(a, lo), hi) - lo) / (hi - lo) * 100  # noqa: E731
+    z, a = "", lo
+    for end, c in zones:
+        z += f'<i class="{c}" style="width:{pos(end) - pos(a):.2f}%"></i>'
+        a = end
+    return (f'<div class="sg-m"><div class="sg-z">{z}</div><b style="left:{pos(v):.1f}%"></b></div>'
+            f'<div class="sg-t">{"".join(f"""<span style="left:{pos(m):.1f}%">{t}</span>""" for m, t in marks)}</div>')
+
+
+def signals_card(d, none_or_fail) -> str:
+    s = d.get("signals") or {}
+    liq = s.get("liq") or []
+    if not liq:
+        return f'<div class="card"><h2>시중 자금과 경기 신호</h2>{none_or_fail(d, "시중 자금과 경기 신호", "자료가 아직 없어요. 다음 브리핑 때 채워져요.")}</div>'
+    now, m3 = liq[-1], liq[max(0, len(liq) - 14)]
+    dv = (now["v"] - m3["v"]) * 1000  # 십억 달러
+    flat = abs(dv) < 30
+    head = "시중 자금은 석 달 전과 비슷해요" if flat else f'시중 자금이 석 달 전보다 {"늘었어요" if dv > 0 else "줄었어요"}'
+    won = lambda b: f'{abs(b) / 1000:.2f}조 달러' if abs(b) >= 1000 else f'{abs(b) * 10:,.0f}억 달러'  # noqa: E731
+
+    def part(k, name, sub, good):
+        c = (now[k] - m3[k]) * 1000
+        val = f'{now[k]:.2f}조' if now[k] >= .1 else f'{now[k] * 10000:,.0f}억'
+        ch = "석 달 전과 비슷" if abs(c) < 5 else f'석 달 새 {"▲" if c > 0 else "▼"} {won(c)}'
+        return f'<div><span>{name}</span><b>{val}<small> 달러</small></b><em>{ch}</em><p>{sub}</p></div>'
+    parts = (part("a", "연준 자산", "늘면 시중에 돈이 풀려요", 1) + part("t", "재무부 통장", "늘면 시중 돈이 줄어요", -1) + part("r", "역레포", "연준에 잠시 맡긴 돈이에요", -1))
+    sig = ""
+    if s.get("sahm"):
+        q = s["sahm"][-1]
+        on = q["v"] >= .5
+        mon = f'{int(q["d"][5:7])}월'
+        sig += (f'<div class="sg"><h3>경기 침체 신호 <span>삼의 법칙 · {mon}</span></h3><div class="sg-v"><b>{q["v"]:.2f}</b><em class="{"on" if on else "off"}">{"켜짐" if on else "꺼짐"}</em></div>'
+                + _meter(q["v"], -.2, 1, ((0, "0"), (.5, "0.5 신호")), ((.3, "z0"), (.5, "z1"), (1, "z2")))
+                + '<p>실업률의 최근 3달 평균이 지난 1년 중 가장 낮았던 때보다 0.5%p 이상 오르면 켜져요.</p></div>')
+    if s.get("nfci"):
+        q = s["nfci"][-1]
+        lab = "돈 빌리기 쉬운 편" if q["v"] < -.1 else "돈 빌리기 어려운 편" if q["v"] > .1 else "평균 수준"
+        sig += (f'<div class="sg"><h3>금융 여건 <span>시카고 연은 · {_md(q["d"])}</span></h3><div class="sg-v"><b>{q["v"]:+.2f}</b><em class="{"on" if q["v"] > .1 else "off"}">{lab}</em></div>'
+                + _meter(q["v"], -1, 1, ((-1, "느슨"), (0, "평균 0"), (1, "빡빡")), ((0, "z0"), (.5, "z1"), (1, "z2")))
+                + '<p>0보다 낮으면 평소보다 돈이 잘 돌고, 높으면 시장이 긴장한 상태예요.</p></div>')
+    return (f'<section class="card sgc"><div class="ch"><h2>시중 자금과 경기 신호</h2><span class="mini">{_md(now["d"])} 기준</span></div>'
+            f'<div class="sg-g"><div><p class="sg-h">{head}{"" if flat else f" <span>{won(dv)}</span>"}</p><p class="sub">시중 자금 = 연준 자산 − 재무부 통장 − 역레포 (조 달러, 최근 2년)</p>{_liq_svg(liq)}<div class="sg-ps">{parts}</div></div>'
+            f'<div class="sg-r">{sig}</div></div>'
+            '<p class="note">출처: FRED (연준 이사회, 뉴욕 연은, 시카고 연은 NFCI, Claudia Sahm). 시중 자금은 흔히 쓰는 간단한 계산법이고 공식 지표는 아니에요. '
+            '늘면 주식에 도움이 된다고 보는 사람이 많지만 늘 같이 움직이지는 않아요. 매주 목요일쯤, 경기 침체 신호는 매달 고용보고서 뒤에 바뀌어요.</p></section>')
+
+
+# ── 미국 개미 관심 종목 (reddit.py) ─────────────
+def panel_reddit(d, none_or_fail) -> str:
+    x = d.get("reddit") or {}
+    if not x:
+        return f'<div class="card"><h2>미국 개미 관심 종목</h2>{none_or_fail(d, "미국 개미", "자료가 아직 없어요. 다음 브리핑 때 채워져요.")}</div>'
+
+    def tk(r):
+        return f'<button class="sx-tk" data-stock="{e(r["t"])}">{e(r["t"])}</button>' if r["in"] else f'<b class="sx-tk">{e(r["t"])}</b>'
+
+    def chg(r):
+        if r["p"] is None:
+            return '<em class="rd-c new">새로 등장</em>'
+        c = r["m"] - r["p"]
+        return f'<em class="rd-c {_cls(c)}">{"▲" if c > 0 else "▼" if c < 0 else "–"}{f" {abs(c):,}" if c else ""}</em>'
+
+    def kr(r):
+        o = []
+        if r.get("wk"):
+            o.append(f'1주 순매수 {r["wk"]}위')
+        elif r.get("sell"):
+            o.append(f'1주 순매도 {r["sell"]}위')
+        if r.get("hold"):
+            o.append(f'보유 {r["hold"]}위')
+        return " · ".join(o)
+
+    mx = max(max(r["m"], r["p"] or 0) for r in x["top"])
+
+    def row(r):
+        st = f'<span class="sx-tag st">{r["st"]}일째</span>' if r["st"] >= 2 else ""
+        ago = f'<u style="left:{r["p"] / mx * 100:.1f}%"></u>' if r["p"] is not None else ""
+        tip = f'최근 24시간 {r["m"]:,}번' + (f'\n그 전 24시간 {r["p"]:,}번' if r["p"] is not None else "") + f'\n추천 {r["up"]:,}개'
+        return (f'<div class="rd-r"><span class="sx-n">{r["r"]}</span><div class="sx-nm"><div>{tk(r)}{st}</div><span>{e(r["ko"])}</span></div>'
+                f'<div class="rd-b" data-tip="{e(tip)}"><i style="width:{r["m"] / mx * 100:.1f}%"></i>{ago}</div><div class="rd-v"><b>{r["m"]:,}</b>{chg(r)}</div></div>')
+    top = x["top"][0]
+    ch = (x["sum"] / x["psum"] - 1) * 100 if x["psum"] else None
+    hot1 = x["hot"][0] if x["hot"] else None
+    stale = '<p class="sx-stale">새 자료를 받지 못해 지난번 결과를 보여 줘요.</p>' if x["stale"] else ""
+    hero = (f'<section class="sx-hero"><div class="sx-ht"><div><span class="sx-eye">US RETAIL BUZZ</span><h2>미국 개미 관심 종목</h2></div><span class="sx-date">{_md(x["d"])}</span></div>{stale}<div class="sx-ks rd-ks">'
+            f'<div class="sx-k"><span>가장 많이 언급</span><b>{e(top["t"])}</b><em>{top["m"]:,}번</em></div>'
+            + (f'<div class="sx-k"><span>가장 많이 늘어난 종목</span><b>{e(hot1["t"])}</b><em>{hot1["p"]:,} → {hot1["m"]:,}번</em></div>' if hot1 else '<div class="sx-k"><span>가장 많이 늘어난 종목</span><b>없음</b><em>크게 늘어난 종목이 없어요</em></div>')
+            + (f'<div class="sx-k"><span>전체 언급량</span><b>{ch:+.0f}%</b><em>하루 전 대비</em></div>' if ch is not None else "") + '</div></section>')
+    half = (len(x["top"]) + 1) // 2
+    main = (f'<section class="card sx-card"><div class="sx-ct"><h2>많이 언급된 종목</h2><span>막대는 최근 24시간 · 세로 눈금은 하루 전</span></div>'
+            f'<div class="sx-2"><div>{"".join(map(row, x["top"][:half]))}</div><div>{"".join(map(row, x["top"][half:]))}</div></div></section>')
+    hot = "".join(f'<div class="rd-h"><div class="sx-nm"><div>{tk(r)}</div><span>{e(r["ko"])}</span></div><div class="rd-hv"><span>{r["p"]:,}</span> → <b>{r["m"]:,}번</b></div></div>' for r in x["hot"])
+    both = "".join(f'<div class="rd-h"><div class="sx-nm"><div>{tk(r)}</div><span>{e(r["ko"])}</span></div><div class="rd-k"><span>미국 {r["r"]}위</span><b>{kr(r)}</b></div></div>' for r in x["both"])
+    empty_kr = "서학개미 자료가 없어서 비교하지 못했어요." if not x["has_kr"] else "지금은 겹치는 종목이 없어요."
+    return (hero + main + '<div class="rd-2"><div><section class="card"><h2>갑자기 언급이 늘어난 종목</h2>'
+            f'{hot or "<p class=empty>하루 전보다 크게 늘어난 종목이 없어요.</p>"}</section></div>'
+            '<div><section class="card"><div class="sx-ct"><h2>서학개미도 보는 종목</h2><button class="lk" onclick="openTab(\'seohak\',true)">서학개미 ›</button></div>'
+            f'{both or f"<p class=empty>{empty_kr}</p>"}</section></div></div>'
+            '<div class="card"><p class="note">출처: <a href="https://apewisdom.io" target="_blank" rel="noopener">ApeWisdom</a> (레딧의 여러 주식 게시판에서 티커가 나온 횟수). 좋다는 글과 나쁘다는 글을 가리지 않고 세요. '
+            '티커가 흔한 낱말과 같으면 실제보다 많이 셀 수 있고, 주말과 휴일에는 글이 줄어요. "N일째"는 브리핑이 나온 날마다 이어서 10위 안에 든 횟수예요. 많이 언급됐다는 뜻이지 매수 추천이 아니에요.</p></div>')
+
+
 CSS_EXTRA = """
+/* 시중 자금과 경기 신호 · 미국 개미 (2026-12-27) */
+.sg-g{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px 40px}.sg-h{font-size:20px;font-weight:800;letter-spacing:-.03em;margin:4px 0 2px;word-break:keep-all}.sg-h span{color:var(--accent);white-space:nowrap}
+.lq{width:100%;display:block;margin-top:8px}.lq text{font-size:11.5px;fill:var(--ink2)}.lq .gl{stroke:var(--line)}.lq .ar{fill:var(--accent);opacity:.09}.lq .ln{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linejoin:round}.lq .pt{fill:var(--accent);stroke:#fff;stroke-width:2}.lq .vt{font-size:14px;font-weight:800;fill:var(--ink)}
+.sg-ps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);margin-top:10px}.sg-ps>div{padding:12px 12px 0;border-left:1px solid var(--line)}.sg-ps>div:first-child{border:0;padding-left:0}.sg-ps span{font-size:12.5px;color:var(--ink2)}.sg-ps b{display:block;font-size:19px;letter-spacing:-.02em}.sg-ps small{font-size:12px;font-weight:500;color:var(--ink2)}.sg-ps em{font-style:normal;font-size:12px;font-weight:600}.sg-ps p{margin:2px 0 0;font-size:12px;color:var(--ink2);word-break:keep-all}
+.sg+.sg{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.sg h3{margin:0 0 4px;font-size:15px}.sg h3 span{font-size:12.5px;font-weight:500;color:var(--ink2);margin-left:4px}.sg p{margin:8px 0 0;font-size:12.5px;color:var(--ink2);word-break:keep-all}
+.sg-v{display:flex;align-items:baseline;gap:9px}.sg-v b{font-size:28px;letter-spacing:-.03em}.sg-v em{font-style:normal;font-weight:700;font-size:13.5px}.sg-v .off{color:var(--accent)}.sg-v .on{color:var(--up-text)}
+.sg-m{position:relative;margin:10px 0 6px}.sg-z{display:flex;height:8px;border-radius:4px;overflow:hidden}.sg-z .z0{background:#bfe0db}.sg-z .z1{background:#f1d9a6}.sg-z .z2{background:#eeb0b7}.sg-m>b{position:absolute;top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--ink);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.sg-t{position:relative;height:16px;font-size:11.5px;color:var(--ink2)}.sg-t span{position:absolute;transform:translateX(-50%);white-space:nowrap}.sg-t span[style="left:0.0%"]{transform:none}.sg-t span[style="left:100.0%"]{transform:translateX(-100%)}
+@media (max-width:860px){.sg-g{grid-template-columns:minmax(0,1fr)}.sg-r{border-top:1px solid var(--line);padding-top:16px}}
+@media (max-width:560px){.sg-ps>div{padding:10px 8px 0}.sg-ps b{font-size:16px}.lq text{font-size:16px}.lq .vt{font-size:19px}}
+.rd-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}@media (max-width:860px){.rd-2{grid-template-columns:minmax(0,1fr)}}
+.rd-ks{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rd-r{display:grid;grid-template-columns:22px minmax(0,1.3fr) minmax(0,1fr) 62px;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line)}
+.rd-b{position:relative;height:9px;background:var(--track);border-radius:5px}.rd-b i{display:block;height:100%;border-radius:5px;background:#33507e}.rd-b u{position:absolute;top:-3px;width:2px;height:15px;background:var(--ink)}
+.rd-v{text-align:right;line-height:1.25}.rd-v b{display:block;font-size:15px;font-variant-numeric:tabular-nums}.rd-c{font-style:normal;font-size:11.5px;font-weight:700;color:var(--ink2);white-space:nowrap}.rd-c.up{color:var(--up-text)}.rd-c.down{color:var(--down-text)}.rd-c.new{color:#8a6d1f}
+.rd-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}.rd-h:last-child{border:0}.rd-hv{white-space:nowrap;font-size:13.5px;color:var(--ink2)}.rd-hv b{color:var(--up-text);font-size:15px}.rd-k{text-align:right;font-size:12.5px;white-space:nowrap}.rd-k span{display:block;color:var(--ink2)}
+@media (max-width:480px){.rd-ks{grid-template-columns:repeat(2,minmax(0,1fr))}.rd-ks>:first-child:nth-last-child(3){grid-column:span 2}}
 /* 연준 인사 발언 (2026-12-25): 흰 바탕에 남색 #16233f · 금색 #c39a4b, 금리 방향은 빨강·회색·파랑 */
 .fs{padding:0 32px 24px;border-top:4px solid #16233f;border-radius:6px 6px 18px 18px;color:#16233f}
 .fs-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px 40px;flex-wrap:wrap;padding:26px 0 22px}

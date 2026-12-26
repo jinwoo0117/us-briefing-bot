@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from . import chain, dividends, seohak, breaking, calendar_events, digest, etf, macro, market, moneyflow, options, prices, screener, themes
+from . import chain, dividends, etf_hold, reddit, seohak, breaking, calendar_events, digest, etf, macro, market, moneyflow, options, prices, screener, themes
 
 SECTORS = ["기술", "커뮤니케이션", "경기소비재", "금융", "헬스케어", "산업재", "에너지", "소재", "유틸리티", "부동산", "필수소비재"]
 
@@ -133,6 +133,20 @@ def demo_data(cfg):
     raw = {"setl": "20261218", "wk_from": "20261212", "hold_day": "20261217", "day_net": days["20261218"], "day_sell": [], "wk_net": rowsf(4), "wk_sell": [],
            "hold": hold, "hold_prev": sorted(hold, key=lambda r: r["isin"]), "days": days, "isin": cache}
     d["seohak"] = seohak.build(raw, uni)
+    # 미국 개미: ApeWisdom 모양의 가짜 언급 수
+    r5 = np.random.default_rng(21)
+    talk = ["SPY", "NVDA", "TSLA", "VOO", "AMD", "PLTR", "MU", "QQQ", "AAPL", "GOOGL", "MSFT", "AMZN", "META", "INTC", "IONQ", "AVGO", "SOXL", "TQQQ", "GME", "SCHD", "COIN", "SMCI", "NFLX", "ORCL"]
+    raw_r = [{"ticker": t, "name": (uni.get(t) or {}).get("n", t + " &amp; Co"), "mentions": int(620 / (i + 1.4) + r5.integers(4, 30)), "upvotes": int(r5.integers(20, 3000)),
+              "rank_24h_ago": int(r5.integers(1, 60)), "mentions_24h_ago": None if t == "SMCI" else int(620 / (i + 1.4) * r5.uniform(.3, 1.5))} for i, t in enumerate(talk)]
+    got = reddit.parse(raw_r)
+    d["reddit"] = reddit.build({"d": "2026-12-11", "rows": got, "days": {f"2026-12-{k:02d}": [r["t"] for r in got[:20 - k % 3 * 6]] for k in range(7, 12)}}, uni, d["seohak"])
+    d["etf_hold"] = etf_hold.shown(etf_hold.load())  # ETF 구성은 저장해 둔 실제 자료를 씀 (state/etf_hold.json)
+    # 시중 자금과 경기 신호 (가짜)
+    wed = pd.date_range(end="2026-12-09", periods=104, freq="7D")
+    w1, w2, w3 = 6.7e6 + np.cumsum(r5.normal(0, 9e3, 104)), 8e5 + np.cumsum(r5.normal(0, 2.5e4, 104)).clip(-3e5, 3e5), np.linspace(180, 1, 104)
+    ds = [x.strftime("%Y-%m-%d") for x in wed]
+    d["signals"] = {"liq": macro.net_liquidity(list(zip(ds, w1)), list(zip(ds, w2)), list(zip(ds, w3))),
+                    "sahm": [{"d": "2026-11-01", "v": -0.03}], "nfci": [{"d": "2026-12-04", "v": -0.44}]}
     d["divs"] = dividends.build(cfg, dc, {r["t"]: r["p"] for r in d["uni_rows"]}, today=date(2026, 12, 11))
     # 적립식 계산기용 가짜 월간 가격 (몇 종목만 페이지 안에 넣음)
     r2, inl = np.random.default_rng(11), {}
