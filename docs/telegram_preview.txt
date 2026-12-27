@@ -1,11 +1,9 @@
 <b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-24 장)
 ⚠️ 오늘은 미국 휴장일이라 마지막 거래일 기준입니다.
 
-<b>📌 다우·S&amp;P500·나스닥 상승, S&amp;P 500 구성종목 다수가 오르는 고른 장세</b>
-• 미국의 반도체 수출 법안 추진에 대해 중국이 보복 조치를 예고하며 반도체 지수에 부담을 주었습니다. [43]
-• SK하이닉스가 차세대 HBM4E 칩 양산을 시작하면서 글로벌 반도체 시장 경쟁이 격화되고 있습니다. [8]
-• 엔비디아가 조정을 받는 와중에 S&amp;P 500 전반의 다른 종목들로 상승세가 확산되는 흐름을 보였습니다. [51]
-• 주요 지수 전반의 상승세를 이끈 뚜렷한 단일 원인은 확인되지 않았습니다.
+<b>📌 미 증시 전반적 상승세 마감</b>
+• 월스트리트가 AI 자이언트들을 기술주의 2027년 챔피언으로 선정했어요 [3]
+• SK하이닉스가 차세대 HBM4E 칩 양산에 돌입하며 삼성과의 경쟁이 심화되었어요 [9]
 
 <b>지수</b>
 🔺 S&amp;P 500 7,430.93 (+0.71%)
@@ -38,12 +36,12 @@
 🎲 QQQ 감마 플러스·전환점 668 · 콜월 700 · 풋월 630 · 예상폭 ±0.7%
 
 <b>📰 주요 뉴스</b> (전체 53건은 대시보드)
-• <a href="https://www.investing.com/news/stock-market-news/sk-hynix-starts-hbm4e-chip-production-as-samsung-rivalry-intensifies-5104172">삼성과의 경쟁 심화 속 SK하이닉스, HBM4E 칩 생산 개시</a>
-• <a href="https://www.investing.com/news/stock-market-news/coinbase-says-hackers-exploited-bug-to-steal-corporate-cash-5104169">코인베이스, 해커들이 버그를 악용해 법인 자금을 탈취했다고 밝혀</a>
-• <a href="https://www.cnbc.com/2026/12/26/us-cuba-navy-warship.html">공격 우려가 고조되는 가운데 쿠바 인근에서 미 해군 군함 포착</a>
-• <a href="https://seekingalpha.com/news/4686745-china-vows-retaliatory-moves-over-us-chip-export-bill?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">중국, 미국의 반도체 수출 법안 제정 시 보복 조치 예고</a>
-• <a href="https://seekingalpha.com/news/4686744-trump-ukraine-will-soon-get-us-air-defense-interceptors?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">트럼프: 우크라이나, 곧 미국의 방공 요격기 받게 될 것</a>
-• <a href="https://247wallst.com/investing/2026/12/26/nvidia-is-down-24-and-the-rest-of-the-sp-500-is-finally-winning/?.tsrc=rss">엔비디아(NVDA) 24% 하락하고, 드디어 나머지 S&amp;P 500 기업들이 선전 중</a>
+• <a href="https://www.wsj.com/finance/stocks/forget-the-magnificent-seven-wall-street-crowns-ai-giants-as-techs-2027-champs-c7199826?mod=rss_markets_main">매그니피센트 7은 잊어라. 월스트리트가 꼽은 2027년 테크 시장의 승자는 AI 대장주</a> (외 1곳)
+• <a href="https://www.investing.com/news/stock-market-news/sk-hynix-starts-hbm4e-chip-production-as-samsung-rivalry-intensifies-5104172">삼성전자와의 경쟁 심화 속 SK하이닉스(000660), HBM4E 칩 생산 돌입</a>
+• <a href="https://www.investing.com/news/stock-market-news/coinbase-says-hackers-exploited-bug-to-steal-corporate-cash-5104169">코인베이스(COIN), 해커들이 버그를 악용해 회사 자금을 탈취했다고 밝혀</a>
+• <a href="https://www.cnbc.com/2026/12/26/us-cuba-navy-warship.html">쿠바 인근에서 미 해군 군함 포착, 군사 공격 우려 고조</a>
+• <a href="https://247wallst.com/investing/2026/12/26/regional-bank-stocks-just-hit-their-weakest-point-vs-the-sp-500-in-kres-20-year-history/?.tsrc=rss">지역 은행주, KRE ETF 20년 역사상 S&amp;P 500 대비 최약세 기록</a>
+• <a href="https://seekingalpha.com/news/4686745-china-vows-retaliatory-moves-over-us-chip-export-bill?utm_source=feed_news_all&amp;utm_medium=referral&amp;feed_item_type=news">중국, 미국의 대중 반도체 수출 통제 법안 통과 시 보복 조치 다짐</a>
 
 <b>🗓 다가오는 일정</b>
 • 12/25 미국 증시 휴장 (크리스마스)
@@ -51,11 +49,11 @@
 • 01/01 미국 증시 휴장 (새해 첫날)
 • 01/05 JOLTS 구인 (한국 1/6 00:00)
 • 01/08 고용보고서(비농업 고용) (한국 1/8 22:30)
+• 01/12 DAL 실적
 • 01/13 CPI 소비자물가 (한국 1/13 22:30)
-• 01/13 DAL 실적
-👀 2026-12-30 FOMC 의사록 공개 (한국시간 12/31 04:00)
-👀 2027-01-01 미국 증시 새해 휴장 일정
-👀 2027-01-05 JOLTS 구인 보고서 발표 (한국시간 1/6 00:00)
+👀 2026-12-30 FOMC 의사록 공개 (한국 12/31 04:00)
+👀 2027-01-01 미국 증시 휴장 (새해 첫날)
+👀 2027-01-05 JOLTS 구인 (한국 1/6 00:00)
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/#market">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#sentiment">심리·수급</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
 
