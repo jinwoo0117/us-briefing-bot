@@ -119,7 +119,7 @@ def collect(cfg: dict, state: dict) -> dict:
     d["hot"] = safe("돈 몰린 업종", moneyflow.hot_sectors, rows, default=[]) or []
     dcache = safe("배당 기록", dividends.refresh, cfg, uni, default={}) or {}
     d["seohak"] = safe("서학개미", lambda: seohak.build(seohak.load_or_refresh(), uni), default={}) or {}
-    d["reddit"] = safe("미국 개미", lambda: reddit.build(reddit.refresh(ny_today.isoformat()), uni, d["seohak"]), default={}) or {}
+    d["reddit"] = safe("미국 개미", lambda: reddit.build(reddit.refresh(ny_today.isoformat()), uni, d["seohak"], cfg.get("reddit_skip")), default={}) or {}
     d["divs"] = safe("배당 일정", dividends.build, cfg, dcache, {r["t"]: r["p"] for r in rows}, default={}) or {}
     d["_series"] = {t: {"d": [x.strftime("%Y-%m-%d") for x in frames[t].index[-252:]],
                         "c": [round(float(v), 2) for v in frames[t]["Close"].iloc[-252:]]}

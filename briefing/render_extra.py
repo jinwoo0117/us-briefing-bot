@@ -566,6 +566,7 @@ def panel_reddit(d, none_or_fail) -> str:
         return a, f'미국 언급 {r["r"]}위' + (f' · 보유 {r["hold"]}위' if r["hold"] and (r["wk"] or r["sell"]) else "")
     both = two([row(r, i + 1, *kr(r)) for i, r in enumerate(x["both"])]) if x["both"] else (
         f'<p class="empty">{"지금은 겹치는 종목이 없어요." if x["has_kr"] else "서학개미 자료가 없어서 비교하지 못했어요."}</p>')
+    cut = f'흔한 단어와 글자가 같아서 순위에서 뺀 것: {e(", ".join(x["cut"]))}. ' if x.get("cut") else ""
     t1, h1 = x["top"][0], x["hot"][0] if x["hot"] else None
     ch = (x["sum"] / x["psum"] - 1) * 100 if x["psum"] else None
     stale = '<p class="sx-stale">새 자료를 받지 못해 지난번 결과를 보여 줘요.</p>' if x["stale"] else ""
@@ -582,7 +583,7 @@ def panel_reddit(d, none_or_fail) -> str:
             f'<div data-sxp="u" hidden><p class="sx-sub">하루 전보다 1.5배 이상 언급된 종목이에요.</p>{hot}</div>'
             f'<div data-sxp="k" hidden><p class="sx-sub">미국 개미가 많이 말하고, 서학개미도 1주 동안 많이 사고팔았거나 많이 들고 있는 종목이에요. <button class="lk" onclick="openTab(\'seohak\',true)">서학개미 보기 ›</button></p>{both}</div></section>'
             '<div class="card"><p class="note">출처: <a href="https://apewisdom.io" target="_blank" rel="noopener">ApeWisdom</a> (레딧의 여러 주식 게시판에서 티커가 나온 횟수). 좋다는 글과 나쁘다는 글을 가리지 않고 세요. '
-            '티커가 흔한 낱말과 같으면 실제보다 많이 셀 수 있고, 주말과 휴일에는 글이 줄어요. "N일째"는 브리핑이 나온 날마다 이어서 10위 안에 든 횟수예요. 많이 언급됐다는 뜻이지 매수 추천이 아니에요.</p></div>')
+            f'{cut}주말과 휴일에는 글이 줄어요. "N일째"는 브리핑이 나온 날마다 이어서 10위 안에 든 횟수예요. 많이 언급됐다는 뜻이지 매수 추천이 아니에요.</p></div>')
 
 
 CSS_EXTRA = """

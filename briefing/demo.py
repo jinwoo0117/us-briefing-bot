@@ -139,7 +139,7 @@ def demo_data(cfg):
     raw_r = [{"ticker": t, "name": (uni.get(t) or {}).get("n", t + " &amp; Co"), "mentions": int(620 / (i + 1.4) + r5.integers(4, 30)), "upvotes": int(r5.integers(20, 3000)),
               "rank_24h_ago": int(r5.integers(1, 60)), "mentions_24h_ago": None if t == "SMCI" else int(620 / (i + 1.4) * r5.uniform(.3, 1.5))} for i, t in enumerate(talk)]
     got = reddit.parse(raw_r)
-    d["reddit"] = reddit.build({"d": "2026-12-11", "rows": got, "days": {f"2026-12-{k:02d}": [r["t"] for r in got[:20 - k % 3 * 6]] for k in range(7, 12)}}, uni, d["seohak"])
+    d["reddit"] = reddit.build({"d": "2026-12-11", "rows": got, "days": {f"2026-12-{k:02d}": [r["t"] for r in got[:20 - k % 3 * 6]] for k in range(7, 12)}}, uni, d["seohak"], cfg.get("reddit_skip"))
     d["etf_hold"] = etf_hold.shown(etf_hold.load())  # ETF 구성은 저장해 둔 실제 자료를 씀 (state/etf_hold.json)
     # 시중 자금과 경기 신호 (가짜)
     wed = pd.date_range(end="2026-12-09", periods=104, freq="7D")

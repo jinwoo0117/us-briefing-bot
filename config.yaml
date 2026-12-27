@@ -407,6 +407,14 @@ fed_officials:
   - {en: Collins, ko: "수전 콜린스", role: "보스턴 연은 총재", group: bank, vote: [2028]}
   - {en: Schmid, ko: "제프리 슈미드", role: "캔자스시티 연은 총재", group: bank, vote: [2028]}
 # official: true = 연설문 원문 목록. 나머지는 중앙은행 뉴스. 위 news_feeds의 뉴스 제목도 함께 봄
+# 미국 개미(레딧) 순위에서 뺄 단어: 티커와 글자가 같은 일상 단어·주식 용어.
+# 다시 보이게 하려면 그 단어만 지우면 됨. 꼭 따옴표로 감싸기 (YES·NO·ON은 따옴표가 없으면 글자로 읽히지 않음)
+reddit_skip: ["DTE", "AGI", "EU", "TP", "IP", "API", "AI", "CIA", "ICE", "OG", "HR", "PR", "CD", "PS", "RE", "TH", "CC", "BC", "VC",
+  "IT", "YOU", "ALL", "SO", "HE", "JUST", "REAL", "SAVE", "FIX", "NICE", "SIM", "MAGA", "USB",
+  "ES", "NG", "WTI", "DD", "PM", "AM", "PT", "TA", "EV", "IV", "RSI", "EPS", "CPI", "GDP", "IRA", "IPO", "CEO", "UK", "USA",
+  "ANY", "ARE", "BIG", "CAN", "FOR", "GO", "HAS", "OUT", "ONE", "OR", "SEE", "VERY", "WELL", "GOOD", "BEST", "LOVE", "LIFE",
+  "FREE", "HUGE", "EDIT", "UP", "BY", "AN", "A", "MAN", "NEW", "NEXT", "LOW", "CASH", "PLAY", "KEY", "LOAN", "MO"]
+
 fed_speak_feeds:
   - {name: "연준 연설문", url: "https://www.federalreserve.gov/feeds/speeches_and_testimony.xml", official: true}
   - {name: "댈러스 연은 연설문", url: "https://www.dallasfed.org/rss/speeches", official: true}

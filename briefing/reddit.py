@@ -58,11 +58,18 @@ def refresh(day: str) -> dict:
     return new
 
 
-def build(raw: dict, uni: dict, seohak: dict | None) -> dict:
-    """화면용: 상위 20, 갑자기 늘어난 종목, 서학개미와 겹치는 종목."""
+def build(raw: dict, uni: dict, seohak: dict | None, skip=()) -> dict:
+    """화면용: 상위 20, 갑자기 늘어난 종목, 서학개미와 겹치는 종목.
+
+    skip(config의 reddit_skip)은 일상 단어·주식 용어와 글자가 같은 티커. 기록에는 그대로 두고 화면에서만 뺌."""
     if not raw or not raw.get("rows"):
         return {}
-    days = sorted((raw.get("days") or {}).items())
+    skip = {str(t) for t in skip or ()}
+    cut = [r["t"] for r in raw["rows"][:50] if r["t"] in skip]
+    src = [{**r, "r": i + 1} for i, r in enumerate(r for r in raw["rows"] if r["t"] not in skip)]
+    if not src:
+        return {}
+    days = sorted((k, [t for t in v if t not in skip]) for k, v in (raw.get("days") or {}).items())
 
     def streak(t):
         k = 0
@@ -76,9 +83,9 @@ def build(raw: dict, uni: dict, seohak: dict | None) -> dict:
     rank = lambda k: {r["t"]: i + 1 for i, r in enumerate(s.get(k) or []) if r.get("t")}  # noqa: E731
     wk, sell, hold = rank("wk"), rank("wk_sell"), rank("hold")
     rows = [{**r, "ko": (uni.get(r["t"]) or {}).get("n") or r["n"], "s": "ETF" if (uni.get(r["t"]) or {}).get("etf") else (uni.get(r["t"]) or {}).get("s"),
-             "in": r["t"] in uni, "st": streak(r["t"]), "wk": wk.get(r["t"]), "sell": sell.get(r["t"]), "hold": hold.get(r["t"])} for r in raw["rows"]]
+             "in": r["t"] in uni, "st": streak(r["t"]), "wk": wk.get(r["t"]), "sell": sell.get(r["t"]), "hold": hold.get(r["t"])} for r in src]
     hot = sorted((r for r in rows if r["m"] >= MIN_HOT and r["p"] is not None and r["m"] >= r["p"] * 1.5), key=lambda r: -(r["m"] - r["p"]))[:8]
     both = [r for r in rows[:50] if r["wk"] or r["sell"] or r["hold"]]
-    known = [r for r in raw["rows"] if r["p"] is not None]
+    known = [r for r in src if r["p"] is not None]
     return {"d": raw["d"], "stale": bool(raw.get("stale")), "top": rows[:TOP], "hot": hot, "both": both[:10], "nboth": len(both), "has_kr": bool(s),
-            "sum": sum(r["m"] for r in known), "psum": sum(r["p"] for r in known), "n": len(days)}
+            "sum": sum(r["m"] for r in known), "psum": sum(r["p"] for r in known), "n": len(days), "cut": cut}
