@@ -10,6 +10,7 @@ from datetime import date, datetime, timedelta
 from .app_js import JS
 from .etf_js import JS_ETF
 from .div_js import JS_DIV
+from .etfin_js import CSS_ETFIN, JS_ETFIN
 from .tools_js import JS_TOOLS
 from .live_js import CSS_LIVE, JS_LIVE
 from .chain_js import CSS_CHAIN, JS_CHAIN, panel_chain
@@ -18,7 +19,7 @@ from .calendar_events import HOLIDAYS
 from .glossary import CATEGORIES, all_terms
 from .screener import SCREENS
 from .styles import CSS
-from .render_extra import CSS_EXTRA, emove_card, fedspeak_card, macro_board, panel_weekly
+from .render_extra import CSS_EXTRA, emove_card, fedspeak_card, macro_board, panel_reddit, panel_weekly, signals_card
 from .util import DISCLAIMER, KST
 
 GL = all_terms()
@@ -816,7 +817,7 @@ def panel_fed(d):
                   "CPIAUCSL": "CPI (소비자물가지수)", "UNRATE": "실업률", "ICSA": "신규 실업수당 청구건수"}
     fr = "".join(f'<tr><td>{T(r["name"], fred_terms.get(r.get("id")))}</td><td class="r"><b>{num(r["value"])}</b></td>'
                  f'<td class="r sm">{num(r["prev"])}</td><td class="r sm" style="white-space:nowrap">FRED<br>{e(str(r["date"])[5:])}</td></tr>' for r in d.get("fred", []))
-    return (macro_board(d) + fedspeak_card(d) + '<div class="split2"><div>' + econ_fc_card(d) +
+    return (macro_board(d) + signals_card(d, none_or_fail) + fedspeak_card(d) + '<div class="split2"><div>' + econ_fc_card(d) +
             f'<div class="card"><h2>앞으로 7일 발표 일정</h2>{cal or none_or_fail(d, "발표 일정", "큰 지표 발표가 없어요.")}'
             f'<p class="note">{T("FOMC", "FOMC (연방공개시장위원회)")} 일정은 <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">연준 공식 달력</a>에서 확인하세요. '
             '더 자세한 경제 일정: <a href="https://www.econoday.com" target="_blank" rel="noopener">econoday</a></p></div></div><div>'
@@ -1353,9 +1354,9 @@ def compact_opt(opts, only=None):
 GROUPS = [("시장", "M3 12l3-3 4 4 7-8 4 4", [("market", "오늘 시장"), ("live", "실시간 주도주"), ("heatmap", "히트맵"), ("themes", "테마·섹터"), ("chain", "밸류체인"), ("sentiment", "심리·수급")]),
           ("종목", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4", [("stock", "종목 찾기"), ("rank", "순위"), ("discover", "발굴"), ("options", "옵션")]),
           ("기관·내부자", "M4 20V10l8-6 8 6v10zM9 20v-6h6v6", [("insider", "임원 매매"), ("congress", "의원·대통령"), ("funds", "투자 대가")]),
-          ("서학개미", "M4 18h16M6 15l4-4 3 3 5-6M18 8h-3M18 8v3", [("seohak", "서학개미 데일리")]),
+          ("서학개미", "M4 18h16M6 15l4-4 3 3 5-6M18 8h-3M18 8v3", [("seohak", "서학개미 데일리"), ("reddit", "미국 개미")]),
           ("뉴스·일정", "M5 5h14v14H5zM8 9h8M8 13h8M8 17h5", [("weekly", "주간 리포트"), ("news", "뉴스"), ("filings", "공시"), ("calendar", "일정"), ("earnings", "실적"), ("fed", "경제·연준")]),
-          ("도구", "M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z", [("portfolio", "내 포트폴리오"), ("etf", "ETF 적립식"), ("dividend", "배당 시뮬레이션"), ("sizer", "포지션 계산기"), ("glossary", "용어사전")])]
+          ("도구", "M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z", [("portfolio", "내 포트폴리오"), ("etf", "ETF 적립식"), ("etfin", "ETF 속 보기"), ("dividend", "배당 시뮬레이션"), ("sizer", "포지션 계산기"), ("glossary", "용어사전")])]
 # 메뉴 이름: 영어를 크게, 한글을 작게 (2026-12-19 사용자 선택). 휴대폰 아래 메뉴는 아이콘 + 영어
 GROUP_EN = {"시장": "Market", "종목": "Stocks", "기관·내부자": "Smart Money", "서학개미": "K-Flow", "뉴스·일정": "Insights", "도구": "Toolkit"}
 # 전체 메뉴(한눈에 보기)와 검색에 쓰는 화면 설명: 화면 키 → (한 줄 설명, 찾을 때 쓰는 낱말)
@@ -1375,14 +1376,16 @@ SCREEN_INFO = {
     "congress": ("미국 의원·대통령의 주식 거래 공시", "의원 의회 펠로시 대통령 트럼프"),
     "funds": ("헤지펀드·대가들의 13F 포트폴리오와 칼럼", "13f 버핏 헤지펀드 기관 대가 칼럼 구루"),
     "seohak": ("한국 투자자(서학개미)가 산 미국 종목", "서학개미 한국인 순매수 예탁원 보관"),
+    "reddit": ("레딧에서 많이 언급된 종목과 서학개미 비교", "미국 개미 레딧 reddit 밈 언급 관심 종목 wsb"),
     "weekly": ("지난 한 주 정리와 다음 주 볼 것", "주간 리포트 한 주 요약"),
     "news": ("주요 뉴스 전체 (번역·요약)", "뉴스 기사"),
     "filings": ("SEC 공시: 8-K·대량 보유·자사주 등", "공시 sec 8-k 13d 자사주"),
     "calendar": ("실적·경제지표·FOMC·휴장일 달력", "일정 달력 캘린더 휴장일 fomc"),
     "earnings": ("실적 결과·서프라이즈·옵션 예상 변동폭", "실적 어닝 eps 서프라이즈 예상 변동폭"),
-    "fed": ("금리 곡선·연준 인사 발언·경제지표 예상치", "연준 인사 발언 연은 총재 의장 매파 비둘기파 경제 연준 금리 cpi 고용 fomc 지표 예상치 국채"),
+    "fed": ("금리 곡선·시중 자금·연준 인사 발언·경제지표", "유동성 시중 자금 침체 삼의 법칙 역레포 tga 연준 인사 발언 연은 총재 의장 매파 비둘기파 경제 연준 금리 cpi 고용 fomc 지표 예상치 국채"),
     "portfolio": ("내 종목 수익·비중·리밸런싱·상관관계", "포트폴리오 보유 리밸런싱 상관관계 내 종목"),
     "etf": ("ETF 적립식으로 넣으면 얼마가 될까", "etf 적립식 dca 백테스트 예상"),
+    "etfin": ("ETF가 많이 담은 종목과 두 ETF의 겹침", "etf 구성 종목 보유 비중 겹침 중복 비교 업종"),
     "dividend": ("내 배당금 달력과 월별 배당 계산", "배당 배당금 커버드콜 리츠"),
     "sizer": ("손절에 맞춰 몇 주 살지 계산", "포지션 계산기 손절 리스크 몇 주"),
     "glossary": ("모르는 주식 용어 쉬운 설명", "용어 사전 뜻"),
@@ -1468,7 +1471,7 @@ def render_page(d: dict, archive: bool = False) -> str:
                 f'종목 상세와 옵션은 최신 자료예요. <a href="../index.html"><b>최신 브리핑 보기</b></a></div></div>')
     probs = d.get("problems") or []
     foot = ('<p class="note">출처: 야후파이낸스(시세·옵션·재무), CNN(공포탐욕), FRED, federalreserve.gov, SEC EDGAR(공시·13F·주식수), '
-            '위키백과(지수 구성종목), openinsider, 각 언론사 RSS, NYSE(휴장일).</p>' +
+            '위키백과(지수 구성종목), openinsider, ApeWisdom(레딧 언급), 각 언론사 RSS, NYSE(휴장일).</p>' +
             (f'<details class="more"><summary>수집하지 못한 자료 {len(probs)}건</summary><ul class="note">' +
              "".join(f"<li>{e(p)}</li>" for p in probs) + "</ul></details>" if probs else '<p class="note">모든 자료를 정상으로 가져왔어요.</p>'))
     disc = f'<p class="note"><b>{DISCLAIMER}</b></p>'
@@ -1491,6 +1494,7 @@ def render_page(d: dict, archive: bool = False) -> str:
             f'<script type="application/json" id="div-data">{jdump(d.get("divs") or {})}</script>'
             f'<script type="application/json" id="etf-data">{jdump(d.get("etf") or {})}</script>'
             f'<script type="application/json" id="etfin-data">{jdump(d.get("etf_inline") or {})}</script>'
+            f'<script type="application/json" id="ehold-data">{jdump(d.get("etf_hold") or {})}</script>'
             f'<script type="application/json" id="ix-data">{jdump(d.get("charts") or [])}</script>'
             f'<script type="application/json" id="news-data">{jdump(news)}</script>'
             f'<script type="application/json" id="fil-data">{jdump(fil)}</script>'
@@ -1520,6 +1524,8 @@ def render_page(d: dict, archive: bool = False) -> str:
               f'<section class="panel" id="p-fed">{panel_fed(d)}</section>'
               f'<section class="panel" id="p-earnings">{panel_earnings(d)}</section>'
               f'<section class="panel" id="p-seohak">{panel_seohak(d)}</section>'
+              f'<section class="panel" id="p-reddit">{panel_reddit(d, none_or_fail)}</section>'
+              f'<section class="panel" id="p-etfin"><div id="eh"></div></section>'
               f'<section class="panel" id="p-dividend">{panel_dividend(d)}</section>'
               f'<section class="panel" id="p-sizer">{panel_sizer()}</section>'
               f'<section class="panel" id="p-glossary">{panel_glossary()}</section>')
@@ -1542,9 +1548,9 @@ def render_page(d: dict, archive: bool = False) -> str:
     subnav = "".join(f'<nav class="subnav" data-sub="{" ".join(k for k, _ in subs)}" aria-label="{name} 안의 화면" hidden>' +
                      "".join(f'<button class="stab" data-tab="{k}" aria-selected="false">{v}</button>' for k, v in subs) + "</nav>"
                      for name, _, subs in GROUPS if len(subs) > 1)
-    return (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}{CSS_LIVE}{CSS_EXTRA}{CSS_CHAIN}</style></head><body data-tab="market">'
+    return (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}{CSS_LIVE}{CSS_EXTRA}{CSS_CHAIN}{CSS_ETFIN}</style></head><body data-tab="market">'
             '<header class="appbar"><div class="wrap"><button class="brand" onclick="openTab(\'market\',true)">미장 브리핑</button>'
             f'<span class="asof">{e((d.get("market_date") or "")[5:].replace("-", "."))} 마감</span>{market_switch("us", base) if d.get("has_kr") else ""}<button class="all-btn" id="all-open" aria-label="전체 메뉴" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>전체</span></button><nav class="tabs" aria-label="메뉴">{menu(False)}</nav>'
             f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{SEARCH_SVG}<span>종목·화면·용어 검색</span></button></div><div class="mega" id="mega" hidden></div></header>'
             f'{past}<main class="wrap">{subnav}{panels}</main><footer class="wrap">{foot}{disc}</footer>'
-            f'<nav class="bnav" aria-label="메뉴">{menu(True)}</nav>{search_box}{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script><script>{JS_DIV}</script><script>{JS_TOOLS}</script><script>{JS_LIVE}</script><script>{JS_CHAIN}</script></body></html>')
+            f'<nav class="bnav" aria-label="메뉴">{menu(True)}</nav>{search_box}{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script><script>{JS_ETFIN.replace("__SEC_COL__", jdump(SEC_COL))}</script><script>{JS_DIV}</script><script>{JS_TOOLS}</script><script>{JS_LIVE}</script><script>{JS_CHAIN}</script></body></html>')

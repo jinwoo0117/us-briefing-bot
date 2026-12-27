@@ -151,3 +151,34 @@ def lines(frames: dict, tickers, n=252) -> dict:
             continue
         out[t] = {"d": [x.strftime("%Y-%m-%d") for x in c.index], "c": [float(f"{v:.5g}") for v in c.values]}
     return out
+
+
+# ── 시중 자금과 경기 신호 ─────────────────────────
+def _series(sid: str, days: int) -> list[tuple]:
+    r = http_get(f"{FRED}/series/observations", params={
+        "series_id": sid, "api_key": _key(), "file_type": "json",
+        "observation_start": (now_utc().date() - timedelta(days=days)).isoformat()})
+    return [(o["date"], float(o["value"])) for o in r.json()["observations"] if o["value"] not in (".", "")]
+
+
+def net_liquidity(assets: list, tga: list, rrp: list) -> list[dict]:
+    """시중 자금(순유동성) = 연준 자산 − 재무부 통장(TGA) − 역레포. 단위는 모두 조 달러.
+    자산·TGA는 백만 달러(수요일 값), 역레포는 십억 달러(매일)라 그 수요일이나 바로 앞 값을 씀."""
+    tg, out, j, last = dict(tga), [], 0, None
+    for d, a in sorted(assets):
+        while j < len(rrp) and rrp[j][0] <= d:
+            last = rrp[j][1]
+            j += 1
+        if d in tg and last is not None:
+            a_, t_, r_ = a / 1e6, tg[d] / 1e6, last / 1e3
+            out.append({"d": d, "a": round(a_, 3), "t": round(t_, 3), "r": round(r_, 4), "v": round(a_ - t_ - r_, 3)})
+    return out
+
+
+def money_signals() -> dict:
+    """시중 자금(2년), 삼의 법칙(경기 침체 신호), 시카고 연은 금융여건지수."""
+    liq = net_liquidity(_series("WALCL", 740), _series("WDTGAL", 740), _series("RRPONTSYD", 750))
+    if len(liq) < 14 or not 1 < liq[-1]["v"] < 20:  # 단위가 바뀌었거나 자료가 비면 틀린 숫자 대신 실패로
+        raise RuntimeError("시중 자금 자료가 이상해요")
+    last = lambda s: [{"d": d, "v": v} for d, v in s]  # noqa: E731
+    return {"liq": liq, "sahm": last(_series("SAHMREALTIME", 800)), "nfci": last(_series("NFCI", 740))}

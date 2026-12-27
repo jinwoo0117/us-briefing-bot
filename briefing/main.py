@@ -12,8 +12,8 @@ import sys
 import json as _json
 from datetime import timedelta
 
-from . import (breaking, chain, earn_move, weekly, live, calendar_events, caps, congress, digest, dividends, seohak, econ_fc, estimates, etf, fedspeak, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
-               prices, screener, sec, sentiment, themes, universe)
+from . import (breaking, chain, earn_move, weekly, live, calendar_events, caps, congress, digest, dividends, seohak, econ_fc, estimates, etf, etf_hold, fedspeak, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
+               prices, reddit, screener, sec, sentiment, themes, universe)
 from .render_html import MOVED, render_page, write_manifests
 from .telegram import build_message, build_weekly, send_telegram
 from .util import FAILED, NY, PROBLEMS, ROOT, load_config, load_state, now_kst, now_utc, safe, save_state, tidy_problems
@@ -119,6 +119,7 @@ def collect(cfg: dict, state: dict) -> dict:
     d["hot"] = safe("돈 몰린 업종", moneyflow.hot_sectors, rows, default=[]) or []
     dcache = safe("배당 기록", dividends.refresh, cfg, uni, default={}) or {}
     d["seohak"] = safe("서학개미", lambda: seohak.build(seohak.load_or_refresh(), uni), default={}) or {}
+    d["reddit"] = safe("미국 개미", lambda: reddit.build(reddit.refresh(ny_today.isoformat()), uni, d["seohak"]), default={}) or {}
     d["divs"] = safe("배당 일정", dividends.build, cfg, dcache, {r["t"]: r["p"] for r in rows}, default={}) or {}
     d["_series"] = {t: {"d": [x.strftime("%Y-%m-%d") for x in frames[t].index[-252:]],
                         "c": [round(float(v), 2) for v in frames[t]["Close"].iloc[-252:]]}
@@ -127,6 +128,8 @@ def collect(cfg: dict, state: dict) -> dict:
     # ETF 투자 화면: 월간 가격 파일 + 대표 목록
     safe("적립식 월간 가격", etf.refresh, cfg, uni, ny_today.isoformat())
     d["etf"] = safe("ETF 목록", etf.table, cfg, frames, uni, d["_fund"], etf.load, default={}) or {}
+    held = safe("ETF 구성", etf_hold.refresh, cfg, uni, ny_today)
+    d["etf_hold"] = held if held is not None else etf_hold.shown(etf_hold.load())
 
     for r in rows:
         f = d["_fund"].get(r["t"], {})
@@ -173,6 +176,7 @@ def collect(cfg: dict, state: dict) -> dict:
     emv = safe("실적 예상 변동폭", earn_move.refresh, d["_season"], cap, spots, ny_today)
     d["emove"] = earn_move.board(emv if emv is not None else earn_move.load(), d["_season"], d.get("market_date") or ny_today.isoformat())
     d["curve"] = safe("금리 곡선", macro.curve)
+    d["signals"] = safe("시중 자금과 경기 신호", macro.money_signals, default={}) or {}
     d["mlines"] = macro.lines(frames, [t for t, *_ in weekly.MACRO])
     d["weekly"] = safe("주간 리포트", weekly.build, frames, d, cfg, default={}) or {}
     d["filings_all"] = safe("SEC 공시", sec.latest_filings, default={}) or {}
