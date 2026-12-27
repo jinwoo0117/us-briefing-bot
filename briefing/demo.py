@@ -143,7 +143,7 @@ def demo_data(cfg):
     d["etf_hold"] = etf_hold.shown(etf_hold.load())  # ETF 구성은 저장해 둔 실제 자료를 씀 (state/etf_hold.json)
     # 시중 자금과 경기 신호 (가짜)
     wed = pd.date_range(end="2026-12-09", periods=104, freq="7D")
-    w1, w2, w3 = 6.7e6 + np.cumsum(r5.normal(0, 9e3, 104)), 8e5 + np.cumsum(r5.normal(0, 2.5e4, 104)).clip(-3e5, 3e5), np.linspace(180, 1, 104)
+    w1, w2, w3 = 6.7e6 + np.cumsum(r5.normal(0, 9e3, 104)), 8e5 + 8e4 * np.sin(np.arange(104) / 9) + r5.normal(0, 1.5e4, 104), np.linspace(180, 1, 104)
     ds = [x.strftime("%Y-%m-%d") for x in wed]
     d["signals"] = {"liq": macro.net_liquidity(list(zip(ds, w1)), list(zip(ds, w2)), list(zip(ds, w3))),
                     "sahm": [{"d": "2026-11-01", "v": -0.03}], "nfci": [{"d": "2026-12-04", "v": -0.44}]}

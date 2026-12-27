@@ -78,7 +78,7 @@ def build(raw: dict, uni: dict, seohak: dict | None) -> dict:
     rows = [{**r, "ko": (uni.get(r["t"]) or {}).get("n") or r["n"], "s": "ETF" if (uni.get(r["t"]) or {}).get("etf") else (uni.get(r["t"]) or {}).get("s"),
              "in": r["t"] in uni, "st": streak(r["t"]), "wk": wk.get(r["t"]), "sell": sell.get(r["t"]), "hold": hold.get(r["t"])} for r in raw["rows"]]
     hot = sorted((r for r in rows if r["m"] >= MIN_HOT and r["p"] is not None and r["m"] >= r["p"] * 1.5), key=lambda r: -(r["m"] - r["p"]))[:8]
-    both = [r for r in rows[:50] if r["wk"] or r["sell"] or r["hold"]][:10]
+    both = [r for r in rows[:50] if r["wk"] or r["sell"] or r["hold"]]
     known = [r for r in raw["rows"] if r["p"] is not None]
-    return {"d": raw["d"], "stale": bool(raw.get("stale")), "top": rows[:TOP], "hot": hot, "both": both, "has_kr": bool(s),
+    return {"d": raw["d"], "stale": bool(raw.get("stale")), "top": rows[:TOP], "hot": hot, "both": both[:10], "nboth": len(both), "has_kr": bool(s),
             "sum": sum(r["m"] for r in known), "psum": sum(r["p"] for r in known), "n": len(days)}

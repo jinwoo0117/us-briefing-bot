@@ -44,6 +44,7 @@ python3 -m briefing.kr_main --demo               # 국내증시 페이지 가짜
 - ETF 속 보기(도구, `#etfin`, 2026-12-27): `etf_hold.py`가 야후에서 상위 10종목·업종 비중을 7일마다 받아 `state/etf_hold.json`, 화면은 `etfin_js.py`. 10종목만 공개돼서 겹치는 비중은 꼭 '적어도'로 적기. 레버리지·금·코인·채권 ETF는 종목이 비는 것이 정상
 - 시중 자금과 경기 신호(경제·연준, `render_extra.signals_card`): `macro.money_signals`가 FRED에서 연준 자산(WALCL, 백만$) − 재무부 통장(WDTGAL, 백만$) − 역레포(RRPONTSYD, 십억$), 삼의 법칙(SAHMREALTIME), 금융여건(NFCI)을 받음. ICE 하이일드 스프레드(BAMLH0A0HYM2)는 재게시 금지라 쓰지 않기
 - 미국 개미(K-Flow, `#reddit`): `reddit.py`가 ApeWisdom 공개 API(키 없음)에서 레딧 언급 수를 받아 `state/reddit.json`에 30일 기록, 서학개미 1주 순매수·보유와 비교. 못 받으면 '지난번 결과'
+- 위 세 화면(ETF 속 보기·시중 자금·미국 개미)은 기존 모양을 그대로 씀: ETF 적립식(`.e-*`), 금리·달러 그림판(`.mb-*`)과 공포·탐욕 반원(`.gz`), 서학개미(`.sx-*`). 그쪽 CSS를 고치면 같이 바뀌니 함께 확인
 - IV 순위: `options_store.py`가 옵션 계산 때마다 ATM IV를 `state/iv_hist.json`에 기록, 20일 넘게 쌓이면 순위를 보여 줌
 - 주간 리포트(Insights 첫 화면 `#weekly`, 2026-12-20): `weekly.py`가 매일 받은 1년 일봉(frames)으로 지난주 마지막 종가 → 이번 주 종가를 계산(지수·섹터·시총 100억$ 이상 종목·테마·금리/달러·심리) + 다음 주 일정. 화면은 `render_extra.py`의 `panel_weekly`. 그 주 마지막 거래일 기준 실행(`weekly.is_week_end`, 보통 토요일 아침)이면 텔레그램으로 `telegram.build_weekly`를 따로 한 번 더 보냄
 - 금리·달러 그림판(`render_extra.macro_board`, 오늘 시장과 경제·연준 맨 위): 금리 곡선은 `macro.curve()`(FRED 1개월~30년 8개, 오늘·1달 전·1년 전), 못 받으면 2·10·30년만. 작은 차트는 `macro.lines`(frames의 1년 종가), 1달·3달·1년 버튼은 CSS로 전환
