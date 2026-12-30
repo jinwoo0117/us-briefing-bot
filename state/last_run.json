@@ -1,8 +1,11 @@
 {
- "generated_kst": "2026-12-30 10:52",
+ "generated_kst": "2026-12-30 21:38",
  "market_date": "2026-12-29",
  "problems": [
   "가격 데이터를 못 받은 종목 1개: VRNS",
+  "FRED CUUR0000SAF1: HTTPError",
+  "FRED CUUR0000SA0E: HTTPError",
+  "FRED CUUR0000SAM: HTTPError",
   "뉴스 나스닥닷컴: HTTPSConnectionPool(host='www.nasdaq.com', port=443): Read timed out. (read timeout=20)"
  ]
 }
