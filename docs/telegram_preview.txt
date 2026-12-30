@@ -1,10 +1,8 @@
 <b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-29 장)
-⚠️ 오늘은 미국 휴장일이라 마지막 거래일 기준입니다.
 
-<b>📌 미 증시, 국채금리 상승 속 나스닥 0.61% 하락</b>
-• 미국 국채 금리 상승과 한산한 거래량 속에 증시가 하락 압력을 받았습니다 [71], [78].
-• 연준 FOMC 의사록 발표를 앞두고 관망세와 금리 경계감이 작용했습니다 [17], [51].
-• 구글이 제미나이 AI 모델 코드를 사이버 침입으로 도난당했다고 밝혔습니다 [73].
+<b>📌 미 증시, 금리 상승과 연준 의사록 대기 속 일제히 하락</b>
+• 트레이더들이 연준 의사록 공개를 앞두고 관망세를 보였어요 [17]
+• 미국 국채 금리가 오르고 쿠바 타격 등 지정학적 긴장이 영향을 미쳤어요 [61][73]
 
 <b>지수</b>
 🔻 S&amp;P 500 7,393.40 (-0.34%)
@@ -12,9 +10,9 @@
 🔻 다우 50,455.94 (-0.05%)
 🔻 러셀2000 2,686.33 (-0.22%)
 🔻 반도체(SOXX) 139.97 (-1.85%)
-😨 VIX 15.6 (+0.2%) · 공포탐욕 49 중립
+😨 VIX 15.6 (+0.1%) · 공포탐욕 51 중립
 📊 200일선 위 57%(50일선 50%) · 신고가 7·신저가 0 · AAII 낙관 42%/비관 33%
-💵 10년물 5.04%(+0bp, FRED 12-28) · 달러 106.92(+0.1%) · 환율 1,332.58(-0.3%) · 유가 76.82(-2.7%) · 금 3,539.80(-0.7%)
+💵 10년물 5.04%(+0bp, FRED 12-28) · 달러 107.00(+0.2%) · 환율 1,333.08(-0.3%) · 유가 77.04(-2.4%) · 금 3,536.20(-0.8%)
 🏭 강한 섹터 에너지 +1.3% / 약한 섹터 커뮤니케이션 -0.8%
 
 <b>💰 거래대금 상위</b>
@@ -34,21 +32,21 @@
 • 거래량 급증: CRML, USAR, IONQ, BEP
 • 골든크로스: GE, LSCC, MDLN, FDX, CPRT
 🎲 SPY 감마 플러스·전환점 736 · 콜월 775 · 풋월 730 · 예상폭 ±0.7%
-🎲 QQQ 감마 플러스·전환점 674 · 콜월 700 · 풋월 630 · 예상폭 ±1.1%
+🎲 QQQ 감마 마이너스·전환점 676 · 콜월 700 · 풋월 630 · 예상폭 ±1.1%
 
-<b>📰 주요 뉴스</b> (전체 96건은 대시보드)
-🚨[속보] <a href="https://finance.yahoo.com/markets/live/stock-market-today-wednesday-december-30-dow-sp-500-nasdaq-123530806.html?.tsrc=rss">오늘 증시: 다우·S&amp;P 500·나스닥 선물 소폭 상승…산타 랠리 기대감 유지</a>
-🚨[속보] <a href="https://www.wsj.com/finance/stocks/stock-futures-steady-as-investors-look-to-fed-minutes-1e53561c?mod=rss_markets_main">연준 의사록 주시에 미 주가 선물 보합세</a>
-• <a href="https://www.investing.com/news/stock-market-news/why-is-okta-stock-surging-today-93CH-5107304">옥타(OKTA) 주가가 오늘 급등하는 이유는?</a>
-• <a href="https://www.cnbc.com/2026/12/30/us-treasurys-bonds-yields.html">연준 의사록 발표 및 1월 금리 인상 가능성 재재재며 미 국채 금리 소폭 상승</a>
-• <a href="https://www.wsj.com/business/deals/sk-hynix-to-buy-about-7-billion-of-equipment-from-asml-ce538762?mod=rss_markets_main">SK하이닉스, ASML로부터 약 70억 달러(약 9조 원) 규모 반도체 장비 도입</a>
-• <a href="https://www.cnbc.com/2026/12/30/oracle-broadcom-financing-openai-chips.html">오라클(ORCL), 오픈AI용 칩 조달 위해 브로드컴(AVGO)으로부터 최대 157억 달러 확보 추진</a>
-• <a href="https://www.marketwatch.com/story/dow-and-s-p-500-are-on-track-for-their-first-death-crosses-since-april-2025-6021fc3f?mod=mw_rss_topstories">다우 및 S&amp;P 500 지수, 2025년 4월 이후 첫 &#x27;데드크로스&#x27; 발생</a> (외 1곳)
+<b>📰 주요 뉴스</b> (전체 98건은 대시보드)
+🚨[속보] <a href="https://finance.yahoo.com/markets/stocks/articles/us-stock-market-today-p-130941062.html?.tsrc=rss">오늘의 미국 증시: 투자자들이 연준 의사록을 분석하는 가운데 S&amp;P 500 선물 소폭 상승</a> (외 1곳)
+🚨[속보] <a href="https://finance.yahoo.com/markets/stocks/articles/us-equity-futures-rise-pre-130607148.html?.tsrc=rss">미국 주식 선물, 연준의 12월 의사록 발표를 기다리며 개장 전 상승</a> (외 1곳)
+• <a href="https://finance.yahoo.com/markets/live/stock-market-today-wednesday-december-30-dow-sp-500-nasdaq-123530806.html?.tsrc=rss">오늘의 미국 증시: 다우·S&amp;P 500·나스닥 선물 소폭 상승하며 산타 랠리 기대감 유지</a>
+• <a href="https://finance.yahoo.com/markets/stocks/articles/stock-futures-rise-ahead-fed-123447240.html?.tsrc=rss">미국 주식 선물, 연준 FOMC 의사록 발표를 앞두고 상승</a> (외 1곳)
+• <a href="https://www.wsj.com/finance/stocks/stock-futures-steady-as-investors-look-to-fed-minutes-1e53561c?mod=rss_markets_main">연준 의사록 대기 속 주가 선물 보합세</a>
+• <a href="https://247wallst.com/investing/2026/12/30/the-sp-500-and-the-dow-just-flashed-death-crosses-on-the-same-day/?.tsrc=rss">S&amp;P 500과 다우 지수, 같은 날 데드크로스 발생</a>
+• <a href="https://www.marketwatch.com/story/wall-street-faces-two-death-crosses-can-santa-claus-still-deliver-a-rally-9c23e60d?mod=mw_rss_topstories">월가에 닥친 두 번의 &#x27;데드크로스&#x27;, 산타 랠리는 가능할까?</a>
 
 <b>🏦 연준</b>
-• 금융 규제 기관, 지역재투자법(CRA) 연례 자산 규모 기준 발표
+• 기관, 지역재투자법(CRA) 규정에 따른 연간 자산 규모 임계치 발표
 
-<b>📑 중요 공시</b> (전체 8-K 123건)
+<b>📑 중요 공시</b> (전체 8-K 124건)
 • AXON: 자산 인수·매각 완료
 • FLEX: 중요 계약 체결, 대규모 차입
 • NRG: 공정공시(Reg FD), 기타 중요 사항
@@ -71,10 +69,10 @@
 • 01/14 WFC 실적
 👀 2026-12-30 FOMC 의사록 공개 (한국 12/31 04:00)
 👀 2027-01-01 미국 증시 휴장 (새해 첫날)
-👀 2027-01-14 JPM, TSM 등 주요 기업 실적 발표
+👀 미국 국채 금리 및 유가 변동성 추이
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/#market">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#sentiment">심리·수급</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
 
-<i>일부 자료 수집 실패 5건 (대시보드 맨 아래 참고)</i>
+<i>일부 자료 수집 실패 2건 (대시보드 맨 아래 참고)</i>
 
 <i>※ 이 자료는 투자 권유가 아니라 정보 제공용이에요. 투자 판단과 책임은 본인에게 있어요.</i>
