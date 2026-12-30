@@ -1,5 +1,5 @@
 """2026-12-30 추가 카드: 금리 인상·인하 확률(fedwatch_card), 미국 증시 PER(valuation_card), 공포·탐욕 7가지(fg_parts),
-물가·고용(econ2_card), 실질금리(real_card). 모양은 금리·달러 그림판(.mb)을 같이 쓰고, 더한 것만 아래 CSS_MACRO."""
+물가·고용(econ2_card), 지표마다 무엇이 올랐나(releases_card), 실질금리(real_card). 모양은 금리·달러 그림판(.mb)을 같이 쓰고, 더한 것만 아래 CSS_MACRO."""
 from datetime import date
 
 from .render_extra import _area, _cls, _md, e
@@ -256,6 +256,98 @@ def econ2_card(d, none_or_fail, rest=()) -> str:
             '연준의 목표 2%는 CPI가 아니라 PCE 물가 기준이에요. 일자리 숫자는 뒤에 두 번 고쳐서 나와요. 2025년 10월처럼 발표가 없던 달은 비워 뒀어요. 실업수당은 한 주 동안 새로 신청한 건수로, 갑자기 늘면 일자리가 식는다는 신호예요. 출처: FRED (미국 노동통계국·노동부, 뉴욕 연은)</p></section>')
 
 
+# ── 경제지표 속 보기 (releases.py): 지표마다 무엇이 늘고 줄었나 ─────────────────────────
+def _josa(word, a, b):
+    """받침이 있으면 a, 없으면 b (은/는, 이/가)."""
+    c = word[-1]
+    return a if "가" <= c <= "힣" and (ord(c) - 0xAC00) % 28 else b
+
+
+def _rl_txt(k, v, sign=True) -> str:
+    if abs(v) < {"jobs": 0.5, "gdp": 0.005}.get(k, 0.05):  # "+0.0"이나 "-0.0" 대신
+        return {"jobs": "0만", "gdp": "0.00%p"}.get(k, "0.0%")
+    if k == "jobs":  # 천 명 → 만 명
+        return f"{v / 10:+.1f}만" if sign else f"{abs(v) / 10:.1f}만 명"
+    if k == "gdp":
+        return f"{v:+.2f}%p" if sign else f"{abs(v):.2f}%p"
+    return f"{v:+.1f}%" if sign else f"{abs(v):.1f}%"
+
+
+def _rl_period(k, ym) -> str:
+    return f"{(int(ym[5:7]) + 2) // 3}분기" if k == "gdp" else _ym(ym)
+
+
+def _rl_say(x) -> str:
+    k, v, when = x["k"], x["v"], _rl_period(x["k"], x["ym"])
+    cls = _cls(v, 0.05)
+    if k == "jobs":
+        flat = abs(v) < 5
+        s = f"{when} 일자리는 전달과 <b>거의 같았어요</b>." if flat else f'{when} 일자리는 <b class="{cls}">{_rl_txt(k, v, False)} {"늘었어요" if v > 0 else "줄었어요"}</b>.'
+    elif k == "gdp":
+        s = f'{when} 미국 경제는 1년 속도로 <b class="{cls}">{abs(v):.1f}% {"컸어요" if v > 0 else "줄었어요" if v < 0 else "그대로였어요"}</b>.'
+    else:
+        word = x["n"]
+        up, dn = ("늘었어요", "줄었어요") if k == "retail" else ("올랐어요", "내렸어요")
+        s = f'{when} {word}{_josa(word, "은", "는")} ' + (f"전달과 <b>거의 같았어요</b>." if abs(v) < 0.05 else f'전달보다 <b class="{cls}">{abs(v):.1f}% {up if v > 0 else dn}</b>.')
+    if x.get("core") is not None:
+        s += f' 식품·에너지를 빼면 {x["core"]:+.1f}%예요.'
+    if x.get("yoy") is not None:
+        s += f' 1년 전보다는 {x["yoy"]:+.1f}%예요.'
+    a, z = x["items"][0], x["items"][-1]
+    if k == "gdp":
+        s += f' 가장 많이 보탠 것은 <b>{e(a["n"])}</b>' + (f', 가장 많이 깎은 것은 <b>{e(z["n"])}</b>{_is(z["n"])}.' if z["v"] < 0 else f'{_is(a["n"])}.')
+    elif a["v"] > 0 > z["v"]:
+        up, dn = ("많이 는", "많이 준") if k in ("jobs", "retail") else ("많이 오른", "많이 내린")
+        w = "곳" if k in ("jobs", "retail") else "것"
+        s += f' 가장 {up} {w}은 <b>{e(a["n"])}</b>, 가장 {dn} {w}은 <b>{e(z["n"])}</b>{_is(z["n"])}.'
+    return s
+
+
+RL_NOTE = {
+    "jobs": "직장인 수가 전달보다 얼마나 늘고 줄었는지예요. 업종을 모두 더하면 전체 일자리 변화가 돼요(반올림 때문에 조금 다를 수 있어요). 뒤에 두 번 고쳐서 나와요.",
+    "retail": "가게에서 팔린 금액이 전달보다 얼마나 바뀌었는지예요. 물가를 빼지 않은 금액이라, 기름값이 오르면 덜 팔려도 주유소 매출이 늘어요. 큰 업종만 골랐어요.",
+    "ppi": "회사끼리 사고파는 가격이에요. 소비자물가(CPI)보다 먼저 움직일 때가 있어요. 건설 등 작은 항목은 뺐어요.",
+    "pce": "연준이 목표 2%를 볼 때 쓰는 물가예요. 에너지에는 전기·가스 요금도 들어 있어서 서비스와 조금 겹쳐요.",
+    "gdp": "막대는 각 항목이 성장률을 몇 %p 올리고 내렸는지예요. 모두 더하면 전체 성장률이 돼요. 순수출은 수입이 늘면 마이너스가 돼요. 같은 분기 숫자가 뒤에 두 번 고쳐져요.",
+}
+
+
+def releases_card(d, none_or_fail) -> str:
+    xs = d.get("releases") or []
+    if not xs:
+        return f'<div class="card mr"><h2>지표마다 무엇이 올랐나</h2>{none_or_fail(d, "경제지표 속 보기", "자료가 아직 없어요. 다음 브리핑 때 채워져요.")}</div>'
+    today, last, nxt = d.get("market_date") or "", {}, {}
+    for v in d.get("events") or []:
+        if v.get("type") == "econ":
+            if v["d"] <= today:
+                last[v["title"]] = max(v["d"], last.get(v["title"], ""))
+            else:
+                nxt[v["title"]] = min(v["d"], nxt.get(v["title"], "9"))
+    # 일주일 안에 발표된 지표가 있으면 그중 가장 새것을 먼저 열어 둠
+    first = max(xs, key=lambda x: last.get(x["ev"], ""))["k"]
+    seg = "".join(f'<button data-rl="{x["k"]}" aria-pressed="{str(x["k"] == first).lower()}">{e(x["n"])}</button>' for x in xs)
+    js = ("const k=event.target.dataset.rl;this.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===event.target));"
+          "this.closest('.rl').querySelectorAll('.rl-p').forEach(p=>p.hidden=p.dataset.k!==k)")
+    body = ""
+    for x in xs:
+        k, vs = x["k"], [i["v"] for i in x["items"]]
+        lo, hi = min(0, *vs), max(0, *vs)
+        w = (hi - lo) or 1
+        rows = ""
+        for i in x["items"]:
+            a, b = sorted(((0 - lo) / w * 100, (i["v"] - lo) / w * 100))
+            eps = 0.5 if k == "jobs" else 0.005 if k == "gdp" else 0.05
+            was = f'<small>{"전분기" if k == "gdp" else "전달"} {_rl_txt(k, i["p"])}</small>' if i.get("p") is not None else ""
+            rows += (f'<div class="mr-c rl-r"><span><b>{e(i["n"])}</b><small>{e(i["s"])}</small></span><span class="mr-ct"><i class="{_cls(i["v"], eps)}" style="left:{min(a, 99.2):.1f}%;width:{max(b - a, .8):.1f}%"></i>'
+                     f'<u style="left:{(0 - lo) / w * 100:.1f}%"></u></span><span class="rl-v"><b>{_rl_txt(k, i["v"])}</b>{was}</span></div>')
+        when = [f'{_md(last[x["ev"]])} 발표'] if x["ev"] in last else []
+        when += [f'다음 발표 {_md(nxt[x["ev"]])}'] if x["ev"] in nxt else []
+        miss = f' 이번에는 {x["miss"]}개 항목을 받지 못해서 빠졌어요.' if x.get("miss") else ""
+        body += (f'<div class="rl-p" data-k="{k}"{"" if k == first else " hidden"}><p class="mr-say">{_rl_say(x)}</p>'
+                 f'<div class="mr-rl">{rows}</div><p class="sub rl-w">{"미국 날짜로 " + " · ".join(when) if when else ""}</p><p class="note">{RL_NOTE[k]}{miss} 출처: FRED ({"미국 상무부" if k in ("retail", "pce", "gdp") else "미국 노동통계국"})</p></div>')
+    return (f'<section class="card mr rl"><div class="mb-rh"><h2>지표마다 무엇이 올랐나</h2><div class="seg rl-seg" onclick="if(event.target.dataset.rl){{{js}}}">{seg}</div></div>{body}</section>')
+
+
 # ── 실질금리와 기대 물가 ─────────────────────────
 def real_card(d, none_or_fail) -> str:
     s = d.get("real") or {}
@@ -304,7 +396,9 @@ CSS_MACRO = """
 .mr-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 56px;gap:12px;align-items:center;padding:7px 0}.mr-c>b{text-align:right;font-size:14.5px}.mr-c span b{font-size:14px}.mr-c small{display:block;font-size:11.5px;color:var(--ink2);line-height:1.35;word-break:keep-all}
 .mr-ct{position:relative;height:14px;background:var(--sunk);border-radius:4px}.mr-ct i{position:absolute;top:0;bottom:0;border-radius:3px;background:#a9b3c2}.mr-ct u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
 .mr-jb{fill:#a9c9c4}.mr-jb.l{fill:var(--accent)}.mr-jb.n{fill:var(--down)}.mr .mb-cv text{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
-.mr-ks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.mr-ks.two{grid-template-columns:repeat(2,minmax(0,1fr))}.mr-ec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start}.mr-ec.one{grid-template-columns:minmax(0,1fr)}.mr-ec .efc{table-layout:fixed;width:100%}.mr-ec th:first-child{width:66px}.mr-ec th:nth-child(n+3){width:74px}
+.mr-ks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.rl .mb-rh{flex-wrap:wrap;gap:10px 16px;margin-bottom:14px}.rl .rl-seg{margin:0}.rl-seg button{white-space:nowrap}.mr-rl{columns:2;column-gap:48px}.rl-r{break-inside:avoid;grid-template-columns:minmax(0,.95fr) minmax(0,1fr) 88px}.mr-rl .rl-v{text-align:right}.mr-rl .rl-v b{font-size:14.5px;white-space:nowrap}.rl-v small{white-space:nowrap}.rl-w{margin:12px 0 0}
+@media (max-width:760px){.mr-rl{columns:1}.rl-seg{display:flex;width:100%}.rl-seg button{flex:1 1 auto;padding:8px 4px;font-size:13px}}
+.mr-ks.two{grid-template-columns:repeat(2,minmax(0,1fr))}.mr-ec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start}.mr-ec.one{grid-template-columns:minmax(0,1fr)}.mr-ec .efc{table-layout:fixed;width:100%}.mr-ec th:first-child{width:66px}.mr-ec th:nth-child(n+3){width:74px}
 @media (max-width:900px){.mr-ec{grid-template-columns:minmax(0,1fr)}.mr-ec table+table tr:first-child th{height:0;padding:0;line-height:0;font-size:0}.mr-ec th:nth-child(n+3){width:64px}}
 .mr-k{background:var(--sunk);border-radius:12px;padding:10px 12px;min-width:0}.mr-k span{font-size:12px;color:var(--ink2);display:block}.mr-k b{font-size:17px;white-space:nowrap}.mr-k em{display:block;font-style:normal;font-size:11.5px;color:var(--ink2)}
 @media (max-width:520px){.mr-p{grid-template-columns:104px minmax(0,1fr) 58px;gap:8px}.mr-pv{font-size:16px}.mr-pl small{white-space:normal;word-break:keep-all}.mx-c td:nth-child(4),.mx-c th:nth-child(4){display:none}.mr-t small{display:block;margin:0}.mr-k{padding:9px 9px}.mr-k b{font-size:15px}.mr-f{grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) 50px;gap:10px}}

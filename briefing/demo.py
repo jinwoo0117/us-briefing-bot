@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from . import econ_detail, fedwatch, valuation, chain, dividends, etf_hold, reddit, seohak, breaking, calendar_events, digest, etf, macro, market, moneyflow, options, prices, screener, themes
+from . import econ_detail, releases, fedwatch, valuation, chain, dividends, etf_hold, reddit, seohak, breaking, calendar_events, digest, etf, macro, market, moneyflow, options, prices, screener, themes
 
 SECTORS = ["기술", "커뮤니케이션", "경기소비재", "금융", "헬스케어", "산업재", "에너지", "소재", "유틸리티", "부동산", "필수소비재"]
 
@@ -54,6 +54,31 @@ def _fake_frame(rng, n=260, start=100.0, drift=0.0006, vol=0.02):
 def _q(rng, name, ticker, price):
     return {"ticker": ticker, "name": name, "price": price * (1 + rng.normal(0, 0.01)),
             "chg_pct": float(rng.normal(0, 1.2)), "date": "2026-12-11"}
+
+
+def _releases(yms) -> list[dict]:
+    """경제지표 속 보기의 보기용 값: (전체, 전달, 세부 항목들). 진짜 계산(releases.one)을 그대로 거치게 지수로 바꿔 넣음."""
+    fake = {"jobs": (68, 144, (24, 17, 22, -31, -12, 8, 13, -5, 1, 0, 31)), "retail": (0.3, 0.3, (0.1, 1.4, 0.8, 0.2, 0.0, -5.3, -0.1, 1.0, 1.8, 0.5, -0.6, -0.9)),
+            "ppi": (-0.1, 0.1, (-4.8, 0.6, 0.4, 0.7, -1.2, 0.3)), "pce": (0.1, 0.3, (-2.1, 0.2, 0.1, 0.3)), "gdp": (4.3, 2.2, (1.8, 0.63, 2.22, -0.13, 1.64, -2.81, 0.95))}
+    out = []
+    for s in releases.SPECS:
+        now, prev, vals = fake[s["k"]]
+        tab = {s["head"]: (now, prev), **{sid: (v, round(v * -0.4 + prev / len(vals), 2)) for (sid, *_), v in zip(s["items"], vals)}}
+        if s.get("core"):
+            tab[s["core"]] = (0.3, 0.2)
+
+        def get(sid, days, s=s, tab=tab):
+            v, p = tab.get(sid, (0.3, 0.3))
+            if s["how"] == "raw":
+                return [("2026-04-01", p), ("2026-07-01", v)]
+            step = (lambda x, c: x + c) if s["how"] == "diff" else (lambda x, c: x * (1 + c / 100))
+            xs, base = [], 1000.0
+            for k, ym in enumerate(yms[-14:]):
+                base = step(base, v if k == 13 else p if k == 12 else 0.3)
+                xs.append((ym + "-01", base))
+            return xs
+        out.append(releases.one(s, get))
+    return out
 
 
 def demo_data(cfg):
@@ -402,5 +427,6 @@ def _macro2(d) -> None:
     d["econ2"] = {"cpi": y(2.7, 3.7, 25), "core": y(3.2, 3.1, 25), "un": y(4.2, 4.0, 13), "wage": y(3.9, 3.6, 13),
                   "items": [{"n": n, "s": sub, "v": v} for (_, n, sub), v in sorted(zip(econ_detail.CPI, (3.6, 2.9, 11.8, 2.1, 4.4, -0.6)), key=lambda x: -x[1])],
                   "jobs": list(zip(yms[-24:], np.round(r.normal(90, 75, 24), 0).tolist()))}
+    d["releases"] = _releases(yms)
     ds = [x.strftime("%Y-%m-%d") for x in pd.bdate_range(end="2026-12-10", periods=480)]
     d["real"] = {"d": ds, "real": np.round(1.9 + np.linspace(0, .5, 480) + np.cumsum(r.normal(0, .012, 480)), 2).tolist(), "infl": np.round(2.3 + np.linspace(0, .2, 480) + np.cumsum(r.normal(0, .006, 480)), 2).tolist()}

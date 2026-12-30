@@ -12,7 +12,7 @@ import sys
 import json as _json
 from datetime import timedelta
 
-from . import (econ_detail, fedwatch, holders, valuation, breaking, chain, earn_move, weekly, live, calendar_events, caps, congress, digest, dividends, seohak, econ_fc, estimates, etf, etf_hold, fedspeak, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
+from . import (econ_detail, releases, fedwatch, holders, valuation, breaking, chain, earn_move, weekly, live, calendar_events, caps, congress, digest, dividends, seohak, econ_fc, estimates, etf, etf_hold, fedspeak, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
                prices, reddit, screener, sec, sentiment, themes, universe)
 from .render_html import MOVED, render_page, write_manifests
 from .telegram import build_message, build_weekly, send_telegram
@@ -185,6 +185,7 @@ def collect(cfg: dict, state: dict) -> dict:
     spx = frames["^GSPC"]["Close"].dropna() if "^GSPC" in frames else []
     d["valuation"] = safe("증시 PER", valuation.fetch, float(spx.iloc[-1]) if len(spx) else None, ny_today, default={}) or {}
     d["econ2"] = safe("물가·고용", econ_detail.prices_jobs, default={}) or {}
+    d["releases"] = safe("경제지표 속 보기", releases.fetch, default=[]) or []
     d["real"] = safe("실질금리", econ_detail.real_rates, default={}) or {}
     d["mlines"] = macro.lines(frames, [t for t, *_ in weekly.MACRO])
     d["weekly"] = safe("주간 리포트", weekly.build, frames, d, cfg, default={}) or {}

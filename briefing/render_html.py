@@ -20,7 +20,7 @@ from .glossary import CATEGORIES, all_terms
 from .screener import SCREENS
 from .styles import CSS
 from .render_extra import CSS_EXTRA, board_has, emove_card, fedspeak_card, macro_board, panel_reddit, panel_weekly, signals_card
-from .render_macro import CSS_MACRO, econ2_card, fedwatch_card, fg_parts, real_card, valuation_card
+from .render_macro import CSS_MACRO, econ2_card, fedwatch_card, fg_parts, real_card, releases_card, valuation_card
 from .mix_js import JS_MIX, panel_mix
 from .util import DISCLAIMER, KST
 
@@ -807,7 +807,7 @@ def panel_news(d):
 
 
 def panel_fed(d):
-    """경제·연준: 금리·달러 그림판, 금리 확률, 물가와 고용(+ 기준금리·실업수당), 실질금리, 시중 자금, 연준 인사 발언(+ 연준 발표), 경제지표 일정과 예상치."""
+    """경제·연준: 금리·달러 그림판, 금리 확률, 물가와 고용(+ 기준금리·실업수당), 경제지표 속 보기, 실질금리, 시중 자금, 연준 인사 발언(+ 연준 발표), 경제지표 일정과 예상치."""
     terms = {"DFF": ("실제 거래된 기준금리", "기준금리 (연방기금금리)"), "DGS2": ("2년물 금리", "2년물 국채금리"), "DGS10": ("10년물 금리", "10년물 국채금리"), "DGS30": ("30년물 금리", None),
              "T10Y2Y": ("10년−2년 금리차", "장단기 금리차"), "CPIAUCSL": ("물가 상승률 (CPI)", "CPI (소비자물가지수)"), "UNRATE": ("실업률", "실업률"),
              "ICSA": ("새로 신청한 실업수당", "신규 실업수당 청구건수")}
@@ -819,7 +819,7 @@ def panel_fed(d):
         if r.get("id") not in hide:
             name, term = terms.get(r.get("id"), (r["name"], None))
             rest.append((T(name, term), r))
-    return (macro_board(d) + fedwatch_card(d, none_or_fail) + econ2_card(d, none_or_fail, rest) + real_card(d, none_or_fail) +
+    return (macro_board(d) + fedwatch_card(d, none_or_fail) + econ2_card(d, none_or_fail, rest) + releases_card(d, none_or_fail) + real_card(d, none_or_fail) +
             signals_card(d, none_or_fail) + fedspeak_card(d, none_or_fail) + econ_fc_card(d))
 
 
@@ -1391,7 +1391,7 @@ SCREEN_INFO = {
     "filings": ("SEC 공시: 8-K·대량 보유·자사주 등", "공시 sec 8-k 13d 자사주"),
     "calendar": ("실적·경제지표·FOMC·휴장일 달력", "일정 달력 캘린더 휴장일 fomc"),
     "earnings": ("실적 결과·서프라이즈·옵션 예상 변동폭", "실적 어닝 eps 서프라이즈 예상 변동폭"),
-    "fed": ("금리 인상·인하 확률·물가·고용·실질금리·시중 자금·연준 인사 발언·경제지표", "금리 확률 fedwatch 인상 인하 실질금리 기대 인플레이션 주거비 비농업 고용 실업률 유동성 시중 자금 침체 삼의 법칙 역레포 tga 연준 인사 발언 연은 총재 의장 매파 비둘기파 경제 연준 금리 cpi 고용 fomc 지표 예상치 국채"),
+    "fed": ("금리 인상·인하 확률·물가·고용·소매판매·GDP·실질금리·시중 자금·연준 인사 발언·경제지표", "소매판매 ppi 생산자물가 pce gdp 업종별 고용 무엇이 올랐나 금리 확률 fedwatch 인상 인하 실질금리 기대 인플레이션 주거비 비농업 고용 실업률 유동성 시중 자금 침체 삼의 법칙 역레포 tga 연준 인사 발언 연은 총재 의장 매파 비둘기파 경제 연준 금리 cpi 고용 fomc 지표 예상치 국채"),
     "portfolio": ("내 종목 수익·비중·리밸런싱·상관관계", "포트폴리오 보유 리밸런싱 상관관계 내 종목"),
     "etf": ("ETF 적립식으로 넣으면 얼마가 될까", "etf 적립식 dca 백테스트 예상"),
     "etfin": ("ETF가 많이 담은 종목과 두 ETF의 겹침", "etf 구성 종목 보유 비중 겹침 중복 비교 업종"),
