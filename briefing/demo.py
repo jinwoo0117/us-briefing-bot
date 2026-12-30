@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
-from . import chain, dividends, etf_hold, reddit, seohak, breaking, calendar_events, digest, etf, macro, market, moneyflow, options, prices, screener, themes
+from . import econ_detail, releases, fedwatch, valuation, chain, dividends, etf_hold, reddit, seohak, breaking, calendar_events, digest, etf, macro, market, moneyflow, options, prices, screener, themes
 
 SECTORS = ["기술", "커뮤니케이션", "경기소비재", "금융", "헬스케어", "산업재", "에너지", "소재", "유틸리티", "부동산", "필수소비재"]
 
@@ -56,6 +56,31 @@ def _q(rng, name, ticker, price):
             "chg_pct": float(rng.normal(0, 1.2)), "date": "2026-12-11"}
 
 
+def _releases(yms) -> list[dict]:
+    """경제지표 속 보기의 보기용 값: (전체, 전달, 세부 항목들). 진짜 계산(releases.one)을 그대로 거치게 지수로 바꿔 넣음."""
+    fake = {"jobs": (68, 144, (24, 17, 22, -31, -12, 8, 13, -5, 1, 0, 31)), "retail": (0.3, 0.3, (0.1, 1.4, 0.8, 0.2, 0.0, -5.3, -0.1, 1.0, 1.8, 0.5, -0.6, -0.9)),
+            "ppi": (-0.1, 0.1, (-4.8, 0.6, 0.4, 0.7, -1.2, 0.3)), "pce": (0.1, 0.3, (-2.1, 0.2, 0.1, 0.3)), "gdp": (4.3, 2.2, (1.8, 0.63, 2.22, -0.13, 1.64, -2.81, 0.95))}
+    out = []
+    for s in releases.SPECS:
+        now, prev, vals = fake[s["k"]]
+        tab = {s["head"]: (now, prev), **{sid: (v, round(v * -0.4 + prev / len(vals), 2)) for (sid, *_), v in zip(s["items"], vals)}}
+        if s.get("core"):
+            tab[s["core"]] = (0.3, 0.2)
+
+        def get(sid, days, s=s, tab=tab):
+            v, p = tab.get(sid, (0.3, 0.3))
+            if s["how"] == "raw":
+                return [("2026-04-01", p), ("2026-07-01", v)]
+            step = (lambda x, c: x + c) if s["how"] == "diff" else (lambda x, c: x * (1 + c / 100))
+            xs, base = [], 1000.0
+            for k, ym in enumerate(yms[-14:]):
+                base = step(base, v if k == 13 else p if k == 12 else 0.3)
+                xs.append((ym + "-01", base))
+            return xs
+        out.append(releases.one(s, get))
+    return out
+
+
 def demo_data(cfg):
     rng = np.random.default_rng(7)
     d = {"demo": True, "generated_kst": "2026-12-12 06:41", "market_date": "2026-12-11", "holiday": False,
@@ -66,7 +91,8 @@ def demo_data(cfg):
     d["macro_q"] = [_q(rng, n, t, p) for (t, n), p in zip(cfg["macro_quotes"].items(), [4.2, 4.8, 99, 1450, 60, 4200, 92000])]
     d["vix"] = _q(rng, "VIX", "^VIX", 16)
     d["vix_term"] = [_q(rng, n, t, p) for (t, n), p in zip(cfg["vix_term"].items(), [14.2, 16.0, 18.1, 19.4])]
-    d["fg"] = {"score": 38, "rating": "공포", "prev_close": 42, "week_ago": 51, "month_ago": 60}
+    d["fg"] = {"score": 38, "rating": "공포", "prev_close": 42, "week_ago": 51, "month_ago": 60,
+               "parts": [{"k": k, "score": v, "rating": r} for k, v, r in zip(market.FG_PARTS, (46, 22, 31, 58, 50, 12, 47), ("중립", "극단적 공포", "공포", "탐욕", "중립", "극단적 공포", "중립"))]}
     d["sectors"] = [{"etf": k, "name": v["name"], "chg_pct": float(rng.normal(0, 1.1)),
                      "leaders": [{"ticker": t, "chg_pct": float(rng.normal(0, 1.8))} for t in v["leaders"]]}
                     for k, v in cfg["sectors"].items()]
@@ -147,6 +173,7 @@ def demo_data(cfg):
     ds = [x.strftime("%Y-%m-%d") for x in wed]
     d["signals"] = {"liq": macro.net_liquidity(list(zip(ds, w1)), list(zip(ds, w2)), list(zip(ds, w3))),
                     "sahm": [{"d": "2026-11-01", "v": -0.03}], "nfci": [{"d": "2026-12-04", "v": -0.44}]}
+    _macro2(d)
     d["divs"] = dividends.build(cfg, dc, {r["t"]: r["p"] for r in d["uni_rows"]}, today=date(2026, 12, 11))
     # 적립식 계산기용 가짜 월간 가격 (몇 종목만 페이지 안에 넣음)
     r2, inl = np.random.default_rng(11), {}
@@ -201,7 +228,7 @@ def demo_data(cfg):
         "watch": ["(샘플) 다음 주 화요일 CPI 발표", "(샘플) S&P500 6,700 지지 여부", "(샘플) 엔비디아 실적 발표"],
         "reasons": ["(샘플 문장) 실제 실행 때는 AI가 뉴스 헤드라인을 근거로 2~4개 이유를 씁니다 [0]",
                     "(샘플 문장) 근거 번호는 뉴스 탭의 기사 번호와 연결됩니다 [1]"],
-        "fed": [{"kind": "연설", "ko": "(샘플) 연준 이사 연설 제목", "point": "핵심 내용 요약", "link": "https://www.federalreserve.gov"}],
+        "fed": [{"kind": "성명·보도자료", "ko": "(샘플) 연준 보도자료 제목", "point": "핵심 내용 요약", "link": "https://www.federalreserve.gov/newsevents/pressreleases.htm", "time": "2026-12-11T19:00:00+00:00"}],
     }
     cats = ["연준·금리", "경제지표", "실적", "기업", "테크·AI", "정책·정치", "원자재·환율", "시장 흐름"]
     srcs = ["CNBC 톱뉴스", "마켓워치", "WSJ 마켓", "야후파이낸스", "나스닥닷컴"]
@@ -218,8 +245,13 @@ def demo_data(cfg):
     breaking.mark(d["news"], datetime(2026, 12, 11, 21, 40, tzinfo=timezone.utc))
     d["fred"] = [{"id": k, "name": n, "value": float(rng.uniform(3.5, 4.8)), "prev": float(rng.uniform(3.5, 4.8)), "date": "2026-12-10"}
                  for k, n in list(cfg["fred_series"].items())[:7]]
+    for r in d["fred"]:
+        r["prev"] = r["value"] + (r["prev"] - 4.15) * 0.1  # 하루 변화가 실제처럼 작게
+        if r["id"] == "DFF":
+            r["value"] = r["prev"] = 4.14
+    d["fred"].append({"id": "ICSA", "name": cfg["fred_series"]["ICSA"], "value": 225000.0, "prev": 242000.0, "date": "2026-12-05"})
     d["rates"] = macro.rates(d["fred"], d["macro_q"])
-    d["calendar"] = [{"date": "2026-12-16", "name": "CPI 소비자물가"}, {"date": "2026-12-17", "name": "소매판매"}]
+    d["calendar"] = [{"date": "2026-12-16", "name": "CPI 소비자물가"}, {"date": "2026-12-17", "name": "소매판매"}, {"date": "2026-12-18", "name": "GDP"}]
     items = [["실적 발표"], ["임원·이사 변동"], ["기타 중요 사항"], ["공정공시(Reg FD)"], ["주주총회 결과"], ["중요 계약 체결"]]
     tick = [t for t in uni if not uni[t]["etf"]]
     d["filings"] = [{"ticker": tick[i * 3 % len(tick)], "name": uni[tick[i * 3 % len(tick)]]["n"], "items": items[i % 6],
@@ -240,6 +272,10 @@ def demo_data(cfg):
     d["funds"].sort(key=lambda f: f.get("old", False))
     d["consensus"] = {"buys": [("NVDA INC", 4), ("AMZN INC", 3)], "sells": [("UNH INC", 3)], "held": [("MSFT INC", 9), ("AAPL INC", 7)]}
     d["guru_changes"] = [d["funds"][0]]
+    who = [f["name"] for f in d["funds"] if not f.get("old")]
+    d["_holders"] = {"n": len(who), "asof": "2026-09-30", "left": 0, "by": {t: {
+        "h": sorted(([w, round(float(rng.uniform(.05, 14)), 2), round(float(rng.uniform(3, 9000)), 1), ["신규", "+25%", "유지", "-30%", ""][j % 5], "2026-09-30"] for j, w in enumerate(who[i % 4:i % 4 + i % 7])), key=lambda x: -x[1]),
+        "x": who[-1:] if i % 3 == 0 else []} for i, t in enumerate(uni, 5)}}
     d["flows"] = {"sectors": moneyflow.sector_flows(d["uni_rows"]), "lev": moneyflow.leveraged_sentiment(d["uni_rows"]),
                   "opt": moneyflow.option_flows(d["options"])}
     # 재무·회사 소개 (가짜) — 화면 확인용으로 몇 종목만 페이지 안에 넣음
@@ -329,6 +365,11 @@ def demo_data(cfg):
     w50, w200 = 55 + np.cumsum(rng.normal(0, 3, 60)).clip(-40, 40), 60 + np.cumsum(rng.normal(0, 1.2, 60)).clip(-40, 35)
     b["hist"] = [{"d": x.strftime("%Y-%m-%d"), "a50": round(float(a), 1), "a200": round(float(c), 1)} for x, a, c in zip(days, w50, w200)]
     d["breadth"] = b
+    pe = np.random.default_rng(5)
+    for r in d["uni_rows"]:  # 히트맵 PER 색
+        if not r.get("etf"):
+            v = float(np.exp(pe.normal(3.2, .55)))
+            r["pe"] = -1 if v > 70 else round(v, 1)
     for r in d["uni_rows"]:
         if r["t"] in fund:
             r["si"], r["sr"] = round(fund[r["t"]]["fin"]["shortPercentOfFloat"] * 100, 2), round(float(rng.uniform(1, 6)), 1)
@@ -368,3 +409,24 @@ def demo_data(cfg):
     d["experts"] = [{"source": "하워드 막스 메모 (오크트리)", "title": "Sample memo", "link": "https://www.oaktreecapital.com",
                      "title_ko": "(샘플) 새 메모 제목 번역", "summary": ["핵심 1", "핵심 2", "핵심 3"], "takeaway": "생각해 볼 점"}]
     return d
+
+
+def _macro2(d) -> None:
+    """금리 확률·증시 PER·물가·고용·실질금리의 가짜 자료. 계산은 진짜 함수로 함."""
+    r = np.random.default_rng(33)
+    yms = [f"{y}-{m:02d}" for y in (2024, 2025, 2026) for m in range(1, 13)][:35]
+    ix = pd.bdate_range(end="2026-12-11", periods=60)
+    want = [3.93, 4.18, 4.30, 4.35, 4.42, 4.48, 4.52, 4.52, 4.50, 4.50, 4.50, 4.46, 4.45]
+    closes = {(2026 + (11 + i) // 12, (11 + i) % 12 + 1): pd.Series(100 - v - np.linspace(-.08, 0, 60), index=ix) for i, v in enumerate(want)}
+    d["fedwatch"] = fedwatch.build(date(2026, 12, 11), closes, [("2026-11-02", 3.88), ("2026-12-09", 3.88), ("2026-12-10", 4.13)], [4.0, 4.25])
+    t = np.arange(1881 * 12, 2026 * 12 + 11)
+    cape = np.round(17 + 6 * np.sin(t / 95) + np.clip((t - 1990 * 12) / 40, 0, 14) + np.cumsum(r.normal(0, .12, len(t))), 2)
+    ser = [[f"{k // 12}-{k % 12 + 1:02d}", float(max(v, 5))] for k, v in zip(t, cape)]
+    d["valuation"] = valuation.board({"per": [[a, round(b * .9, 2)] for a, b in ser], "cape": ser, "eps": ["2026-09", 260.0], "px": [ser[-1][0], 6900.0]}, 6850.0, date(2026, 12, 11))
+    y = lambda a, b, n: list(zip(yms[-n:], np.round(np.linspace(a, b, n) + r.normal(0, .08, n), 2).tolist()))  # noqa: E731
+    d["econ2"] = {"cpi": y(2.7, 3.7, 25), "core": y(3.2, 3.1, 25), "un": y(4.2, 4.0, 13), "wage": y(3.9, 3.6, 13),
+                  "items": [{"n": n, "s": sub, "v": v} for (_, n, sub), v in sorted(zip(econ_detail.CPI, (3.6, 2.9, 11.8, 2.1, 4.4, -0.6)), key=lambda x: -x[1])],
+                  "jobs": list(zip(yms[-24:], np.round(r.normal(90, 75, 24), 0).tolist()))}
+    d["releases"] = _releases(yms)
+    ds = [x.strftime("%Y-%m-%d") for x in pd.bdate_range(end="2026-12-10", periods=480)]
+    d["real"] = {"d": ds, "real": np.round(1.9 + np.linspace(0, .5, 480) + np.cumsum(r.normal(0, .012, 480)), 2).tolist(), "infl": np.round(2.3 + np.linspace(0, .2, 480) + np.cumsum(r.normal(0, .006, 480)), 2).tolist()}

@@ -2,6 +2,7 @@
 시중 자금과 경기 신호(signals_card), 미국 개미(panel_reddit).
 render_html.py가 불러 씀. 모양은 아래 CSS_EXTRA."""
 import html
+import re
 from datetime import date
 
 
@@ -225,6 +226,21 @@ def _curve_from_rates(d):
     return {"pts": pts, "asof": next(iter(rs.values()))["date"] if rs else ""} if len(pts) >= 2 else None
 
 
+def _day_bp(v, lab="") -> str:
+    """하루 변화 글자. bp가 0.5보다 작으면 '그대로'."""
+    if v is None:
+        return ""
+    return f'<b class="{_cls(v, 0.5)}">{lab}{"그대로" if abs(v) < 0.5 else ("▲" if v > 0 else "▼") + f"{abs(v):.0f}bp"}</b>'
+
+
+def board_has(d) -> tuple[bool, bool]:
+    """그림판이 (국채 금리, 달러·원자재)를 다 보여 주는지. 못 보여 줄 때만 다른 화면이 예전 표를 대신 보여 줌."""
+    cv = d.get("curve") or _curve_from_rates(d)
+    ks = {p["k"] for p in cv["pts"] if p.get("now") is not None} if cv else set()
+    ml = d.get("mlines") or {}
+    return {"2년", "10년", "30년"} <= ks, all(len((ml.get(t) or {}).get("c") or []) >= 5 for t, *_ in MB)
+
+
 def macro_board(d) -> str:
     cv = d.get("curve") or _curve_from_rates(d)
     ml = d.get("mlines") or {}
@@ -239,12 +255,15 @@ def macro_board(d) -> str:
                 s = by[b] - by[a]
                 msgs.append(f'<span class="mb-sp2 {"inv" if s < 0 else ""}">{lab} <b>{s:+.2f}%p</b> {"역전" if s < 0 else "정상"}</span>')
         full = len(cv["pts"]) > 3
+        rs = [r for r in d.get("rates") or [] if r.get("bp") is not None and not (r["id"] == "DGS10" and (d.get("mlines") or {}).get("^TNX"))]  # 10년물은 오른쪽 칸에 있음
+        day = " ".join(f'<span class="mb-sp2" data-tip="{e(r["name"])} {r["value"]:.2f}%&#10;{e(r["src"])} {e(_md(r["date"]))} 기준, 앞 거래일과 비교">{e(r["short"])} {_day_bp(r["bp"])}</span>' for r in rs)
         left = (f'<div class="mb-l"><h3>미국 국채 금리 곡선 <span class="mini">{e(_md(cv.get("asof")))} 기준 · FRED</span></h3>{_curve_svg(cv)}'
-                f'<div class="mb-sps">{"".join(msgs)}</div>'
+                f'<div class="mb-sps">{"".join(msgs)}</div>' + (f'<div class="mb-sps mb-dy"><span class="mini">하루 변화</span>{day}</div>' if day else "") +
                 '<p class="note">왼쪽은 짧은 만기, 오른쪽은 긴 만기 금리예요. 보통은 오른쪽이 더 높아요(오른쪽 위로 올라가는 모양). '
                 '짧은 만기가 더 높으면 "역전"이라고 하고, 예전에는 경기 침체 신호로 자주 쓰였어요. 짧은 만기는 연준 금리 기대를, 긴 만기는 경기·물가·재정 걱정을 담아요.'
                 + ("" if full else " (오늘은 FRED 곡선 자료를 못 받아 2·10·30년만 보여요.)") + "</p></div>")
     cards = []
+    mq = {q["ticker"]: q for q in d.get("macro_q") or []}
     for t, n, fmt in MB:
         s = ml.get(t)
         if not s or len(s["c"]) < 5:
@@ -260,7 +279,13 @@ def macro_board(d) -> str:
                 ch = (sub[-1] / sub[0] - 1) * 100
                 txt = f'{"▲" if ch > 0 else "▼" if ch < 0 else ""}{abs(ch):.1f}%'
             per.append(f'<div class="mb-p" data-p="{k}"><em class="{_cls(ch, 0.05)}">{txt} <span class="mini">{lab}</span></em>{_area(sub, fmt)}</div>')
-        cards.append(f'<div class="mb-c"><span class="mb-n">{e(n)}</span><b>{fmt.format(cs[-1])}</b>{"".join(per)}</div>')
+        pc = (mq.get(t) or {}).get("chg_pct")
+        dd = ""
+        if pc is not None:  # 하루 변화 (예전 '더 자세히'의 금리·달러 표에 있던 값)
+            dd = (_day_bp(cs[-1] * (1 - 1 / (1 + pc / 100)) * 100) if t == "^TNX" else
+                  f'<b class="{_cls(pc, 0.05)}">{"그대로" if abs(pc) < 0.05 else ("▲" if pc > 0 else "▼") + f"{abs(pc):.1f}%"}</b>')
+            dd = f'<span class="mb-d">하루 {dd}</span>'
+        cards.append(f'<div class="mb-c"><span class="mb-n">{e(n)}</span><b>{fmt.format(cs[-1])}</b>{dd}{"".join(per)}</div>')
     seg = "".join(f'<button data-per="{k}" aria-pressed="{str(k == "q").lower()}">{lab}</button>' for k, lab, _ in PERS)
     js = "const c=this.closest('.mb');c.dataset.per=event.target.dataset.per;this.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===event.target))"
     right = (f'<div class="mb-r"><div class="mb-rh"><h3>달러·원자재·비트코인</h3><div class="seg mb-seg" onclick="if(event.target.dataset.per){{{js}}}">{seg}</div></div>'
@@ -341,12 +366,29 @@ def _fs_top(fs, latest) -> str:
     if ds:
         right = (f'<div><h3>점도표 <span>{e(_md(fs["dots_meet"]))} 회의 · 점 하나가 한 명</span></h3>{_dot_svg(ds, r)}'
                  f'<p class="fs-lg"><span><i class="md"></i>중간값</span>{"<span><i class=now></i>지금 기준금리</span>" if r else ""}</p></div>')
-    return (f'<div class="fs-top"><div class="fs-ti"><span>FEDSPEAK</span><h2>연준 인사 발언</h2></div><div class="fs-fa">{fh}</div></div>'
+    return (f'<div class="fs-top"><div class="fs-ti"><span>FEDSPEAK</span><h2>연준 발언과 발표</h2></div><div class="fs-fa">{fh}</div></div>'
             + (f'<div class="fs-g{"" if left and right else " one"}">{left}{right}</div>' if left or right else ""))
 
 
-def fedspeak_card(d) -> str:
-    """흰 카드에 남색·금색. 위: 기준금리·다음 회의·금리 방향·점도표. 아래: 발언 목록 (이사·연은 총재·투표권으로 거르기)과 다가오는 발언."""
+def _link_key(u) -> str:
+    return re.sub(r"^https?://(www\.)?", "", str(u or "")).split("#")[0].rstrip("/").lower()
+
+
+def _fed_news(d, items, none_or_fail) -> str:
+    """연준 발표 (최근 36시간 성명·보도자료). 위 '최근 발언'에 있는 연설은 주소로 비교해 뺌."""
+    said, li = {_link_key(x.get("link")) for x in items}, ""
+    for f in (d.get("story") or {}).get("fed") or []:
+        if _link_key(f.get("link")) in said:
+            continue
+        point = f'<span>{e(f["point"])}</span>' if f.get("point") else ""
+        li += (f'<li><div class="fs-w"><b>{e(f.get("kind") or "발표")}</b><span>{e(_md(str(f.get("time") or "")[:10])) if f.get("time") else ""}</span></div>'
+               f'<div><p>{e(f.get("ko") or f.get("title"))}</p><div class="fs-m">{point}<a href="{e(f.get("link"))}" target="_blank" rel="noopener">연준 원문 ›</a></div></div></li>')
+    return ('<div class="fs-h"><h3>연준 발표 <span>최근 36시간</span></h3></div>'
+            + (f'<ul class="fs-l">{li}</ul>' if li else none_or_fail(d, "연준", "새 성명이나 보도자료가 없어요.")))
+
+
+def fedspeak_card(d, none_or_fail) -> str:
+    """흰 카드에 남색·금색. 위: 기준금리·다음 회의·금리 방향·점도표. 아래: 발언 목록 (이사·연은 총재·투표권으로 거르기), 연준 발표, 다가오는 발언."""
     fs = d.get("fedspeak") or {}
     items = fs.get("items") or []
     latest = {}
@@ -372,7 +414,7 @@ def fedspeak_card(d) -> str:
     else:
         bad = "연준 인사 발언" in (d.get("failed") or [])
         body = f'<div class="fs-h"><h3>최근 발언</h3></div><p class="empty">{"수집 실패: 자료를 가져오지 못했어요. 다음 실행 때 다시 받아요." if bad else "아직 모인 발언이 없어요."}</p>'
-    return (f'<section class="card fs" data-f="all">{_fs_top(fs, latest)}{body}{nxt}'
+    return (f'<section class="card fs" data-f="all">{_fs_top(fs, latest)}{body}{_fed_news(d, items, none_or_fail)}{nxt}'
             '<p class="note">연준 연설문과 뉴스에 나온 말을 AI가 짧게 옮기고 금리 방향을 나눴어요. 짧게 줄이면서 뜻이 달라질 수 있으니 중요한 말은 원문을 확인하세요. '
             '금색 점은 다음 회의에서 투표하는 사람이에요. 연준 이사와 뉴욕 연은 총재는 항상, 나머지 연은 총재는 해마다 돌아가며 투표해요. '
             '점도표는 연준 참가자들이 각자 적정하다고 본 연말 금리예요. 약속이 아니라 전망이고, 3·6·9·12월 회의 때 바뀌어요. 이름은 공개되지 않아요. '
@@ -588,6 +630,7 @@ def panel_reddit(d, none_or_fail) -> str:
 
 CSS_EXTRA = """
 /* 시중 자금과 경기 신호 · 미국 개미 (2026-12-27): .mb(금리·달러)와 .sx(서학개미) 모양을 같이 씀 */
+.mb-c .mb-d{font-size:12px;color:var(--ink2)}.mb-c .mb-d b,.mb-dy b{font-size:inherit;letter-spacing:0;font-weight:700}.mb-d b.up,.mb-dy b.up{color:var(--up-text)}.mb-d b.down,.mb-dy b.down{color:var(--down-text)}.mb-dy{margin-top:8px;align-items:center}
 .mb-cs.sg-cs{grid-template-columns:repeat(3,minmax(0,1fr))}.sg-cs .mb-c{padding-bottom:9px}.sg-cs .mb-c>b small{font-size:12px;font-weight:500;color:var(--ink2)}.sg-s{font-size:11.5px;color:var(--ink2);margin-top:5px}
 .sg-2{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:8px}.sg{background:var(--sunk);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center}.sg svg{width:100%;display:block}.sg .gz .g-s{margin-top:2px}.sg b{display:block;font-size:17px;letter-spacing:-.02em}.sg p{margin:4px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink2);word-break:keep-all}
 @media (max-width:520px){.sg-cs{gap:6px}.sg-cs .mb-c{padding:9px 8px}.sg-cs .mb-c>b{font-size:15px}.sg-cs .mb-c>b small,.sg-cs .mb-hl{display:none}.sg-s{font-size:11px}.sg{grid-template-columns:104px minmax(0,1fr);gap:14px;padding:12px}}
@@ -609,6 +652,7 @@ CSS_EXTRA = """
 .fs-dp{display:block;width:100%;max-width:560px}.fs-dp circle{fill:#16233f}.fs-dp .gl{stroke:#e9edf3}.fs-dp .gt{font-size:11px;fill:var(--ink2)}.fs-dp .yt{font-size:12px;fill:#16233f;font-weight:600}.fs-dp .md{stroke:#c39a4b;stroke-width:2}.fs-dp .now{fill:#f3ecdd}
 .fs-lg{display:flex;gap:16px;font-size:12px;color:var(--ink2);margin:4px 0 0}.fs-lg span{display:inline-flex;align-items:center;gap:6px}.fs-lg .gd{width:7px;height:7px;border-radius:50%;background:#c39a4b}.fs-lg .md{width:16px;height:2px;background:#c39a4b}.fs-lg .now{width:16px;height:9px;border-radius:2px;background:#eadfc6}
 .fs-h{display:flex;justify-content:space-between;align-items:center;margin-top:26px;padding-top:20px;border-top:1px solid #16233f;gap:10px;flex-wrap:wrap}.fs-h h3{margin:0}.fs-seg{margin:0}.fs .fs-seg button[aria-pressed=true]{background:#16233f}
+.fs-h h3 span{font-size:12.5px;font-weight:500;color:var(--ink2);margin-left:4px}.fs-h+.empty{margin:0;padding:10px 0 0}
 .fs-l{list-style:none;margin:0;padding:0}.fs-l li{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;padding:17px 0;border-bottom:1px solid #edf0f5}
 .fs-w b{display:block;font-size:15px}.fs-w span{font-size:12.5px;color:var(--ink2)}.fs-l p{margin:0;font-size:16px;font-weight:500;line-height:1.6;word-break:keep-all}
 .fs-m{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12.5px;color:var(--ink2);align-items:center}.fs-m a{color:#8f6d2a}

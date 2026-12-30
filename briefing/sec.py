@@ -155,7 +155,7 @@ def guru_portfolios(gurus: dict, cache: dict, seen: list) -> dict:
         is_new = fresh and accs[0] not in seen
         new_seen.append(accs[0])
         funds.append({
-            "name": name, "period": cur_r.get("reportDate", ""), "date": cur_r["filingDate"], "new": is_new, "old": age > 365,
+            "name": name, "acc": accs[0], "prev": accs[1] if len(accs) > 1 else "", "period": cur_r.get("reportDate", ""), "date": cur_r["filingDate"], "new": is_new, "old": age > 365,
             "total_b": total / 1e9, "count": len(cur), "top": top,
             "buys": [{"stock": n, "act": a, "w": round(w, 2)} for _, n, a, w in sorted(buys, key=lambda x: -x[0])[:6]],
             "sells": [{"stock": n, "act": a, "w": round(w, 2)} for _, n, a, w in sorted(sells, key=lambda x: -x[0])[:6]],

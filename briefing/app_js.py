@@ -33,6 +33,7 @@ function openTab(name,push){
   if(name==='live'&&window.liveStart)liveStart();
   if(name==='chain'&&window.chainStart)chainStart();
   if(name==='etf'&&window.etfStart)etfStart();
+  if(name==='mix'&&window.mixStart)mixStart();
   if(name==='dividend'&&window.divStart)divStart();
   if(name==='portfolio'&&window.renderCorr)renderCorr();
 }
@@ -154,11 +155,13 @@ $('#rk-sec').onchange=()=>{rkN=30;renderRank();};$('#rk-more').onclick=()=>{rkN=
 
 // ── 히트맵 ──
 let hmIdx='SPY',hmPer='ch',hmSec='';
-const PER={ch:[3,'1일'],w:[6,'1주'],m1:[10,'1달'],ytd:[30,'올해']};
+const PER={ch:[3,'1일'],w:[6,'1주'],m1:[10,'1달'],ytd:[30,'올해'],pe:[0,'PER']};
 function mix(a,b,t){const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=p(a),B=p(b);
   return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
 const cssv=k=>getComputedStyle(document.body).getPropertyValue(k).trim();
-function heatColor(v,per=hmPer){const L=PER[per][0],M=cssv('--hm-mid')||'#5b6170';if(v==null)return M;const t=Math.max(-1,Math.min(1,v/L));
+function heatColor(v,per=hmPer){const L=PER[per][0],M=cssv('--hm-mid')||'#5b6170';if(v==null)return M;
+  if(per==='pe'){if(v<0)return '#5b6576';const k=Math.log(v/25)/Math.log(2.5);return k<0?mix(M,'#00826f',Math.min(1,-k)):mix(M,'#d9641e',Math.min(1,k));}  // 10배 이하 청록, 25배 가운데, 62배 이상 주황
+  const t=Math.max(-1,Math.min(1,v/L));
   return t>=0?mix(M,cssv('--hm-up')||'#e0343a',Math.sqrt(t)):mix(M,cssv('--hm-down')||'#1f6fd1',Math.sqrt(-t));}
 function squarify(items,x,y,w,h){const out=[];const tot=items.reduce((a,b)=>a+b.v,0);if(!tot||w<=0||h<=0)return out;
   let rest=items.map(it=>({...it,a:it.v*w*h/tot})),row=[];
@@ -182,8 +185,8 @@ function heatSvg(rows,W,H,per,label){
     if(head){const max=Math.floor((S.w-6)/11.5),nm=S.s.length>max?S.s.slice(0,Math.max(1,max-1))+'…':S.s;
       svg+=`<text x="${S.x+3}" y="${S.y+13}" font-size="11.5" font-weight="700" fill="var(--ink)">${esc(nm)}</text>`;}
     for(const t of squarify(S.rs,S.x+1,S.y+head,Math.max(S.w-2,0),Math.max(S.h-head-1,0))){const v=t[per],bg=heatColor(v,per),fg=inkOn(bg);
-      const fs=Math.min(26,t.w/([...t.t].reduce((a,c)=>a+(c>'\u3000'?1.02:0.72),0)+0.5),t.h/1.5),pct=sgn(v,1)+(v==null?'':'%'),two=t.h>fs*2.5&&fs>=10;
-      svg+=`<rect class="tile" data-stock="${t.t}" data-tip="${esc(t.t+' '+t.n)}\n${sgn(v,2)}% (${PER[per][1]})" x="${t.x+0.5}" y="${t.y+0.5}" width="${Math.max(t.w-1,0)}" height="${Math.max(t.h-1,0)}" rx="2" fill="${bg}"/>`;
+      const fs=Math.min(26,t.w/([...t.t].reduce((a,c)=>a+(c>'\u3000'?1.02:0.72),0)+0.5),t.h/1.5),pct=per==='pe'?(v==null?'-':v<0?'적자':v.toFixed(0)+'배'):sgn(v,1)+(v==null?'':'%'),two=t.h>fs*2.5&&fs>=10;
+      svg+=`<rect class="tile" data-stock="${t.t}" data-tip="${esc(t.t+' '+t.n)}\n${per==='pe'?(v==null?'PER 자료 없음':v<0?'적자 (PER 없음)':'PER '+v.toFixed(1)+'배'):`${sgn(v,2)}% (${PER[per][1]})`}" x="${t.x+0.5}" y="${t.y+0.5}" width="${Math.max(t.w-1,0)}" height="${Math.max(t.h-1,0)}" rx="2" fill="${bg}"/>`;
       if(fs>=8.5){const cx=t.x+t.w/2,cy=t.y+t.h/2;
         svg+=`<text x="${cx}" y="${cy+(two?-fs*0.08:fs*0.35)}" font-size="${fs.toFixed(1)}" font-weight="700" fill="${fg}" text-anchor="middle">${esc(t.t)}</text>`;
         if(two)svg+=`<text x="${cx}" y="${cy+fs*0.92}" font-size="${Math.min(Math.max(9,fs*0.68),t.w/(pct.length*0.6)).toFixed(1)}" fill="${fg}" text-anchor="middle">${pct}</text>`;}}
@@ -242,15 +245,22 @@ function drawHeat(){const box=$('#hm');if(!box||!$('#p-heatmap').classList.conta
   let rows=pool.map(r=>({...r,v:size(r)})).sort((a,b)=>b.v-a.v);const cut=small&&rows.length>120;if(cut)rows=rows.slice(0,120);
   const H=Math.round(small?W*(rows.length>40?1.5:1.15):Math.min(W*0.58,innerHeight*0.78));
   box.innerHTML=heatSvg(rows,W,H,hmPer,HMN[hmIdx]);
+  if(hmPer==='pe')return heatPe(pool,cut);
   const L=PER[hmPer][0];$('#hm-scale').innerHTML=`<span>-${L}% 이하</span><div class="g" style="background:${HGRAD()}"></div><span>+${L}% 이상</span>`;
   const known=pool.filter(r=>r[hmPer]!=null),up=known.filter(r=>r[hmPer]>0).length,dn=known.filter(r=>r[hmPer]<0).length;
   $('#hm-sum').textContent=`${HMN[hmIdx]}${hmSec?' '+hmSec:''} ${pool.length}개 종목 중 ${up}개 상승, ${dn}개 하락 (${PER[hmPer][1]} 기준)${cut?' · 화면에는 큰 종목 120개':''}`;
   const srt=known.filter(r=>!r.dup).sort((a,b)=>b[hmPer]-a[hmPer]),li=rs=>rs.map(r=>`<button class="mv" data-stock="${r.t}"><span class="mv-n"><b>${esc(r.t)}</b><span>${esc(r.n)}</span></span>${pill(r[hmPer])}</button>`).join('')||'<p class="empty">없어요.</p>';
   $('#hm-top').innerHTML=`<div><h3>많이 오른 종목 (${PER[hmPer][1]})</h3>${li(srt.filter(r=>r[hmPer]>0).slice(0,5))}</div><div><h3>많이 내린 종목 (${PER[hmPer][1]})</h3>${li(srt.filter(r=>r[hmPer]<0).slice(-5).reverse())}</div>`;}
+// PER 색 히트맵의 눈금·요약·목록
+function heatPe(pool,cut){const ok=pool.filter(r=>r.pe>0).sort((a,b)=>a.pe-b.pe),bad=pool.filter(r=>r.pe<0),no=pool.length-ok.length-bad.length,med=ok.length?ok[Math.floor(ok.length/2)].pe:null;
+  $('#hm-scale').innerHTML=`<span>10배 이하</span><div class="g" style="background:linear-gradient(90deg,#00826f,${cssv('--hm-mid')},#d9641e)"></div><span>60배 이상</span>`;
+  $('#hm-sum').textContent=`${HMN[hmIdx]}${hmSec?' '+hmSec:''} ${pool.length}개 종목${med?` · PER 가운데 값 ${med.toFixed(1)}배`:''} · 적자 ${bad.length}개${no?` · 자료 없음 ${no}개`:''}${cut?' · 화면에는 큰 종목 120개':''}`;
+  const u=ok.filter(r=>!r.dup),li=rs=>rs.map(r=>`<button class="mv" data-stock="${r.t}"><span class="mv-n"><b>${esc(r.t)}</b><span>${esc(r.n)}</span></span><b>${r.pe.toFixed(1)}배</b></button>`).join('')||'<p class="empty">없어요.</p>';
+  $('#hm-top').innerHTML=`<div><h3>PER이 낮은 종목</h3>${li(u.slice(0,5))}</div><div><h3>PER이 높은 종목</h3>${li(u.slice(-5).reverse())}</div>`;}
 $('#hm-secs').addEventListener('click',e=>{const b=e.target.closest('[data-hs]');if(b){hmSec=b.dataset.hs;drawHeat();}});
 $('#hm-secs').addEventListener('change',e=>{hmSec=e.target.value;drawHeat();});
 $$('[data-hm]').forEach(b=>b.onclick=()=>{hmIdx=b.dataset.hm;$$('[data-hm]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHeat();});
-$$('[data-per]').forEach(b=>b.onclick=()=>{hmPer=b.dataset.per;$$('[data-per]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHeat();});
+$$('#p-heatmap [data-per]').forEach(b=>b.onclick=()=>{hmPer=b.dataset.per;$$('#p-heatmap [data-per]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawHeat();});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{drawHeat();drawMini();drawIx();},200);});
 
 // ── 종목 검색 ──
@@ -461,10 +471,19 @@ async function renderStock(t){const r=U[t];const box=$('#stock-body');if(!r){box
    ${finRow('분배금 수익률','배당수익률',f.yield!=null?(f.yield*100).toFixed(2)+'%':'-')}${finRow('운용사',null,esc(s.fundFamily||'-'))}${finRow('분류',null,esc(s.category||'-'))}</div></div>`;}
   else{h+=`<div class="card"><p class="empty">재무 정보를 아직 받지 못한 종목이에요. 하루에 160종목씩 채워지니 며칠 안에 나와요.</p></div>`;}
   if(o)h+=`<div class="card"><h2>옵션 요약</h2><div class="fin">${finRow('콜월','콜월',num(o.call_wall,1))}${finRow('풋월','풋월',num(o.put_wall,1))}${finRow('맥스페인','맥스페인',num(o.max_pain,1))}${finRow('예상 변동폭','예상 변동폭','±'+o.em_pct.toFixed(1)+'%')}${finRow('감마','감마 익스포저 (GEX)',o.gex_b>0?'플러스':'마이너스')}${finRow('풋/콜','풋/콜 비율',o.pc_oi.toFixed(2))}${finRow('IV 순위','IV 랭크 · IV 퍼센타일',o.iv_rank!=null?o.iv_rank+' / 100':'기록 중')}</div></div>`;
+  h+=guCard(s.gu,t);
   h+=`<div class="card"><h2>최근 공시</h2>${fil?`<ul class="list">${fil}</ul>`:`<p class="empty">${noneOr('최근 36시간 동안 공시가 없어요.','SEC 공시','공시 8-K')}</p>`}<p class="note"><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${t}&type=&owner=include" target="_blank" rel="noopener">SEC에서 전체 공시 보기</a></p></div>`;
   h+=`<div class="card"><h2>관련 뉴스</h2>${nw?`<ul class="list">${nw}</ul>`:'<p class="empty">오늘 수집한 뉴스 중에는 없어요.</p>'}</div>`;
   box.innerHTML=h;$('#sq').value='';bindPrice();if(window.drawSeas)drawSeas(t);}
 
+
+// ── 이 종목을 가진 투자 대가 (13F, holders.py) ──
+function guCard(g,t){if(!g)return '';const q=s=>`${s.slice(0,4)}년 ${Math.ceil(+s.slice(5,7)/3)}분기`,h=g.h,mx=Math.max(...h.map(x=>x[1]),1),usd=m=>m>=1000?`$${(m/1000).toFixed(1)}B`:m>=1?`$${m.toFixed(0)}M`:'$1M 미만';
+  const cc=c=>c==='신규'||c[0]==='+'?'up':c[0]==='-'?'down':'';
+  const rows=h.map(([n,w,m,c,p])=>{const k=/^(.*?) \((.*)\)$/.exec(n)||[0,n,''];return `<li><span><b>${esc(k[1])}</b><small>${esc(k[2])}${p!==g.asof?` · ${q(p)}`:''}</small></span><span class="gu-b"><i style="width:${Math.max(w/mx*100,1)}%"></i></span><b>${w<.1?'0.1% 미만':w.toFixed(1)+'%'}<small>${usd(m)}</small></b><span class="gu-c ${cc(c)}">${c==='신규'?'새로 삼':esc(c)||'-'}</span></li>`;}).join('');
+  return `<div class="card"><h2>이 종목을 가진 투자 대가</h2>${h.length?`<p class="sub">살펴본 ${g.n}곳 중 <b>${h.length}곳</b>이 갖고 있어요. 막대와 %는 그 대가의 주식 가운데 ${esc(t)}의 비중이에요.</p><ul class="gu-l">${rows}</ul>`:`<p class="empty">살펴본 ${g.n}곳의 큰 보유 종목에는 없어요.</p>`}
+   ${g.x.length?`<p class="sub" style="margin-top:10px">직전 분기에는 있었는데 다 판 곳: <b>${g.x.map(esc).join(', ')}</b></p>`:''}
+   <p class="note">${q(g.asof)} 말 기준 13F 공시예요. 분기가 끝나고 최대 45일 뒤에 나와서 지금은 달라졌을 수 있어요. 오른쪽은 직전 분기보다 주식 수가 얼마나 바뀌었는지예요. 펀드마다 큰 순서로 300종목까지만 봐요. 옵션과 공매도는 빠져 있어요.${g.left?' 아직 종목 번호를 확인하지 못한 보유 종목이 있어서 빠진 곳이 있을 수 있어요.':''} <a href="#" onclick="openTab('funds',true);return false">투자 대가 화면 보기</a></p></div>`;}
 
 // ── 종목 그래프 ──
 const B=v=>Math.abs(v)>=1e9?(v/1e9).toFixed(1)+'B':(v/1e6).toFixed(0)+'M';

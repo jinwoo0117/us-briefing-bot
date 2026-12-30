@@ -46,7 +46,7 @@ def fred_latest(series: dict) -> list[dict]:
     for sid, name in series.items():
         r = http_get(f"{FRED}/series/observations", params={
             "series_id": sid, "api_key": _key(), "file_type": "json",
-            "sort_order": "desc", "limit": 15,
+            "sort_order": "desc", "limit": 16,
         })
         obs = [o for o in r.json()["observations"] if o["value"] not in (".", "")]
         if not obs:
@@ -54,11 +54,12 @@ def fred_latest(series: dict) -> list[dict]:
         cur = float(obs[0]["value"])
         prev = float(obs[1]["value"]) if len(obs) > 1 else None
         row = {"id": sid, "name": name, "value": cur, "prev": prev, "date": obs[0]["date"]}
-        if sid == "CPIAUCSL" and len(obs) >= 13:
-            # CPI는 지수라서 '1년 전보다 몇 % 올랐나'로 바꿔 보여 줌
-            row["name"] = "CPI 물가상승률(전년비 %)"
-            row["value"] = (cur / float(obs[12]["value"]) - 1) * 100
-            row["prev"] = (float(obs[1]["value"]) / float(obs[13]["value"]) - 1) * 100 if len(obs) >= 14 else None
+        if sid == "CPIAUCSL":
+            # CPI는 지수라서 '1년 전보다 몇 % 올랐나'로 바꿔 보여 줌. 빠진 달(2025년 10월)이 있어서 날짜로 1년 전을 찾음
+            by = {o["date"]: float(o["value"]) for o in obs}
+            yoy = [(v / by[p] - 1) * 100 if (p := f"{int(dd[:4]) - 1}{dd[4:]}") in by else None for dd, v in list(by.items())[:2]]
+            if yoy[0] is not None:
+                row.update(name="CPI 물가상승률(전년비 %)", value=yoy[0], prev=yoy[1] if len(yoy) > 1 else None)
         out.append(row)
     return out
 

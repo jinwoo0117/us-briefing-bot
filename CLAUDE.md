@@ -45,6 +45,16 @@ python3 -m briefing.kr_main --demo               # 국내증시 페이지 가짜
 - 시중 자금과 경기 신호(경제·연준, `render_extra.signals_card`): `macro.money_signals`가 FRED에서 연준 자산(WALCL, 백만$) − 재무부 통장(WDTGAL, 백만$) − 역레포(RRPONTSYD, 십억$), 삼의 법칙(SAHMREALTIME), 금융여건(NFCI)을 받음. ICE 하이일드 스프레드(BAMLH0A0HYM2)는 재게시 금지라 쓰지 않기
 - 미국 개미(K-Flow, `#reddit`): `reddit.py`가 ApeWisdom 공개 API(키 없음)에서 레딧 언급 수를 받아 `state/reddit.json`에 30일 기록, 서학개미 1주 순매수·보유와 비교. 못 받으면 '지난번 결과'. 일상 단어·주식 용어와 겹치는 티커는 `config.yaml`의 `reddit_skip`으로 화면에서만 빼고(기록에는 남음) 뺀 것을 아래에 적음
 - 위 세 화면(ETF 속 보기·시중 자금·미국 개미)은 기존 모양을 그대로 씀: ETF 적립식(`.e-*`), 금리·달러 그림판(`.mb-*`)과 공포·탐욕 반원(`.gz`), 서학개미(`.sx-*`). 그쪽 CSS를 고치면 같이 바뀌니 함께 확인
+- 2026-12-30 추가 8개 (카드는 `render_macro.py`, 모양은 `.mb-*`를 같이 쓰고 더한 것만 `.mr-*`):
+  - 금리 인상·인하 확률(경제·연준): `fedwatch.py`가 야후 연방기금금리 선물(ZQ+달 기호+년.CBT) 마감 가격으로 직접 계산. 회의 날짜는 `calendar_events.FOMC`
+  - 지표마다 무엇이 올랐나(경제·연준, `releases_card`): `releases.py`의 `SPECS`(고용·소매판매·생산자물가·PCE 물가·GDP, FRED 약 45개 기호). 단추로 지표 전환, 일주일 안에 발표된 것 중 가장 새것을 먼저 엶(`d["events"]`의 지표 이름과 `ev`가 같아야 함). 물가·매출은 전달 대비, GDP는 성장률에 보탠 %p. 자료가 빠진 달은 비워 둠. PCE의 주거·의료 같은 세부 항목은 FRED에 월간 자료가 없음
+  - 증시 PER·실러 PER(심리·수급 맨 위): `valuation.py`, GitHub `datasets/s-and-p-500`(실러 교수 자료, 매달 갱신) → `state/valuation.json`. 비교 기준은 1990년 이후 가운데 값(2009년 PER 123배 때문에 평균은 안 씀)
+  - 물가와 고용·실질금리(경제·연준): `econ_detail.py`(FRED). 2025년 10월 CPI·실업률은 발표가 없었으므로 1년 전 비교는 순서가 아니라 날짜로 맞추기
+  - 이 종목을 가진 투자 대가(종목 화면 `guCard`): `holders.py`가 `state/13f.json`을 종목 기준으로 뒤집어 `docs/stocks/티커.json`의 `gu`에 넣음. CUSIP → 티커는 OpenFIGI, `state/cusips.json`에 저장(첫 실행만 5분쯤)
+  - 공포·탐욕 7가지(심리·수급, `fg_parts`): CNN 같은 응답에 들어 있는 항목. 없으면 카드가 안 보임
+  - PER 색 히트맵: `rows`의 `pe`(적자는 -1), 청록 낮음·주황 높음 (빨강·파랑은 등락에만)
+  - 섞어 담기(도구, `#mix`): `mix_js.py`, 월간 가격은 ETF 적립식과 같은 `docs/etf`
+- 겹치는 내용 정리 (2026-12-30, 사용자 요청): 같은 숫자는 한 화면에 한 번만. 하루 변화는 금리·달러 그림판(`macro_board`)에, 오늘 시장의 '금리'·'달러·원자재·비트코인' 접힌 칸은 그림판이 비었을 때만(`board_has`). 공포·탐욕과 VIX는 '시장 심리'에만. 예전 '최근 경제지표' 표는 없애고 다른 카드에 없는 것(기준금리·실업수당)만 '물가와 고용' 카드 안 칸(`render_macro._rest`)으로 합침. 다른 카드가 비면 그 지표가 여기 다시 나옴. 예전 '연준 발표·연설' 카드는 '연준 발언과 발표'(`fedspeak_card`) 안 '연준 발표'(`_fed_news`)로 합치고, 최근 발언에 있는 연설은 주소로 비교해 뺌. 7일 발표 일정은 '경제지표 일정과 예상치' 표에 합침(예상치 없으면 "-"). '시장 심리'와 '돈의 흐름'은 사용자가 따로 두기로 함
 - IV 순위: `options_store.py`가 옵션 계산 때마다 ATM IV를 `state/iv_hist.json`에 기록, 20일 넘게 쌓이면 순위를 보여 줌
 - 주간 리포트(Insights 첫 화면 `#weekly`, 2026-12-20): `weekly.py`가 매일 받은 1년 일봉(frames)으로 지난주 마지막 종가 → 이번 주 종가를 계산(지수·섹터·시총 100억$ 이상 종목·테마·금리/달러·심리) + 다음 주 일정. 화면은 `render_extra.py`의 `panel_weekly`. 그 주 마지막 거래일 기준 실행(`weekly.is_week_end`, 보통 토요일 아침)이면 텔레그램으로 `telegram.build_weekly`를 따로 한 번 더 보냄
 - 금리·달러 그림판(`render_extra.macro_board`, 오늘 시장과 경제·연준 맨 위): 금리 곡선은 `macro.curve()`(FRED 1개월~30년 8개, 오늘·1달 전·1년 전), 못 받으면 2·10·30년만. 작은 차트는 `macro.lines`(frames의 1년 종가), 1달·3달·1년 버튼은 CSS로 전환

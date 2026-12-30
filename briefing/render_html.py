@@ -19,7 +19,9 @@ from .calendar_events import HOLIDAYS
 from .glossary import CATEGORIES, all_terms
 from .screener import SCREENS
 from .styles import CSS
-from .render_extra import CSS_EXTRA, emove_card, fedspeak_card, macro_board, panel_reddit, panel_weekly, signals_card
+from .render_extra import CSS_EXTRA, board_has, emove_card, fedspeak_card, macro_board, panel_reddit, panel_weekly, signals_card
+from .render_macro import CSS_MACRO, econ2_card, fedwatch_card, fg_parts, real_card, releases_card, valuation_card
+from .mix_js import JS_MIX, panel_mix
 from .util import DISCLAIMER, KST
 
 GL = all_terms()
@@ -347,7 +349,8 @@ def panel_market(d):
                    "</td></tr>" for x in ss)
     F.append(fold("섹터 등락", f'{diverging_bars(rows)}<details class="more"><summary>섹터별 대장주 보기</summary><div class="scroll"><table class="tbl">{lead}</table></div></details>',
                   f'{ss[0]["name"]} {ss[0]["chg_pct"]:+.1f}% · {ss[-1]["name"]} {ss[-1]["chg_pct"]:+.1f}%' if ss else ""))
-    # 금리: FRED 값 우선 (경제지표 표와 같은 값). 출처와 기준 날짜를 함께 적음
+    # 금리·달러는 위 '금리·달러 한눈에'(macro_board)에 하루 변화까지 있음. 그림판이 못 보여 줄 때만 아래 표로 대신함
+    has_rate, has_fx = board_has(d)
     rs = d.get("rates") or []
     rterm = {"DGS2": "2년물 국채금리", "DGS10": "10년물 국채금리", "DGS30": "국채"}
     rates = [rate_row(r["name"], r["value"], r["bp"], rterm[r["id"]], f'{r["src"]} {r["date"][5:]} 기준') for r in rs]
@@ -359,7 +362,8 @@ def panel_market(d):
                      f'<span class="pill {"down" if spread < 0 else "flat"}">{"역전" if spread < 0 else "정상"}</span></div>')
     if not rates:
         rates = [none_or_fail(d, "FRED 지표", "자료가 없어요.")]
-    F.append(fold("금리", f'<div class="rows">{"".join(rates)}</div>'
+    if not has_rate:
+        F.append(fold("금리", f'<div class="rows">{"".join(rates)}</div>'
                   '<p class="note">금리 변화는 bp(0.01%p) 단위로, 기준 날짜와 그 전 거래일을 비교한 값이에요. FRED(세인트루이스 연은) 공식 값을 먼저 쓰고, 못 받았을 때만 야후 값을 써요. FRED는 하루쯤 늦게 올라와서 주가와 기준 날짜가 다를 수 있어요. 2년물은 연준 금리 기대를, 10·30년물은 경기·물가·재정 기대를 반영해요.</p>',
                   " · ".join(f'{r["short"]} {r["value"]:.2f}%' for r in rs[:2])))
     fut = d.get("futures", [])
@@ -367,7 +371,8 @@ def panel_market(d):
                   '</div><p class="note">선물은 거의 24시간 거래돼서 이 페이지를 만든 시점의 값이에요.</p>', f'{fut[0]["name"]} {fut[0]["chg_pct"]:+.2f}%' if fut else ""))
     terms = {"DX-Y.NYB": "달러인덱스 (DXY)", "KRW=X": "원/달러 환율", "CL=F": "WTI 유가", "GC=F": "금"}
     oq = [q for q in d.get("macro_q", []) if q["ticker"] not in ("^TNX", "^TYX")]
-    F.append(fold("달러 · 원자재 · 비트코인", f'<div class="rows">{"".join(row(q["name"], num(q["price"]), q["chg_pct"], terms.get(q["ticker"])) for q in oq)}</div>',
+    if not has_fx:
+        F.append(fold("달러 · 원자재 · 비트코인", f'<div class="rows">{"".join(row(q["name"], num(q["price"]), q["chg_pct"], terms.get(q["ticker"])) for q in oq)}</div>',
                   " · ".join(f'{q["name"]} {q["chg_pct"]:+.1f}%' for q in oq if q["ticker"] in ("CL=F", "BTC-USD"))))
     gq = d.get("global", [])
     g = [{"label": q["name"], "value": q["chg_pct"], "tip": f'{q["name"]} {num(q["price"])}\n{q["date"]} 기준'} for q in gq]
@@ -382,7 +387,7 @@ def _bil(v) -> str:
 
 
 def money_flow_card(d) -> str:
-    """돈의 흐름 한눈에: 시장 필터 · 돈의 양 · 돈의 방향 · 돈의 심리 · 레버리지 상승 베팅 비중."""
+    """돈의 흐름 한눈에: 시장 필터 · 돈의 양 · 돈의 방향 · 레버리지 상승 베팅 비중."""
     mf = d.get("mflow") or {}
     if not mf.get("idx") and not mf.get("lev"):
         return ""
@@ -402,14 +407,6 @@ def money_flow_card(d) -> str:
         rows.append('<div class="mf-r"><b class="mf-k">돈의 방향</b><div class="mf-v mf-dir">' + "".join(
             f'<span><i class="dot {"up" if x["ch"] >= 0 else "down"}"></i>{e(x["n"])} <b class="{"up" if x["ch"] > 0 else "down"}">{x["ch"]:+.2f}%</b>'
             + (f' <span class="mini">→ {e(x["t"])}</span>' if x.get("t") else "") + '</span>' for x in mf["dir"]) + '</div></div>')
-    fg, vix = d.get("fg"), d.get("vix")
-    if fg or vix:
-        mood = []
-        if fg:
-            mood.append(f'<span class="{"down" if fg["score"] < 45 else "up" if fg["score"] > 55 else ""}">{T("공포탐욕", "CNN 공포탐욕지수")} <b>{fg["score"]}</b> {e(fg["rating"])}</span>')
-        if vix:
-            mood.append(f'<span>VIX <b>{num(vix["price"])}</b> {pill(vix["chg_pct"], 1)}</span>')
-        rows.append(f'<div class="mf-r"><b class="mf-k">돈의 심리</b><div class="mf-v mf-dir">{"".join(mood)}</div></div>')
     if mf.get("lev"):
         lv = "".join(f'<div class="mf-lev"><b>{e(x["n"])}</b><div class="mf-bar" role="img" aria-label="상승 베팅 {x["sh"]:.0f}%, 평소 {x["avg"]:.0f}%"><i style="width:{x["sh"]:.1f}%"></i><em style="left:{x["avg"]:.1f}%"></em></div>'
                      f'<span>상승 <b>{x["sh"]:.0f}%</b> <span class="mini">평소 {x["avg"]:.0f}%</span></span>'
@@ -710,11 +707,11 @@ def panel_heatmap():
     idx = "".join(f'<button data-hm="{k}" aria-pressed="{str(i == 0).lower()}">{v}</button>'
                   for i, (k, v) in enumerate((("SPY", "S&P500"), ("QQQ", "나스닥100"), ("DIA", "다우30"), ("SOXX", "반도체"))))
     per = "".join(f'<button data-per="{k}" aria-pressed="{str(i == 0).lower()}">{v}</button>'
-                  for i, (k, v) in enumerate((("ch", "1일"), ("w", "1주"), ("m1", "1달"), ("ytd", "올해"))))
+                  for i, (k, v) in enumerate((("ch", "1일"), ("w", "1주"), ("m1", "1달"), ("ytd", "올해"), ("pe", "PER"))))
     return (f'<div class="card"><div class="hm-bar"><div class="seg wide">{idx}</div><div class="seg wide">{per}</div></div>'
             '<div class="chips" id="hm-secs"></div><div class="hm" id="hm"></div><div class="scalebar" id="hm-scale"></div><p class="sub" id="hm-sum"></p></div>'
             '<div class="card"><div class="pair" id="hm-top"></div>'
-            '<p class="note">네모 크기는 시가총액, 색은 등락률이에요 (빨강 상승, 파랑 하락). 네모를 누르면 종목 정보가 열려요. '
+            '<p class="note">네모 크기는 시가총액, 색은 등락률이에요 (빨강 상승, 파랑 하락). PER을 고르면 청록은 이익에 비해 주가가 낮은 종목, 주황은 높은 종목, 진한 회색은 적자예요. 업종마다 보통 PER이 달라서 같은 섹터끼리 비교하는 것이 좋아요. 네모를 누르면 종목 정보가 열려요. '
             '섹터 이름을 누르면 그 섹터만 크게 볼 수 있어요. 휴대폰에서 S&P500 전체를 볼 때는 너무 작은 칸을 빼고 큰 종목 120개만 그려요. 반도체는 주요 반도체 약 30종목이에요.</p></div>')
 
 
@@ -810,32 +807,33 @@ def panel_news(d):
 
 
 def panel_fed(d):
-    """경제·연준: 금리·달러 그림판, 연준 인사 발언, 경제지표 예상치 + 앞으로 7일 발표 일정 | 최근 경제지표(FRED) + 연준 발표·연설."""
-    st = d.get("story") or {}
-    fed = []
-    for f in st.get("fed", []):
-        point = f'<div class="w">{e(f["point"])}</div>' if f.get("point") else ""
-        fed.append(f'<li><div class="t"><span class="tag">{e(f.get("kind", ""))}</span>'
-                   f'<a href="{e(f.get("link"))}" target="_blank" rel="noopener">{e(f.get("ko") or f.get("title"))}</a></div>{point}</li>')
-    cal = "".join(f'<div class="row"><div class="nm">{e(c["name"])}</div><div class="sm">{nice_date(c["date"])}</div></div>' for c in d.get("calendar", []))
-    fred_terms = {"DFF": "기준금리 (연방기금금리)", "DGS2": "2년물 국채금리", "DGS10": "10년물 국채금리", "T10Y2Y": "장단기 금리차",
-                  "CPIAUCSL": "CPI (소비자물가지수)", "UNRATE": "실업률", "ICSA": "신규 실업수당 청구건수"}
-    fr = "".join(f'<tr><td>{T(r["name"], fred_terms.get(r.get("id")))}</td><td class="r"><b>{num(r["value"])}</b></td>'
-                 f'<td class="r sm">{num(r["prev"])}</td><td class="r sm" style="white-space:nowrap">FRED<br>{e(str(r["date"])[5:])}</td></tr>' for r in d.get("fred", []))
-    return (macro_board(d) + signals_card(d, none_or_fail) + fedspeak_card(d) + '<div class="split2"><div>' + econ_fc_card(d) +
-            f'<div class="card"><h2>앞으로 7일 발표 일정</h2>{cal or none_or_fail(d, "발표 일정", "큰 지표 발표가 없어요.")}'
-            f'<p class="note">{T("FOMC", "FOMC (연방공개시장위원회)")} 일정은 <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">연준 공식 달력</a>에서 확인하세요. '
-            '더 자세한 경제 일정: <a href="https://www.econoday.com" target="_blank" rel="noopener">econoday</a></p></div></div><div>'
-            f'<div class="card"><h2>최근 경제지표</h2><div class="scroll"><table class="tbl"><tr><th>지표</th><th class="r">최근</th><th class="r">직전</th><th class="r">출처·기준일</th></tr>{fr}</table></div>'
-            '<p class="note">출처: <a href="https://fred.stlouisfed.org" target="_blank" rel="noopener">FRED</a> (세인트루이스 연은). 시장 탭의 금리도 같은 값이에요.</p></div>'
-            f'<div class="card"><h2>{T("연준", "연준 (Fed)")} 발표 · 연설</h2><ul class="list">{"".join(fed) or none_or_fail(d, "연준", "최근 36시간 동안 새 성명이나 연설이 없어요.", "li")}</ul></div>'
-            '</div></div>')
+    """경제·연준: 금리·달러 그림판, 금리 확률, 물가와 고용(+ 기준금리·실업수당), 경제지표 속 보기, 실질금리, 시중 자금, 연준 인사 발언(+ 연준 발표), 경제지표 일정과 예상치."""
+    terms = {"DFF": ("실제 거래된 기준금리", "기준금리 (연방기금금리)"), "DGS2": ("2년물 금리", "2년물 국채금리"), "DGS10": ("10년물 금리", "10년물 국채금리"), "DGS30": ("30년물 금리", None),
+             "T10Y2Y": ("10년−2년 금리차", "장단기 금리차"), "CPIAUCSL": ("물가 상승률 (CPI)", "CPI (소비자물가지수)"), "UNRATE": ("실업률", "실업률"),
+             "ICSA": ("새로 신청한 실업수당", "신규 실업수당 청구건수")}
+    # 다른 카드에 이미 나온 지표는 뺌. 그 카드가 비면 여기 그대로 보임
+    e2 = d.get("econ2") or {}
+    hide = ({"DGS2", "DGS10", "DGS30", "T10Y2Y"} if board_has(d)[0] else set()) | ({"CPIAUCSL"} if e2.get("cpi") else set()) | ({"UNRATE"} if e2.get("cpi") and e2.get("jobs") and e2.get("un") else set())
+    rest = []
+    for r in d.get("fred", []):
+        if r.get("id") not in hide:
+            name, term = terms.get(r.get("id"), (r["name"], None))
+            rest.append((T(name, term), r))
+    return (macro_board(d) + fedwatch_card(d, none_or_fail) + econ2_card(d, none_or_fail, rest) + releases_card(d, none_or_fail) + real_card(d, none_or_fail) +
+            signals_card(d, none_or_fail) + fedspeak_card(d, none_or_fail) + econ_fc_card(d))
 
 
 def econ_fc_card(d):
-    """경제지표 예상치(컨센서스) 표: 예상이 이전보다 높은지 낮은지 화살표로."""
+    """경제지표 예상치(컨센서스) 표: 예상이 이전보다 높은지 낮은지 화살표로. 앞으로 7일 발표 중 예상치가 없는 것도 날짜만 함께 보여 줌."""
     since = d.get("market_date") or ""
     rows = [x for x in d.get("econ_fc", []) if x["d"] > since or x.get("act")][:30]
+    have = {(x["d"], g) for x in rows for g in (x.get("grp"), x["ko"])}
+    ev = {(x["d"], x["title"]): x for x in d.get("events") or [] if x.get("type") == "econ"}
+    for c in d.get("calendar") or []:
+        if c["date"] > since and (c["date"], c["name"]) not in have:
+            v = ev.get((c["date"], c["name"])) or {}
+            rows.append({"d": c["date"], "time": v.get("time") or "", "ko": c["name"], "imp": v.get("imp") or 2, "fc": "", "prev": "", "act": ""})
+    rows.sort(key=lambda x: x["d"])
     has_act = any(x.get("act") for x in rows)
     if not rows:
         return (f'<div class="card"><h2>경제지표 예상치</h2>{none_or_fail(d, "경제지표 예상치", "앞으로 남은 큰 지표 발표 예상치가 아직 없어요. 보통 그 주 월요일 전에 채워져요.")}</div>')
@@ -847,19 +845,25 @@ def econ_fc_card(d):
             return ""
         return '<span class="up">▲</span>' if fa > fb else '<span class="down">▼</span>' if fa < fb else '<span class="mini">=</span>'
 
+    # 넓은 화면에서는 표를 둘로 나눠 나란히 (날짜가 바뀌는 곳 중 가운데에 가까운 데서 나눔)
+    cuts = [i for i in range(1, len(rows)) if rows[i]["d"] != rows[i - 1]["d"]]
+    cut = min(cuts, key=lambda i: abs(i - len(rows) / 2)) if cuts and len(rows) >= 6 else len(rows)
     tr, last = [], None
     for x in rows:
-        when = e(x["time"].replace("한국 ", "").replace(" ", "<br>", 1) if x["time"] else nice_date(x["d"])).replace("&lt;br&gt;", "<br>") if (x["d"], x["time"]) != last else ""
+        when = e(x["time"].replace("한국 ", "").replace(" ", "<br>", 1) if x["time"] else f'{int(x["d"][5:7])}/{int(x["d"][8:])}').replace("&lt;br&gt;", "<br>") if (x["d"], x["time"]) != last else ""
         last = (x["d"], x["time"])
         act = f'<b>{e(x["act"])}</b>' if x.get("act") else '<span class="mini">-</span>'
         tr.append(f'<tr class="{"hi" if x["imp"] >= 3 else ""}"><td class="sm" style="white-space:nowrap">{when}</td>'
                   f'<td>{"<b>" if x["imp"] >= 3 else ""}{e(x["ko"])}{"</b>" if x["imp"] >= 3 else ""}</td>'
                   f'<td class="r"><b>{e(x["fc"] or "-")}</b> {arrow(x["fc"], x["prev"])}</td><td class="r sm">{e(x["prev"] or "-")}</td>{f'<td class="r">{act}</td>' if has_act else ""}</tr>')
-    return ('<div class="card"><h2>경제지표 예상치 <span>한국 시간</span></h2><div class="scroll"><table class="tbl efc">'
-            f'<tr><th>언제</th><th>지표</th><th class="r">예상</th><th class="r">이전</th>{"<th class=r>실제</th>" if has_act else ""}</tr>' + "".join(tr) + '</table></div>'
+    table = lambda part: ('<table class="tbl efc">'  # noqa: E731
+                          f'<tr><th>언제</th><th>지표</th><th class="r">예상</th><th class="r">이전</th>{"<th class=r>실제</th>" if has_act else ""}</tr>' + "".join(part) + '</table>')
+    return ('<div class="card"><h2>경제지표 일정과 예상치 <span>한국 시간</span></h2>'
+            f'<div class="mr-ec{" one" if cut == len(rows) else ""}">{table(tr[:cut])}{table(tr[cut:]) if cut < len(rows) else ""}</div>'
             '<p class="note"><b>예상</b>은 기관·이코노미스트 예상을 모은 값(컨센서스)이에요. ▲는 지난번보다 높게, ▼는 낮게 나올 거라는 뜻이에요. '
             '시장은 실제 값이 예상과 얼마나 다른지에 크게 움직여요. 물가(CPI·PCE)는 예상보다 높으면, 고용은 예상보다 훨씬 강하면 금리 인하 기대가 줄어 주가에 부담이 될 때가 많아요. '
-            '굵은 글씨는 시장에 큰 영향을 주는 지표예요. 출처: ForexFactory 주간 일정</p></div>')
+            '굵은 글씨는 시장에 큰 영향을 주는 지표예요. "-"는 아직 예상치가 없는 거예요. 출처: ForexFactory 주간 일정, FRED 발표 예정일. '
+            f'{T("FOMC", "FOMC (연방공개시장위원회)")} 일정은 <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">연준 공식 달력</a>, 더 자세한 경제 일정은 <a href="https://www.econoday.com" target="_blank" rel="noopener">econoday</a></p></div>')
 
 
 def panel_earnings(d):
@@ -1277,8 +1281,8 @@ def cot_card(d) -> str:
 
 def panel_sentiment(d):
     """시장 폭 · 투자 심리(CNN·AAII·VIX) · 선물 포지션(COT) · 개인·옵션 쏠림."""
-    return (f'<div class="split2"><div>{breadth_card(d)}{aaii_card(d)}</div>'
-            f'<div>{mood_card(d).replace("<section", "<div").replace("</section>", "</div>")}'
+    return (f'{valuation_card(d, none_or_fail)}<div class="split2"><div>{breadth_card(d)}{aaii_card(d)}</div>'
+            f'<div>{mood_card(d).replace("<section", "<div").replace("</section>", "</div>")}{fg_parts(d)}'
             f'<div class="card"><h2>{T("VIX 기간구조")}</h2>{vix_term_chart(d.get("vix_term") or [])}</div></div></div>'
             f'{cot_card(d)}{flow_cards(d)[1]}')
 
@@ -1324,7 +1328,7 @@ def _round_deep(x):
 def compact_uni(rows):
     out = []
     for r in rows:
-        x = {k: _round(r.get(k)) for k in ("t", "n", "s", "g", "p", "ch", "w", "m1", "m3", "ytd", "vr", "rsi", "ma20", "ma50", "ma200", "hi52", "si", "sr")}
+        x = {k: _round(r.get(k)) for k in ("t", "n", "s", "g", "p", "ch", "w", "m1", "m3", "ytd", "vr", "rsi", "ma20", "ma50", "ma200", "hi52", "si", "sr", "pe")}
         x["dv"] = round(r["dv"]) if r.get("dv") else None
         x["dv20"] = round(r["dv20"]) if r.get("dv20") else None
         x["c"] = round(r["c"]) if r.get("c") else None
@@ -1361,7 +1365,7 @@ GROUPS = [("시장", "M3 12l3-3 4 4 7-8 4 4", [("market", "오늘 시장"), ("li
           ("기관·내부자", "M4 20V10l8-6 8 6v10zM9 20v-6h6v6", [("insider", "임원 매매"), ("congress", "의원·대통령"), ("funds", "투자 대가")]),
           ("서학개미", "M4 18h16M6 15l4-4 3 3 5-6M18 8h-3M18 8v3", [("seohak", "서학개미 데일리"), ("reddit", "미국 개미")]),
           ("뉴스·일정", "M5 5h14v14H5zM8 9h8M8 13h8M8 17h5", [("weekly", "주간 리포트"), ("news", "뉴스"), ("filings", "공시"), ("calendar", "일정"), ("earnings", "실적"), ("fed", "경제·연준")]),
-          ("도구", "M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z", [("portfolio", "내 포트폴리오"), ("etf", "ETF 적립식"), ("etfin", "ETF 속 보기"), ("dividend", "배당 시뮬레이션"), ("sizer", "포지션 계산기"), ("glossary", "용어사전")])]
+          ("도구", "M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z", [("portfolio", "내 포트폴리오"), ("etf", "ETF 적립식"), ("etfin", "ETF 속 보기"), ("mix", "섞어 담기"), ("dividend", "배당 시뮬레이션"), ("sizer", "포지션 계산기"), ("glossary", "용어사전")])]
 # 메뉴 이름: 영어를 크게, 한글을 작게 (2026-12-19 사용자 선택). 휴대폰 아래 메뉴는 아이콘 + 영어
 GROUP_EN = {"시장": "Market", "종목": "Stocks", "기관·내부자": "Smart Money", "서학개미": "K-Flow", "뉴스·일정": "Insights", "도구": "Toolkit"}
 # 전체 메뉴(한눈에 보기)와 검색에 쓰는 화면 설명: 화면 키 → (한 줄 설명, 찾을 때 쓰는 낱말)
@@ -1372,7 +1376,7 @@ SCREEN_INFO = {
     "heatmap": ("S&P500 큰 회사들을 색 칸으로 한눈에", "시장 지도 히트맵 맵"),
     "themes": ("주도 테마, 섹터 로테이션, 업종별 거래대금", "테마 섹터 로테이션 거래대금 뉴스 관심도"),
     "chain": ("테마마다 재료부터 완성품까지 어느 회사가 맡는지", "테마 사전 밸류체인 공급망 가치사슬 관련주 단계 테마주"),
-    "sentiment": ("시장 폭·공포탐욕·AAII·VIX·COT 선물 포지션", "심리 공포 탐욕 aaii vix cot 시장 폭 레버리지 쏠림 옵션 쏠림 풋콜"),
+    "sentiment": ("증시 PER·시장 폭·공포탐욕·AAII·VIX·COT 선물 포지션", "증시 per 실러 per cape 고평가 저평가 심리 공포 탐욕 aaii vix cot 시장 폭 레버리지 쏠림 옵션 쏠림 풋콜"),
     "stock": ("한 종목의 소개·재무·실적·계절성·뉴스", "종목 검색 재무 계절성 회사 소개 실적 그래프"),
     "rank": ("시총·거래대금·거래 급증·상승·하락·공매도 순위", "순위 공매도 거래대금 상승률 하락률 거래 급증"),
     "discover": ("조건에 맞는 종목 골라내기", "발굴 스크리너 조건 검색 저평가"),
@@ -1387,10 +1391,11 @@ SCREEN_INFO = {
     "filings": ("SEC 공시: 8-K·대량 보유·자사주 등", "공시 sec 8-k 13d 자사주"),
     "calendar": ("실적·경제지표·FOMC·휴장일 달력", "일정 달력 캘린더 휴장일 fomc"),
     "earnings": ("실적 결과·서프라이즈·옵션 예상 변동폭", "실적 어닝 eps 서프라이즈 예상 변동폭"),
-    "fed": ("금리 곡선·시중 자금·연준 인사 발언·경제지표", "유동성 시중 자금 침체 삼의 법칙 역레포 tga 연준 인사 발언 연은 총재 의장 매파 비둘기파 경제 연준 금리 cpi 고용 fomc 지표 예상치 국채"),
+    "fed": ("금리 인상·인하 확률·물가·고용·소매판매·GDP·실질금리·시중 자금·연준 인사 발언·경제지표", "소매판매 ppi 생산자물가 pce gdp 업종별 고용 무엇이 올랐나 금리 확률 fedwatch 인상 인하 실질금리 기대 인플레이션 주거비 비농업 고용 실업률 유동성 시중 자금 침체 삼의 법칙 역레포 tga 연준 인사 발언 연은 총재 의장 매파 비둘기파 경제 연준 금리 cpi 고용 fomc 지표 예상치 국채"),
     "portfolio": ("내 종목 수익·비중·리밸런싱·상관관계", "포트폴리오 보유 리밸런싱 상관관계 내 종목"),
     "etf": ("ETF 적립식으로 넣으면 얼마가 될까", "etf 적립식 dca 백테스트 예상"),
     "etfin": ("ETF가 많이 담은 종목과 두 ETF의 겹침", "etf 구성 종목 보유 비중 겹침 중복 비교 업종"),
+    "mix": ("여러 ETF·주식을 비율대로 섞었다면 과거에 어땠을까", "포트폴리오 백테스트 자산배분 비율 섞기 최대 하락 mdd 연평균 수익률 60 40"),
     "dividend": ("내 배당금 달력과 월별 배당 계산", "배당 배당금 커버드콜 리츠"),
     "sizer": ("손절에 맞춰 몇 주 살지 계산", "포지션 계산기 손절 리스크 몇 주"),
     "glossary": ("모르는 주식 용어 쉬운 설명", "용어 사전 뜻"),
@@ -1476,7 +1481,7 @@ def render_page(d: dict, archive: bool = False) -> str:
                 f'종목 상세와 옵션은 최신 자료예요. <a href="../index.html"><b>최신 브리핑 보기</b></a></div></div>')
     probs = d.get("problems") or []
     foot = ('<p class="note">출처: 야후파이낸스(시세·옵션·재무), CNN(공포탐욕), FRED, federalreserve.gov, SEC EDGAR(공시·13F·주식수), '
-            '위키백과(지수 구성종목), openinsider, ApeWisdom(레딧 언급), 각 언론사 RSS, NYSE(휴장일).</p>' +
+            '위키백과(지수 구성종목), openinsider, ApeWisdom(레딧 언급), 로버트 실러 교수(PER), OpenFIGI(증권 번호), 각 언론사 RSS, NYSE(휴장일).</p>' +
             (f'<details class="more"><summary>수집하지 못한 자료 {len(probs)}건</summary><ul class="note">' +
              "".join(f"<li>{e(p)}</li>" for p in probs) + "</ul></details>" if probs else '<p class="note">모든 자료를 정상으로 가져왔어요.</p>'))
     disc = f'<p class="note"><b>{DISCLAIMER}</b></p>'
@@ -1531,6 +1536,7 @@ def render_page(d: dict, archive: bool = False) -> str:
               f'<section class="panel" id="p-seohak">{panel_seohak(d)}</section>'
               f'<section class="panel" id="p-reddit">{panel_reddit(d, none_or_fail)}</section>'
               f'<section class="panel" id="p-etfin"><div id="eh"></div></section>'
+              f'<section class="panel" id="p-mix">{panel_mix(SEARCH_SVG)}</section>'
               f'<section class="panel" id="p-dividend">{panel_dividend(d)}</section>'
               f'<section class="panel" id="p-sizer">{panel_sizer()}</section>'
               f'<section class="panel" id="p-glossary">{panel_glossary()}</section>')
@@ -1553,9 +1559,9 @@ def render_page(d: dict, archive: bool = False) -> str:
     subnav = "".join(f'<nav class="subnav" data-sub="{" ".join(k for k, _ in subs)}" aria-label="{name} 안의 화면" hidden>' +
                      "".join(f'<button class="stab" data-tab="{k}" aria-selected="false">{v}</button>' for k, v in subs) + "</nav>"
                      for name, _, subs in GROUPS if len(subs) > 1)
-    return (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}{CSS_LIVE}{CSS_EXTRA}{CSS_CHAIN}{CSS_ETFIN}</style></head><body data-tab="market">'
+    return (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}{CSS_LIVE}{CSS_EXTRA}{CSS_CHAIN}{CSS_ETFIN}{CSS_MACRO}</style></head><body data-tab="market">'
             '<header class="appbar"><div class="wrap"><button class="brand" onclick="openTab(\'market\',true)">미장 브리핑</button>'
             f'<span class="asof">{e((d.get("market_date") or "")[5:].replace("-", "."))} 마감</span>{market_switch("us", base) if d.get("has_kr") else ""}<button class="all-btn" id="all-open" aria-label="전체 메뉴" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>전체</span></button><nav class="tabs" aria-label="메뉴">{menu(False)}</nav>'
             f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{SEARCH_SVG}<span>종목·화면·용어 검색</span></button></div><div class="mega" id="mega" hidden></div></header>'
             f'{past}<main class="wrap">{subnav}{panels}</main><footer class="wrap">{foot}{disc}</footer>'
-            f'<nav class="bnav" aria-label="메뉴">{menu(True)}</nav>{search_box}{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script><script>{JS_ETFIN.replace("__SEC_COL__", jdump(SEC_COL))}</script><script>{JS_DIV}</script><script>{JS_TOOLS}</script><script>{JS_LIVE}</script><script>{JS_CHAIN}</script></body></html>')
+            f'<nav class="bnav" aria-label="메뉴">{menu(True)}</nav>{search_box}{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script><script>{JS_ETFIN.replace("__SEC_COL__", jdump(SEC_COL))}</script><script>{JS_MIX}</script><script>{JS_DIV}</script><script>{JS_TOOLS}</script><script>{JS_LIVE}</script><script>{JS_CHAIN}</script></body></html>')
