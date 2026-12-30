@@ -16,12 +16,14 @@ from datetime import date, datetime, timedelta
 
 import requests
 
+from .calendar_events import HOLIDAYS
 from .util import KST, ROOT
 
 FILE = ROOT / "state" / "seohak.json"
 URL = "https://seibro.or.kr/websquare/engine/proworks/callServletService.jsp"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
 KEEP_DAYS = 30  # 날마다 기록(연속 순매수·레버리지 쏠림)을 며칠치 남길지
+THIN = 0.05  # 결제 금액이 보통 날(중간값)의 5%도 안 되면 '거의 빈 날'로 보고 건너뜀 (미국 휴장 다음 결제일)
 LEV_RE = re.compile(r"\d(\.\d)?X\b|BL3X|\bULTRA|LEVERAGED|\b(BULL?|BU|BEAR?|BE|SHORT|SHRT|INVERSE)\b", re.I)
 BEAR_RE = re.compile(r"\b(BEAR?|BE|SHORT|SHRT|ULTRASHORT|INVERSE)\b|-[123]X|\bVIX\b", re.I)
 
@@ -83,6 +85,37 @@ def _latest(probe, start: date, tries=10):
     return None, []
 
 
+def _thin_days(days: dict) -> set[str]:
+    """결제가 거의 없는 날. 미국이 쉬면 한국 결제일로는 다음 평일이 이렇게 비어요 (12/25 휴장 → 12/28)."""
+    size = {k: sum(r["buy"] + r["sell"] for r in v) for k, v in days.items()}
+    if len(size) < 5:
+        return set()
+    mid = sorted(size.values())[len(size) // 2]
+    return {k for k, v in size.items() if v < mid * THIN}
+
+
+def _us_holiday(day: str) -> str | None:
+    """그 한국 결제일에 해당하는 미국 날짜(앞 평일)가 휴장일이면 그 이름."""
+    d = datetime.strptime(day, "%Y%m%d").date() - timedelta(days=1)
+    while d.weekday() >= 5:
+        d -= timedelta(days=1)
+    return HOLIDAYS.get(d.isoformat())
+
+
+def _skipped(shown: str, days: dict, thin: set[str], got: str | None) -> list[dict]:
+    """보여 주는 결제일 뒤에 건너뛴 날: 거의 빈 날 + 미국 휴장으로 자료가 아예 없는 날."""
+    out = {k for k in thin if k > shown}
+    try:
+        d, end = datetime.strptime(shown, "%Y%m%d").date() + timedelta(days=1), datetime.fromisoformat(got).date()
+        while d < end:
+            if d.weekday() < 5 and _ymd(d) not in days and _us_holiday(_ymd(d)):
+                out.add(_ymd(d))
+            d += timedelta(days=1)
+    except (TypeError, ValueError):
+        pass
+    return [{"d": k, "why": _us_holiday(k)} for k in sorted(out)]
+
+
 def _figi(isins: list[str], cache: dict):
     need = [x for x in dict.fromkeys(isins) if x and x not in cache]
     for i in range(0, len(need), 10):
@@ -128,10 +161,6 @@ def refresh() -> dict:
     last, day_net = _latest(lambda d: setl(d, d, 4), today)
     if not last:
         raise RuntimeError("최근 10일 결제 자료가 없어요")
-    day_sell = setl(_ymd(last), _ymd(last), 2)
-    wk_from = last - timedelta(days=6)
-    wk_net = setl(_ymd(wk_from), _ymd(last), 4)
-    wk_sell = setl(_ymd(wk_from), _ymd(last), 2)
     hd, hrows = _latest(hold, today)
     hp, hprev = _latest(hold, hd - timedelta(days=7)) if hd else (None, [])
     # 날마다 기록: 매수+매도 상위 50 (이미 받은 날은 다시 안 받음, 최근 3일은 정정될 수 있어 다시)
@@ -151,6 +180,15 @@ def refresh() -> dict:
         d -= timedelta(days=1)
         i += 1
     days = dict(sorted(days.items())[-KEEP_DAYS:])
+    # 휴장으로 거의 빈 날이면 직전 정상 결제일을 보여 줌
+    thin = _thin_days(days)
+    if _ymd(last) in thin:
+        last = datetime.strptime(max(k for k in days if k not in thin), "%Y%m%d").date()
+        day_net = setl(_ymd(last), _ymd(last), 4)
+    day_sell = setl(_ymd(last), _ymd(last), 2)
+    wk_from = last - timedelta(days=6)
+    wk_net = setl(_ymd(wk_from), _ymd(last), 4)
+    wk_sell = setl(_ymd(wk_from), _ymd(last), 2)
     allr = day_net + day_sell + wk_net + wk_sell + hrows + hprev + [r for v in days.values() for r in v]
     _figi([r["isin"] for r in allr], cache)
     out = {"setl": _ymd(last), "wk_from": _ymd(wk_from), "hold_day": _ymd(hd) if hd else None, "hold_prev_day": _ymd(hp) if hp else None,
@@ -195,7 +233,12 @@ def build(raw: dict, uni: dict, n=20) -> dict:
         return {**{k: v for k, v in r.items() if k != "isin"}, "t": t, "ko": (uni.get(t) or {}).get("n") if t else None,
                 "in": bool(t and t in uni), "lev": lev_kind(r, cache)}
 
-    days = sorted((raw.get("days") or {}).items())
+    all_days = raw.get("days") or {}
+    thin = _thin_days(all_days)
+    days = sorted((k, v) for k, v in all_days.items() if k not in thin)  # 빈 날은 연속 일수·레버리지 쏠림에서도 뺌
+    shown, day_rows = raw["setl"], raw.get("day_net", []) + raw.get("day_sell", [])
+    if shown in thin:  # 예전 방식으로 받은 파일: 날마다 기록(매수+매도 상위 50)에서 직전 정상 결제일을 꺼내 씀
+        shown, day_rows = days[-1]
 
     def streak(isin):
         k = 0
@@ -210,7 +253,7 @@ def build(raw: dict, uni: dict, n=20) -> dict:
         rs = sorted((r for r in rows if r["net"] * sign > 0), key=lambda r: -r["net"] * sign)
         return [{**tag(r), "st": streak(r["isin"]) if sign > 0 else None} for r in rs[:n]]
 
-    merged = {r["isin"]: r for r in raw.get("day_net", []) + raw.get("day_sell", [])}
+    merged = {r["isin"]: r for r in day_rows}
     wmerged = {r["isin"]: r for r in raw.get("wk_net", []) + raw.get("wk_sell", [])}
     prev_rank = {r["isin"]: i + 1 for i, r in enumerate(raw.get("hold_prev") or [])}
     holds = [{**tag(r), "rank": i + 1, "prev": prev_rank.get(r["isin"])} for i, r in enumerate(raw.get("hold") or [])][:n]
@@ -228,7 +271,7 @@ def build(raw: dict, uni: dict, n=20) -> dict:
         lev.append(s)
     tot_buy = sum(r["buy"] for r in merged.values())
     tot_sell = sum(r["sell"] for r in merged.values())
-    return {"setl": raw["setl"], "wk_from": raw.get("wk_from"), "hold_day": raw.get("hold_day"), "stale": raw.get("stale", False),
+    return {"setl": shown, "skip": _skipped(shown, all_days, thin, raw.get("got")), "wk_from": raw.get("wk_from"), "wk_to": raw["setl"], "hold_day": raw.get("hold_day"), "stale": raw.get("stale", False),
             "buy": ranked(merged.values(), 1), "sell": ranked(merged.values(), -1)[:10],
             "wk": ranked(wmerged.values(), 1), "wk_sell": ranked(wmerged.values(), -1)[:10],
             "hold": holds, "lev": lev, "tot": {"buy": tot_buy, "sell": tot_sell}}

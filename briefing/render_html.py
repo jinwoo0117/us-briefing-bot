@@ -505,6 +505,11 @@ def panel_seohak(d):
     tot = s.get("tot") or {}
     top = (s.get("buy") or [None])[0]
     stale = '<p class="sx-stale">SEIBro에서 새 자료를 받지 못해 지난번 결과를 보여 줘요.</p>' if s.get("stale") else ""
+    skip = s.get("skip") or []
+    if skip:
+        why = next((x["why"] for x in skip if x.get("why")), None)
+        stale += (f'<p class="sx-stale">{f"미국 휴장({e(why)})으로 " if why else ""}{"·".join(ymd(x["d"]) for x in skip)} 결제분은 거의 없어요. '
+                  f'그래서 직전 결제일인 {ymd(s["setl"])} 자료를 보여 줘요.</p>')
     hero = (f'<section class="sx-hero"><div class="sx-ht"><div><span class="sx-eye">KOREAN RETAIL FLOW</span><h2>서학개미 데일리</h2></div>'
             f'<span class="sx-date">{ymd(s["setl"])} 결제분</span></div>{stale}<div class="sx-ks">'
             f'<div class="sx-k"><span>상위 종목 매수</span><b>{_krw(tot.get("buy", 0), fx)}</b><em>${tot.get("buy", 0) / 1e9:,.2f}B</em></div>'
@@ -516,7 +521,7 @@ def panel_seohak(d):
     main = (f'<section class="card sx-card"><div class="sx-ct"><div class="seg sx-seg" onclick="if(event.target.dataset.sx){{{js}}}">{seg}</div>'
             f'<span>원화는 오늘 환율 {fx:,.0f}원 · 막대는 매수 비중</span></div>'
             f'<div data-sxp="d">{pair(s.get("buy") or [], s.get("sell") or [])}</div>'
-            f'<div data-sxp="w" hidden><p class="sx-sub">{ymd(s.get("wk_from"))} ~ {ymd(s["setl"])} 결제분을 더했어요.</p>{pair(s.get("wk") or [], s.get("wk_sell") or [])}</div>'
+            f'<div data-sxp="w" hidden><p class="sx-sub">{ymd(s.get("wk_from"))} ~ {ymd(s.get("wk_to") or s["setl"])} 결제분을 더했어요.</p>{pair(s.get("wk") or [], s.get("wk_sell") or [])}</div>'
             f'<div data-sxp="h" hidden><p class="sx-sub">{ymd(s.get("hold_day"))} 기준 한국 투자자가 맡겨 둔 금액이에요. 오른쪽은 1주 전보다 순위가 몇 칸 바뀌었는지예요.</p><div class="sx-1">{hold or "<p class=empty>자료가 없어요.</p>"}</div></div></section>')
     note = ('<div class="card"><p class="note">출처: 한국예탁결제원 증권정보포털(SEIBro) 해외주식 결제·보관 통계. 국내 증권사를 통해 미국 주식을 사고판 금액이라 개인 투자자가 대부분이지만 기관도 섞여 있어요. '
             '결제일 기준이라 미국에서 거래한 날보다 하루 이틀 늦어요. SEIBro는 상위 50종목까지만 알려 줘서, 순매도 순위는 그 50종목 안에서만 셌어요. '
