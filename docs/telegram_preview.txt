@@ -1,77 +1,78 @@
-<b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-28 장)
+<b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-29 장)
 
-<b>📌 쿠바 공습과 반도체 규제 우려 속 미국 증시 하락</b>
-• 미국이 쿠바를 상대로 군사 공격을 단행하면서 지정학적 긴장과 항공편 차질 우려가 커졌어요 [27]
-• 트럼프가 반도체 수출 통제 법안에 서명하기로 하면서 대형 기술주가 약세를 보였어요 [7]
-• 연방준비제도를 향한 트럼프의 비판과 금리 인하 요구가 이어지며 시장에 혼조세를 더했어요 [71]
+<b>📌 미국 증시, 마이크론 급락과 국채 금리 상승에 하락</b>
+• 마이크론이 기술주 매도세를 이끌며 나스닥 지수가 하락했어요 [1]
+• 구글 제미나이 AI 모델 관련 사이버 공격과 코드 도난 사건이 보도되었어요 [14]
+• 미국 국채 금리 상승과 쿠바 관련 긴장이 증시에 하방 압력을 가했어요 [41]
 
 <b>지수</b>
-🔻 S&amp;P 500 7,418.97 (-0.16%)
-🔻 나스닥 25,090.63 (-0.38%)
-🔻 다우 50,481.92 (-0.11%)
-🔻 러셀2000 2,692.19 (-0.34%)
-🔺 반도체(SOXX) 142.61 (+0.60%)
-😨 VIX 15.4 (+4.1%) · 공포탐욕 52 중립
-📊 200일선 위 58%(50일선 52%) · 신고가 1·신저가 0 · AAII 낙관 42%/비관 33%
-💵 10년물 5.04%(+1bp, FRED 12-24) · 달러 106.43(+0.3%) · 환율 1,338.75(+0.2%) · 유가 80.12(-1.0%) · 금 3,607.00(-1.1%)
-🏭 강한 섹터 에너지 +0.4% / 약한 섹터 커뮤니케이션 -0.9%
+🔻 S&amp;P 500 7,393.40 (-0.34%)
+🔻 나스닥 24,936.33 (-0.61%)
+🔻 다우 50,455.94 (-0.05%)
+🔻 러셀2000 2,686.33 (-0.22%)
+🔻 반도체(SOXX) 139.97 (-1.85%)
+😨 VIX 15.6 (+0.8%) · 공포탐욕 49 중립
+📊 200일선 위 57%(50일선 50%) · 신고가 7·신저가 0 · AAII 낙관 42%/비관 33%
+💵 10년물 5.04%(+0bp, FRED 12-28) · 달러 106.77(+0.3%) · 환율 1,331.17(-0.2%) · 유가 78.63(-1.6%) · 금 3,554.20(-1.4%)
+🏭 강한 섹터 에너지 +1.3% / 약한 섹터 커뮤니케이션 -0.8%
 
 <b>💰 거래대금 상위</b>
-🔺 NVDA $19.8B (+0.0%)
-🔻 MU $17.9B (-1.8%)
-🔻 ANT $14.7B (-1.8%)
-🔻 SPCX $9.2B (-0.4%)
-🔻 TSLA $8.4B (-2.0%)
+🔻 MU $20.3B (-4.5%)
+🔻 NVDA $18.9B (-1.2%)
+🔻 ANT $16.7B (-2.5%)
+🔺 SPCX $13.1B (+0.0%)
+🔻 AAPL $7.1B (-0.1%)
 
 <b>🔥 주도테마</b> (종목 평균)
-1. 태양광·청정에너지 +1.7%, 1주 +1.3% · 대장주 BE +0.8%
-2. AI 반도체 +0.7%, 1주 -4.7% · 대장주 NVDA +0.0%
-3. 비트코인·가상자산 +0.3%, 1주 -1.1% · 대장주 MSTR -3.5%
+1. 양자컴퓨터 +2.9%, 1주 -11.2% · 대장주 IBM +1.0%
+2. 사이버보안 +2.7%, 1주 +4.7% · 대장주 PANW +1.5%
+3. 태양광·청정에너지 -0.1%, 1주 +0.9% · 대장주 BE -2.6%
 
 <b>🔎 종목발굴</b>
-• 신고가: RBRK, AMT
-• 거래량 급증: CRML, USAR
-• 골든크로스: GE, LSCC, CPRT, STZ, LOW
+• 신고가: CSCO, PANW, FTNT, RBRK, NTSK
+• 거래량 급증: CRML, USAR, IONQ
+• 골든크로스: GE, LSCC, MDLN, CPRT, RKT
 • 임원 매수: TEAM, BNC
-🎲 SPY 감마 플러스·전환점 731 · 콜월 775 · 풋월 650 · 예상폭 ±0.5%
-🎲 QQQ 감마 플러스·전환점 677 · 콜월 715 · 풋월 630 · 예상폭 ±0.6%
+🎲 SPY 감마 플러스·전환점 734 · 콜월 775 · 풋월 650 · 예상폭 ±0.5%
+🎲 QQQ 감마 마이너스·전환점 675 · 콜월 700 · 풋월 630 · 예상폭 ±0.7%
 
-<b>📰 주요 뉴스</b> (전체 92건은 대시보드)
-🚨[속보] <a href="https://www.fool.com/coverage/stock-market-today/2026/12/28/stock-market-today-dec-28-stocks-slip-as-tensions-with-cuba-and-new-ai-chip-export-curbs-weigh-on-tech/?.tsrc=rss">[오늘의 증시] 쿠바 긴장 고조 및 새 AI 반도체 수출 규제에 기술주 압박받으며 미 증시 하락</a>
-🚨[속보] <a href="https://www.investing.com/news/stock-market-news/premarket-movers--nvidia-micron-fall-usa-rare-earth-jumps-5104498">미 증시, 쿠바 긴장 속 기술주 약세 지속되며 소폭 하락 마감</a>
-🚨[속보] <a href="https://finance.yahoo.com/markets/stocks/articles/big-tech-wobble-pushes-us-215828643.html?.tsrc=rss">[속보] 트럼프의 반도체 규제 법안 수용에 빅테크 흔들… 미 주요 지수 하락 마감</a>
-🚨[속보] <a href="https://finance.yahoo.com/markets/stocks/articles/us-equities-fall-china-chip-215645713.html?.tsrc=rss">[속보] 미 증시, 대중국 반도체 수출 규제 및 쿠바 공습 여파로 하락</a>
-🚨[속보] <a href="https://www.wsj.com/finance/stocks/u-s-stocks-decline-slightly-after-cuba-strike-2604b96a?mod=rss_markets_main">미 증시, 대쿠바 군사 타격 소식에 소폭 하락</a>
-• <a href="https://www.cbsnews.com/news/stock-market-today-cuba-strikes-chip-stocks/?.tsrc=rss">미 증시, 미국의 대쿠바 공습 소식 여파에 하락세</a>
-• <a href="https://247wallst.com/investing/2026/12/28/rivian-and-nio-fall-5-as-ev-stocks-retreat-days-before-fourth-quarter-delivery-reports-and-chip-curbs-weigh-on-tech/?.tsrc=rss">4분기 인도량 발표 며칠 전 전기차주 약세 속 리비안(RIVN)과 니오(NIO) 5% 하락… 반도체 규제도 테크주 압박</a>
+<b>📰 주요 뉴스</b> (전체 94건은 대시보드)
+🚨[속보] <a href="https://www.fool.com/coverage/stock-market-today/2026/12/29/stock-market-today-dec-29-nasdaq-slides-as-micron-leads-tech-sell-off-and-treasury-yields-rise/?.tsrc=rss">[증시 오늘 12/29] 마이크론(MU) 주도로 기술주 매도세·미 국채 금리 상승하며 나스닥 하락</a> (외 1곳)
+• <a href="https://stocktwits.com/news-articles/markets/equity/s-and-p-500-nasdaq-drop-most-in-a-week-after-cyberattack-targets-google-s-gemini-nvda-goog-sbux-spcx-coin-in-focus/cNdDIwbRafX?.tsrc=rss">구글(GOOGL) 제미나이 사이버 공격 여파로 S&amp;P 500·나스닥 일주일 만에 최대 하락... 엔비디아(NVDA)·코인베이스(COIN) 등 주목</a>
+• <a href="https://www.investing.com/news/stock-market-news/miami-airport-flags-caribbean-travel-disruption-following-us-attacks-on-cuba-5105907">미 항공청(FAA), 군사 타격 이후 미국 항공사의 쿠바 영공 운항 제한 완화</a>
+• <a href="https://www.investing.com/news/stock-market-news/us-stock-futures-subdued-as-cuba-strikes-ai-chip-curbs-weigh-5105580">구글(GOOGL) AI 코드 유출 악재와 쿠바 긴장감에 뉴욕증시 하락</a>
+• <a href="https://www.cnbc.com/2026/12/29/google-says-attacker-stole-code-of-gemini-ai-models-in-cyber-breach.html">구글(GOOGL), 해킹 공격으로 제미나이 AI 모델 소스코드 유출 인정</a> (외 1곳)
 
-<b>📑 중요 공시</b> (전체 8-K 150건)
+<b>🏦 연준</b>
+• 기관들이 지역재투자법 규정에 따른 연간 자산 규모 기준 발표
+
+<b>📑 중요 공시</b> (전체 8-K 256건)
 • DVN: 임원·이사 변동
 • XYZ: 기타 중요 사항
-• YUM: 중요 계약 체결, 대규모 차입
+• AXON: 자산 인수·매각 완료
+• FLEX: 중요 계약 체결, 대규모 차입
 • MSTR: 공정공시(Reg FD), 기타 중요 사항
-• MKC: 임원·이사 변동
-• VOYA: 중요 계약 체결
+• SYM: 회계법인 변경, 기타 중요 사항
 
 <b>🕵️ 임원 큰 매수</b>
 • UA +$29,356,432 (10%)
+• UTI +$25,243,888 (Dir)
 • DMAC +$12,461,250 (10%)
-• TEAM +$1,720,760 (CEO, Co-Founder, 10%) 👥
 
 <b>🗓 다가오는 일정</b>
 • 12/30 FOMC 의사록 공개 (한국 12/31 04:00)
 • 01/01 미국 증시 휴장 (새해 첫날)
-• 01/05 JOLTS 구인 (한국 1/6 00:00)
-• 01/08 고용보고서(비농업 고용) (한국 1/8 22:30)
 • 01/12 DAL 실적
-• 01/13 CPI 소비자물가 (한국 1/13 22:30)
 • 01/14 JPM 실적
+• 01/14 MS 실적
+• 01/14 TSM 실적
+• 01/14 WFC 실적
 👀 2026-12-30 FOMC 의사록 공개 (한국 12/31 04:00)
 👀 2027-01-01 미국 증시 휴장 (새해 첫날)
-👀 2027-01-05 JOLTS 구인 (한국 1/6 00:00)
+👀 트럼프의 쿠바 공습 이후 중동 및 지정학적 리스크 추이
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/#market">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#sentiment">심리·수급</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
 
-<i>일부 자료 수집 실패 2건 (대시보드 맨 아래 참고)</i>
+<i>일부 자료 수집 실패 3건 (대시보드 맨 아래 참고)</i>
 
 <i>※ 이 자료는 투자 권유가 아니라 정보 제공용이에요. 투자 판단과 책임은 본인에게 있어요.</i>
