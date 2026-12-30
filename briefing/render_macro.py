@@ -227,7 +227,7 @@ def econ2_card(d, none_or_fail) -> str:
             a, b = sorted((pos(0), pos(x["v"])))
             bars += (f'<div class="mr-c"><span><b>{e(x["n"])}</b><small>{e(x["s"])}</small></span><span class="mr-ct"><i class="{"up" if round(x["v"], 1) > round(now, 1) else "down" if x["v"] < 0 else ""}" style="left:{a:.1f}%;width:{max(b - a, .6):.1f}%"></i><u style="left:{pos(now):.1f}%"></u></span><b>{x["v"]:+.1f}%</b></div>')
     top = [x for x in items if round(x["v"], 1) > round(now, 1)]
-    say = f'물가는 1년 전보다 <b class="up">{now:.1f}%</b> 올랐어요.' + (f' 평균보다 더 오른 것은 {", ".join(e(x["n"]) for x in top[:3])}{_is(top[:3][-1]["n"])}.' if top else "")
+    say = f'물가는 1년 전보다 <b class="up">{now:.1f}%</b> 올랐어요.' + (f' {_ym(cpi[-2][0])}에는 {cpi[-2][1]:.1f}%였어요.' if len(cpi) > 1 else "") + (f' 평균보다 더 오른 것은 {", ".join(e(x["n"]) for x in top[:3])}{_is(top[:3][-1]["n"])}.' if top else "")
     jobs, un, wage = s.get("jobs") or [], s.get("un") or [], s.get("wage") or []
     facts = ""
     if jobs:
