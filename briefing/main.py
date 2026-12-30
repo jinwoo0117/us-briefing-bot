@@ -80,7 +80,9 @@ def collect(cfg: dict, state: dict) -> dict:
         "leaders": [{"ticker": t, "chg_pct": sq[t]["chg_pct"]} for t in v["leaders"] if t in sq],
     } for etf, v in cfg["sectors"].items() if etf in sq]
     d["market_date"] = market.last_trading_day(d["us"])
-    d["holiday"] = bool(d["market_date"]) and d["market_date"] != ny_today.isoformat()
+    # 주말이거나 휴장일일 때만 '휴장'. 평일에 장 열리기 전이나 장중에 직접 실행하면 날짜가 달라도 휴장이 아님
+    closed = ny_today.weekday() >= 5 or ny_today.isoformat() in calendar_events.HOLIDAYS
+    d["holiday"] = bool(d["market_date"]) and d["market_date"] != ny_today.isoformat() and closed
 
     d["charts"] = market.index_charts(frames, safe("지수 하루 흐름", market.index_bars))
     d["sparks"] = market.sparks(frames, [*cfg["us_indices"], "^TNX", "KRW=X"])
