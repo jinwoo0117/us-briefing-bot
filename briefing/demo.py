@@ -203,7 +203,7 @@ def demo_data(cfg):
         "watch": ["(샘플) 다음 주 화요일 CPI 발표", "(샘플) S&P500 6,700 지지 여부", "(샘플) 엔비디아 실적 발표"],
         "reasons": ["(샘플 문장) 실제 실행 때는 AI가 뉴스 헤드라인을 근거로 2~4개 이유를 씁니다 [0]",
                     "(샘플 문장) 근거 번호는 뉴스 탭의 기사 번호와 연결됩니다 [1]"],
-        "fed": [{"kind": "성명·보도자료", "ko": "(샘플) 연준 보도자료 제목", "point": "핵심 내용 요약", "link": "https://www.federalreserve.gov/newsevents/pressreleases.htm"}],
+        "fed": [{"kind": "성명·보도자료", "ko": "(샘플) 연준 보도자료 제목", "point": "핵심 내용 요약", "link": "https://www.federalreserve.gov/newsevents/pressreleases.htm", "time": "2026-12-11T19:00:00+00:00"}],
     }
     cats = ["연준·금리", "경제지표", "실적", "기업", "테크·AI", "정책·정치", "원자재·환율", "시장 흐름"]
     srcs = ["CNBC 톱뉴스", "마켓워치", "WSJ 마켓", "야후파이낸스", "나스닥닷컴"]
@@ -222,6 +222,8 @@ def demo_data(cfg):
                  for k, n in list(cfg["fred_series"].items())[:7]]
     for r in d["fred"]:
         r["prev"] = r["value"] + (r["prev"] - 4.15) * 0.1  # 하루 변화가 실제처럼 작게
+        if r["id"] == "DFF":
+            r["value"] = r["prev"] = 4.14
     d["fred"].append({"id": "ICSA", "name": cfg["fred_series"]["ICSA"], "value": 225000.0, "prev": 242000.0, "date": "2026-12-05"})
     d["rates"] = macro.rates(d["fred"], d["macro_q"])
     d["calendar"] = [{"date": "2026-12-16", "name": "CPI 소비자물가"}, {"date": "2026-12-17", "name": "소매판매"}, {"date": "2026-12-18", "name": "GDP"}]

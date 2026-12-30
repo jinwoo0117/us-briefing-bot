@@ -807,35 +807,20 @@ def panel_news(d):
 
 
 def panel_fed(d):
-    """경제·연준: 금리·달러 그림판, 연준 인사 발언, 경제지표 일정과 예상치 | 최근 경제지표(FRED, 위 카드에 없는 것) + 연준 발표."""
-    st = d.get("story") or {}
-    # 바로 위 연준 인사 발언 카드에 있는 연설은 여기서 뺌 (같은 글인지는 주소로 확인)
-    said = {_link_key(x.get("link")) for x in (d.get("fedspeak") or {}).get("items") or []}
-    fed = []
-    for f in st.get("fed", []):
-        if _link_key(f.get("link")) in said:
-            continue
-        point = f'<div class="w">{e(f["point"])}</div>' if f.get("point") else ""
-        fed.append(f'<li><div class="t"><span class="tag">{e(f.get("kind", ""))}</span>'
-                   f'<a href="{e(f.get("link"))}" target="_blank" rel="noopener">{e(f.get("ko") or f.get("title"))}</a></div>{point}</li>')
-    fred_terms = {"DFF": "기준금리 (연방기금금리)", "DGS2": "2년물 국채금리", "DGS10": "10년물 국채금리", "T10Y2Y": "장단기 금리차",
-                  "CPIAUCSL": "CPI (소비자물가지수)", "UNRATE": "실업률", "ICSA": "신규 실업수당 청구건수"}
-    # 위 카드(금리·달러 한눈에, 물가와 고용)에 이미 나온 지표는 표에서 뺌. 그 카드가 비면 표에 그대로 보임
+    """경제·연준: 금리·달러 그림판, 금리 확률, 물가와 고용(+ 기준금리·실업수당), 실질금리, 시중 자금, 연준 인사 발언(+ 연준 발표), 경제지표 일정과 예상치."""
+    terms = {"DFF": ("실제 거래된 기준금리", "기준금리 (연방기금금리)"), "DGS2": ("2년물 금리", "2년물 국채금리"), "DGS10": ("10년물 금리", "10년물 국채금리"), "DGS30": ("30년물 금리", None),
+             "T10Y2Y": ("10년−2년 금리차", "장단기 금리차"), "CPIAUCSL": ("물가 상승률 (CPI)", "CPI (소비자물가지수)"), "UNRATE": ("실업률", "실업률"),
+             "ICSA": ("새로 신청한 실업수당", "신규 실업수당 청구건수")}
+    # 다른 카드에 이미 나온 지표는 뺌. 그 카드가 비면 여기 그대로 보임
     e2 = d.get("econ2") or {}
     hide = ({"DGS2", "DGS10", "DGS30", "T10Y2Y"} if board_has(d)[0] else set()) | ({"CPIAUCSL"} if e2.get("cpi") else set()) | ({"UNRATE"} if e2.get("cpi") and e2.get("jobs") and e2.get("un") else set())
-    fr = "".join(f'<tr><td>{T(r["name"], fred_terms.get(r.get("id")))}</td><td class="r"><b>{num(r["value"])}</b></td>'
-                 f'<td class="r sm">{num(r["prev"])}</td><td class="r sm" style="white-space:nowrap">FRED<br>{e(str(r["date"])[5:])}</td></tr>' for r in d.get("fred", []) if r.get("id") not in hide)
-    return (macro_board(d) + fedwatch_card(d, none_or_fail) + econ2_card(d, none_or_fail) + real_card(d, none_or_fail) +
-            signals_card(d, none_or_fail) + fedspeak_card(d) + '<div class="split2"><div>' + econ_fc_card(d) +
-            '</div><div>'
-            f'<div class="card"><h2>최근 경제지표</h2><div class="scroll"><table class="tbl"><tr><th>지표</th><th class="r">최근</th><th class="r">직전</th><th class="r">출처·기준일</th></tr>{fr}</table></div>'
-            '<p class="note">출처: <a href="https://fred.stlouisfed.org" target="_blank" rel="noopener">FRED</a> (세인트루이스 연은). 물가·실업률은 위 "물가와 고용", 국채 금리는 "금리·달러 한눈에"에 있어요.</p></div>'
-            f'<div class="card"><h2>{T("연준", "연준 (Fed)")} 발표</h2><ul class="list">{"".join(fed) or none_or_fail(d, "연준", "최근 36시간 동안 새 발표가 없어요. 연설은 위 연준 인사 발언에 있어요.", "li")}</ul></div>'
-            '</div></div>')
-
-
-def _link_key(u) -> str:
-    return re.sub(r"^https?://(www\.)?", "", str(u or "")).split("#")[0].rstrip("/").lower()
+    rest = []
+    for r in d.get("fred", []):
+        if r.get("id") not in hide:
+            name, term = terms.get(r.get("id"), (r["name"], None))
+            rest.append((T(name, term), r))
+    return (macro_board(d) + fedwatch_card(d, none_or_fail) + econ2_card(d, none_or_fail, rest) + real_card(d, none_or_fail) +
+            signals_card(d, none_or_fail) + fedspeak_card(d, none_or_fail) + econ_fc_card(d))
 
 
 def econ_fc_card(d):
@@ -860,6 +845,9 @@ def econ_fc_card(d):
             return ""
         return '<span class="up">▲</span>' if fa > fb else '<span class="down">▼</span>' if fa < fb else '<span class="mini">=</span>'
 
+    # 넓은 화면에서는 표를 둘로 나눠 나란히 (날짜가 바뀌는 곳 중 가운데에 가까운 데서 나눔)
+    cuts = [i for i in range(1, len(rows)) if rows[i]["d"] != rows[i - 1]["d"]]
+    cut = min(cuts, key=lambda i: abs(i - len(rows) / 2)) if cuts and len(rows) >= 6 else len(rows)
     tr, last = [], None
     for x in rows:
         when = e(x["time"].replace("한국 ", "").replace(" ", "<br>", 1) if x["time"] else f'{int(x["d"][5:7])}/{int(x["d"][8:])}').replace("&lt;br&gt;", "<br>") if (x["d"], x["time"]) != last else ""
@@ -868,8 +856,10 @@ def econ_fc_card(d):
         tr.append(f'<tr class="{"hi" if x["imp"] >= 3 else ""}"><td class="sm" style="white-space:nowrap">{when}</td>'
                   f'<td>{"<b>" if x["imp"] >= 3 else ""}{e(x["ko"])}{"</b>" if x["imp"] >= 3 else ""}</td>'
                   f'<td class="r"><b>{e(x["fc"] or "-")}</b> {arrow(x["fc"], x["prev"])}</td><td class="r sm">{e(x["prev"] or "-")}</td>{f'<td class="r">{act}</td>' if has_act else ""}</tr>')
-    return ('<div class="card"><h2>경제지표 일정과 예상치 <span>한국 시간</span></h2><div class="scroll"><table class="tbl efc">'
-            f'<tr><th>언제</th><th>지표</th><th class="r">예상</th><th class="r">이전</th>{"<th class=r>실제</th>" if has_act else ""}</tr>' + "".join(tr) + '</table></div>'
+    table = lambda part: ('<table class="tbl efc">'  # noqa: E731
+                          f'<tr><th>언제</th><th>지표</th><th class="r">예상</th><th class="r">이전</th>{"<th class=r>실제</th>" if has_act else ""}</tr>' + "".join(part) + '</table>')
+    return ('<div class="card"><h2>경제지표 일정과 예상치 <span>한국 시간</span></h2>'
+            f'<div class="mr-ec{" one" if cut == len(rows) else ""}">{table(tr[:cut])}{table(tr[cut:]) if cut < len(rows) else ""}</div>'
             '<p class="note"><b>예상</b>은 기관·이코노미스트 예상을 모은 값(컨센서스)이에요. ▲는 지난번보다 높게, ▼는 낮게 나올 거라는 뜻이에요. '
             '시장은 실제 값이 예상과 얼마나 다른지에 크게 움직여요. 물가(CPI·PCE)는 예상보다 높으면, 고용은 예상보다 훨씬 강하면 금리 인하 기대가 줄어 주가에 부담이 될 때가 많아요. '
             '굵은 글씨는 시장에 큰 영향을 주는 지표예요. "-"는 아직 예상치가 없는 거예요. 출처: ForexFactory 주간 일정, FRED 발표 예정일. '

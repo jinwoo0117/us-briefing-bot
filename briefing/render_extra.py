@@ -2,6 +2,7 @@
 시중 자금과 경기 신호(signals_card), 미국 개미(panel_reddit).
 render_html.py가 불러 씀. 모양은 아래 CSS_EXTRA."""
 import html
+import re
 from datetime import date
 
 
@@ -365,12 +366,29 @@ def _fs_top(fs, latest) -> str:
     if ds:
         right = (f'<div><h3>점도표 <span>{e(_md(fs["dots_meet"]))} 회의 · 점 하나가 한 명</span></h3>{_dot_svg(ds, r)}'
                  f'<p class="fs-lg"><span><i class="md"></i>중간값</span>{"<span><i class=now></i>지금 기준금리</span>" if r else ""}</p></div>')
-    return (f'<div class="fs-top"><div class="fs-ti"><span>FEDSPEAK</span><h2>연준 인사 발언</h2></div><div class="fs-fa">{fh}</div></div>'
+    return (f'<div class="fs-top"><div class="fs-ti"><span>FEDSPEAK</span><h2>연준 발언과 발표</h2></div><div class="fs-fa">{fh}</div></div>'
             + (f'<div class="fs-g{"" if left and right else " one"}">{left}{right}</div>' if left or right else ""))
 
 
-def fedspeak_card(d) -> str:
-    """흰 카드에 남색·금색. 위: 기준금리·다음 회의·금리 방향·점도표. 아래: 발언 목록 (이사·연은 총재·투표권으로 거르기)과 다가오는 발언."""
+def _link_key(u) -> str:
+    return re.sub(r"^https?://(www\.)?", "", str(u or "")).split("#")[0].rstrip("/").lower()
+
+
+def _fed_news(d, items, none_or_fail) -> str:
+    """연준 발표 (최근 36시간 성명·보도자료). 위 '최근 발언'에 있는 연설은 주소로 비교해 뺌."""
+    said, li = {_link_key(x.get("link")) for x in items}, ""
+    for f in (d.get("story") or {}).get("fed") or []:
+        if _link_key(f.get("link")) in said:
+            continue
+        point = f'<span>{e(f["point"])}</span>' if f.get("point") else ""
+        li += (f'<li><div class="fs-w"><b>{e(f.get("kind") or "발표")}</b><span>{e(_md(str(f.get("time") or "")[:10])) if f.get("time") else ""}</span></div>'
+               f'<div><p>{e(f.get("ko") or f.get("title"))}</p><div class="fs-m">{point}<a href="{e(f.get("link"))}" target="_blank" rel="noopener">연준 원문 ›</a></div></div></li>')
+    return ('<div class="fs-h"><h3>연준 발표 <span>최근 36시간</span></h3></div>'
+            + (f'<ul class="fs-l">{li}</ul>' if li else none_or_fail(d, "연준", "새 성명이나 보도자료가 없어요.")))
+
+
+def fedspeak_card(d, none_or_fail) -> str:
+    """흰 카드에 남색·금색. 위: 기준금리·다음 회의·금리 방향·점도표. 아래: 발언 목록 (이사·연은 총재·투표권으로 거르기), 연준 발표, 다가오는 발언."""
     fs = d.get("fedspeak") or {}
     items = fs.get("items") or []
     latest = {}
@@ -396,7 +414,7 @@ def fedspeak_card(d) -> str:
     else:
         bad = "연준 인사 발언" in (d.get("failed") or [])
         body = f'<div class="fs-h"><h3>최근 발언</h3></div><p class="empty">{"수집 실패: 자료를 가져오지 못했어요. 다음 실행 때 다시 받아요." if bad else "아직 모인 발언이 없어요."}</p>'
-    return (f'<section class="card fs" data-f="all">{_fs_top(fs, latest)}{body}{nxt}'
+    return (f'<section class="card fs" data-f="all">{_fs_top(fs, latest)}{body}{_fed_news(d, items, none_or_fail)}{nxt}'
             '<p class="note">연준 연설문과 뉴스에 나온 말을 AI가 짧게 옮기고 금리 방향을 나눴어요. 짧게 줄이면서 뜻이 달라질 수 있으니 중요한 말은 원문을 확인하세요. '
             '금색 점은 다음 회의에서 투표하는 사람이에요. 연준 이사와 뉴욕 연은 총재는 항상, 나머지 연은 총재는 해마다 돌아가며 투표해요. '
             '점도표는 연준 참가자들이 각자 적정하다고 본 연말 금리예요. 약속이 아니라 전망이고, 3·6·9·12월 회의 때 바뀌어요. 이름은 공개되지 않아요. '
@@ -634,6 +652,7 @@ CSS_EXTRA = """
 .fs-dp{display:block;width:100%;max-width:560px}.fs-dp circle{fill:#16233f}.fs-dp .gl{stroke:#e9edf3}.fs-dp .gt{font-size:11px;fill:var(--ink2)}.fs-dp .yt{font-size:12px;fill:#16233f;font-weight:600}.fs-dp .md{stroke:#c39a4b;stroke-width:2}.fs-dp .now{fill:#f3ecdd}
 .fs-lg{display:flex;gap:16px;font-size:12px;color:var(--ink2);margin:4px 0 0}.fs-lg span{display:inline-flex;align-items:center;gap:6px}.fs-lg .gd{width:7px;height:7px;border-radius:50%;background:#c39a4b}.fs-lg .md{width:16px;height:2px;background:#c39a4b}.fs-lg .now{width:16px;height:9px;border-radius:2px;background:#eadfc6}
 .fs-h{display:flex;justify-content:space-between;align-items:center;margin-top:26px;padding-top:20px;border-top:1px solid #16233f;gap:10px;flex-wrap:wrap}.fs-h h3{margin:0}.fs-seg{margin:0}.fs .fs-seg button[aria-pressed=true]{background:#16233f}
+.fs-h h3 span{font-size:12.5px;font-weight:500;color:var(--ink2);margin-left:4px}.fs-h+.empty{margin:0;padding:10px 0 0}
 .fs-l{list-style:none;margin:0;padding:0}.fs-l li{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px;padding:17px 0;border-bottom:1px solid #edf0f5}
 .fs-w b{display:block;font-size:15px}.fs-w span{font-size:12.5px;color:var(--ink2)}.fs-l p{margin:0;font-size:16px;font-weight:500;line-height:1.6;word-break:keep-all}
 .fs-m{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12.5px;color:var(--ink2);align-items:center}.fs-m a{color:#8f6d2a}

@@ -211,11 +211,21 @@ def _jobs_svg(jobs) -> str:
     return "".join(o) + "</svg>"
 
 
-def econ2_card(d, none_or_fail) -> str:
+def _rest(rest) -> str:
+    """기준금리·실업수당처럼 다른 카드에 없는 지표 칸. rest: [(이름 HTML, FRED 줄)]"""
+    def val(r, k):
+        v = r.get(k)
+        if v is None:
+            return "-"
+        return f"{v / 10000:.1f}만 건" if r.get("id") == "ICSA" else f"{v:+.2f}%p" if r.get("id") == "T10Y2Y" else f"{v:.2f}%"
+    return "".join(f'<div class="mr-k"><span>{n}</span><b>{val(r, "value")}</b><em>직전 {val(r, "prev")} · {_md(str(r["date"]))}</em></div>' for n, r in rest)
+
+
+def econ2_card(d, none_or_fail, rest=()) -> str:
     s = d.get("econ2") or {}
     cpi = s.get("cpi") or []
     if not cpi:
-        return f'<div class="card"><h2>물가와 고용</h2>{none_or_fail(d, "물가·고용", "자료가 아직 없어요. 다음 브리핑 때 채워져요.")}</div>'
+        return f'<div class="card mr"><h2>물가와 고용</h2>{none_or_fail(d, "물가·고용", "자료가 아직 없어요. 다음 브리핑 때 채워져요.")}{f"""<div class="mr-ks two">{_rest(rest)}</div>""" if rest else ""}</div>'
     ym, now = cpi[-1]
     core = s.get("core") or []
     series = [("전체 물가", "c-n", cpi)] + ([("근원 물가 (식품·에너지 빼고)", "c-m", core)] if core else [])
@@ -238,11 +248,12 @@ def econ2_card(d, none_or_fail) -> str:
     if wage:
         facts += f'<div class="mr-k"><span>시급 상승률 ({_ym(wage[-1][0])})</span><b>{wage[-1][1]:.1f}%</b><em>{"물가보다 빨라요" if wage[-1][0] == ym and wage[-1][1] > now else "물가보다 느려요" if wage[-1][0] == ym and wage[-1][1] < now else "1년 전 대비"}</em></div>'
     right = (f'<h3>매달 늘어난 일자리 <span class="mini">만 명 · 비농업</span></h3>{_jobs_svg(jobs)}<div class="mr-ks">{facts}</div>' if jobs else '<h3>고용</h3><p class="empty">고용 자료를 받지 못했어요. 다음 실행 때 다시 받아요.</p>')
+    right += f'<h3 style="margin-top:18px">{"기준금리와 실업수당" if len(rest) <= 2 else "기준금리와 그 밖의 지표"}</h3>' + (f'<div class="mr-ks two">{_rest(rest)}</div>' if rest else none_or_fail(d, "FRED 지표", "자료가 없어요."))
     return (f'<section class="card mb mr"><div class="ch"><h2>물가와 고용</h2><span class="mini">{_ym(ym, True)} CPI</span></div><p class="mr-say">{say}</p>'
             f'<div class="mb-g"><div class="mb-l"><h3>물가 상승률 <span class="mini">1년 전 대비</span></h3><div class="mb-leg">{"".join(f"""<span><i class="{c}"></i>{n}</span>""" for n, c, _ in series)}<span><i class="mr-tg"></i>2%</span></div>{_line_svg(series)}'
             + (f'<h3 style="margin-top:18px">무엇이 올랐나 <span class="mini">세로선은 전체 물가 {now:.1f}%</span></h3>{bars}' if bars else "") + f'</div><div class="mb-r">{right}</div></div>'
             '<p class="note">주거비가 CPI에서 차지하는 비중이 약 3분의 1로 가장 커요. 그래서 같은 폭으로 올라도 전체 물가를 더 많이 움직여요. 여섯 항목은 큰 것만 고른 것이고, 전체를 다 더한 것은 아니에요. '
-            '연준의 목표 2%는 CPI가 아니라 PCE 물가 기준이에요. 일자리 숫자는 뒤에 두 번 고쳐서 나와요. 2025년 10월처럼 발표가 없던 달은 비워 뒀어요. 출처: FRED (미국 노동통계국)</p></section>')
+            '연준의 목표 2%는 CPI가 아니라 PCE 물가 기준이에요. 일자리 숫자는 뒤에 두 번 고쳐서 나와요. 2025년 10월처럼 발표가 없던 달은 비워 뒀어요. 실업수당은 한 주 동안 새로 신청한 건수로, 갑자기 늘면 일자리가 식는다는 신호예요. 출처: FRED (미국 노동통계국·노동부, 뉴욕 연은)</p></section>')
 
 
 # ── 실질금리와 기대 물가 ─────────────────────────
@@ -293,7 +304,9 @@ CSS_MACRO = """
 .mr-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 56px;gap:12px;align-items:center;padding:7px 0}.mr-c>b{text-align:right;font-size:14.5px}.mr-c span b{font-size:14px}.mr-c small{display:block;font-size:11.5px;color:var(--ink2);line-height:1.35;word-break:keep-all}
 .mr-ct{position:relative;height:14px;background:var(--sunk);border-radius:4px}.mr-ct i{position:absolute;top:0;bottom:0;border-radius:3px;background:#a9b3c2}.mr-ct u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
 .mr-jb{fill:#a9c9c4}.mr-jb.l{fill:var(--accent)}.mr-jb.n{fill:var(--down)}.mr .mb-cv text{paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
-.mr-ks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.mr-k{background:var(--sunk);border-radius:12px;padding:10px 12px;min-width:0}.mr-k span{font-size:12px;color:var(--ink2);display:block}.mr-k b{font-size:17px;white-space:nowrap}.mr-k em{display:block;font-style:normal;font-size:11.5px;color:var(--ink2)}
+.mr-ks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.mr-ks.two{grid-template-columns:repeat(2,minmax(0,1fr))}.mr-ec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start}.mr-ec.one{grid-template-columns:minmax(0,1fr)}.mr-ec .efc{table-layout:fixed;width:100%}.mr-ec th:first-child{width:66px}.mr-ec th:nth-child(n+3){width:74px}
+@media (max-width:900px){.mr-ec{grid-template-columns:minmax(0,1fr)}.mr-ec table+table tr:first-child th{height:0;padding:0;line-height:0;font-size:0}.mr-ec th:nth-child(n+3){width:64px}}
+.mr-k{background:var(--sunk);border-radius:12px;padding:10px 12px;min-width:0}.mr-k span{font-size:12px;color:var(--ink2);display:block}.mr-k b{font-size:17px;white-space:nowrap}.mr-k em{display:block;font-style:normal;font-size:11.5px;color:var(--ink2)}
 @media (max-width:520px){.mr-p{grid-template-columns:104px minmax(0,1fr) 58px;gap:8px}.mr-pv{font-size:16px}.mr-pl small{white-space:normal;word-break:keep-all}.mx-c td:nth-child(4),.mx-c th:nth-child(4){display:none}.mr-t small{display:block;margin:0}.mr-k{padding:9px 9px}.mr-k b{font-size:15px}.mr-f{grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) 50px;gap:10px}}
 /* 이 종목을 가진 투자 대가 */
 .gu-l{list-style:none;margin:0;padding:0}.gu-l li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 62px 62px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.gu-l li>b{text-align:right}.gu-l small{display:block;font-size:12px;color:var(--ink2)}
