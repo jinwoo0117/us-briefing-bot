@@ -26,3 +26,24 @@
 - `주소/index.json`: 모은 날짜 목록
 - `주소/2026-12-18.json`: 그날 1분 단위 기록
 - 장 시간이 아니면 저장하지 않아요. `/test`는 저장 없이 지금 값만 보여 줘요.
+
+---
+
+# 브리핑 시계 (Cloudflare Workers, `clock.js`)
+
+GitHub 예약 실행이 몇 시간씩 밀릴 때가 있어서, 이 시계가 정해진 시각에 GitHub의 '직접 실행'을 대신 눌러요.
+이미 올라간 날은 건너뛰어서(`scripts/already_done.py`) GitHub 예약과 겹쳐도 텔레그램은 한 번만 가요.
+
+## 처음 한 번 설정
+1. GitHub 열쇠 만들기: github.com → Settings → Developer settings → Fine-grained tokens → Generate new token
+   - Repository access: **Only select repositories** → `us-briefing-bot`
+   - Permissions → Repository permissions → **Actions: Read and write** (다른 것은 그대로)
+   - 만료일이 지나면 시계가 멈추니 날짜를 적어 두기
+2. dash.cloudflare.com → Workers & Pages → Create → Worker → 이름 `briefing-clock` → Deploy
+3. Edit code → `clock.js` 내용을 통째로 붙여 넣고 Deploy
+4. Settings → Variables and Secrets → Add → 종류 **Secret**, 이름 `GITHUB_TOKEN`, 값은 1의 열쇠 → Deploy
+   (열쇠는 이 저장소나 채팅에 절대 적지 않기)
+5. Settings → Triggers → Cron → `*/5 * * * *`
+6. 워커 주소를 열어 "준비됐어요"가 보이면 끝
+
+시각을 바꾸려면 `clock.js`의 `JOBS` 표(UTC)를 고치고 다시 붙여 넣어요.

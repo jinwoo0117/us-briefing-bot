@@ -3,10 +3,16 @@ name: 개장 전 리포트
 on:
   schedule:
     - cron: "0 13 * * 1-5"   # 평일 한국시간 22:00
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      auto:   # 브리핑 시계(cloudflare/clock.js)가 누를 때만 true. 직접 누르면 언제나 실행
+        description: 이미 끝난 실행이 있으면 건너뛰기
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: premarket
@@ -17,12 +23,24 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 밀려서 늦게 돌아도 가장 새 코드·기록으로
+
+      - name: 이미 올렸는지 확인 (자동 실행만)
+        id: done
+        if: github.event_name != 'workflow_dispatch' || inputs.auto
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/already_done.py premarket.yml 13:00
       - uses: actions/setup-python@v5
+        if: steps.done.outputs.skip != 'true'
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+        if: steps.done.outputs.skip != 'true'
       - name: 리포트 보내기
+        if: steps.done.outputs.skip != 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
