@@ -20,6 +20,8 @@ from .glossary import CATEGORIES, all_terms
 from .screener import SCREENS
 from .styles import CSS
 from .render_extra import CSS_EXTRA, emove_card, fedspeak_card, macro_board, panel_reddit, panel_weekly, signals_card
+from .render_macro import CSS_MACRO, econ2_card, fedwatch_card, fg_parts, real_card, valuation_card
+from .mix_js import JS_MIX, panel_mix
 from .util import DISCLAIMER, KST
 
 GL = all_terms()
@@ -710,11 +712,11 @@ def panel_heatmap():
     idx = "".join(f'<button data-hm="{k}" aria-pressed="{str(i == 0).lower()}">{v}</button>'
                   for i, (k, v) in enumerate((("SPY", "S&P500"), ("QQQ", "나스닥100"), ("DIA", "다우30"), ("SOXX", "반도체"))))
     per = "".join(f'<button data-per="{k}" aria-pressed="{str(i == 0).lower()}">{v}</button>'
-                  for i, (k, v) in enumerate((("ch", "1일"), ("w", "1주"), ("m1", "1달"), ("ytd", "올해"))))
+                  for i, (k, v) in enumerate((("ch", "1일"), ("w", "1주"), ("m1", "1달"), ("ytd", "올해"), ("pe", "PER"))))
     return (f'<div class="card"><div class="hm-bar"><div class="seg wide">{idx}</div><div class="seg wide">{per}</div></div>'
             '<div class="chips" id="hm-secs"></div><div class="hm" id="hm"></div><div class="scalebar" id="hm-scale"></div><p class="sub" id="hm-sum"></p></div>'
             '<div class="card"><div class="pair" id="hm-top"></div>'
-            '<p class="note">네모 크기는 시가총액, 색은 등락률이에요 (빨강 상승, 파랑 하락). 네모를 누르면 종목 정보가 열려요. '
+            '<p class="note">네모 크기는 시가총액, 색은 등락률이에요 (빨강 상승, 파랑 하락). PER을 고르면 청록은 이익에 비해 주가가 낮은 종목, 주황은 높은 종목, 진한 회색은 적자예요. 업종마다 보통 PER이 달라서 같은 섹터끼리 비교하는 것이 좋아요. 네모를 누르면 종목 정보가 열려요. '
             '섹터 이름을 누르면 그 섹터만 크게 볼 수 있어요. 휴대폰에서 S&P500 전체를 볼 때는 너무 작은 칸을 빼고 큰 종목 120개만 그려요. 반도체는 주요 반도체 약 30종목이에요.</p></div>')
 
 
@@ -822,7 +824,8 @@ def panel_fed(d):
                   "CPIAUCSL": "CPI (소비자물가지수)", "UNRATE": "실업률", "ICSA": "신규 실업수당 청구건수"}
     fr = "".join(f'<tr><td>{T(r["name"], fred_terms.get(r.get("id")))}</td><td class="r"><b>{num(r["value"])}</b></td>'
                  f'<td class="r sm">{num(r["prev"])}</td><td class="r sm" style="white-space:nowrap">FRED<br>{e(str(r["date"])[5:])}</td></tr>' for r in d.get("fred", []))
-    return (macro_board(d) + signals_card(d, none_or_fail) + fedspeak_card(d) + '<div class="split2"><div>' + econ_fc_card(d) +
+    return (macro_board(d) + fedwatch_card(d, none_or_fail) + econ2_card(d, none_or_fail) + real_card(d, none_or_fail) +
+            signals_card(d, none_or_fail) + fedspeak_card(d) + '<div class="split2"><div>' + econ_fc_card(d) +
             f'<div class="card"><h2>앞으로 7일 발표 일정</h2>{cal or none_or_fail(d, "발표 일정", "큰 지표 발표가 없어요.")}'
             f'<p class="note">{T("FOMC", "FOMC (연방공개시장위원회)")} 일정은 <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">연준 공식 달력</a>에서 확인하세요. '
             '더 자세한 경제 일정: <a href="https://www.econoday.com" target="_blank" rel="noopener">econoday</a></p></div></div><div>'
@@ -1277,8 +1280,8 @@ def cot_card(d) -> str:
 
 def panel_sentiment(d):
     """시장 폭 · 투자 심리(CNN·AAII·VIX) · 선물 포지션(COT) · 개인·옵션 쏠림."""
-    return (f'<div class="split2"><div>{breadth_card(d)}{aaii_card(d)}</div>'
-            f'<div>{mood_card(d).replace("<section", "<div").replace("</section>", "</div>")}'
+    return (f'{valuation_card(d, none_or_fail)}<div class="split2"><div>{breadth_card(d)}{aaii_card(d)}</div>'
+            f'<div>{mood_card(d).replace("<section", "<div").replace("</section>", "</div>")}{fg_parts(d)}'
             f'<div class="card"><h2>{T("VIX 기간구조")}</h2>{vix_term_chart(d.get("vix_term") or [])}</div></div></div>'
             f'{cot_card(d)}{flow_cards(d)[1]}')
 
@@ -1324,7 +1327,7 @@ def _round_deep(x):
 def compact_uni(rows):
     out = []
     for r in rows:
-        x = {k: _round(r.get(k)) for k in ("t", "n", "s", "g", "p", "ch", "w", "m1", "m3", "ytd", "vr", "rsi", "ma20", "ma50", "ma200", "hi52", "si", "sr")}
+        x = {k: _round(r.get(k)) for k in ("t", "n", "s", "g", "p", "ch", "w", "m1", "m3", "ytd", "vr", "rsi", "ma20", "ma50", "ma200", "hi52", "si", "sr", "pe")}
         x["dv"] = round(r["dv"]) if r.get("dv") else None
         x["dv20"] = round(r["dv20"]) if r.get("dv20") else None
         x["c"] = round(r["c"]) if r.get("c") else None
@@ -1361,7 +1364,7 @@ GROUPS = [("시장", "M3 12l3-3 4 4 7-8 4 4", [("market", "오늘 시장"), ("li
           ("기관·내부자", "M4 20V10l8-6 8 6v10zM9 20v-6h6v6", [("insider", "임원 매매"), ("congress", "의원·대통령"), ("funds", "투자 대가")]),
           ("서학개미", "M4 18h16M6 15l4-4 3 3 5-6M18 8h-3M18 8v3", [("seohak", "서학개미 데일리"), ("reddit", "미국 개미")]),
           ("뉴스·일정", "M5 5h14v14H5zM8 9h8M8 13h8M8 17h5", [("weekly", "주간 리포트"), ("news", "뉴스"), ("filings", "공시"), ("calendar", "일정"), ("earnings", "실적"), ("fed", "경제·연준")]),
-          ("도구", "M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z", [("portfolio", "내 포트폴리오"), ("etf", "ETF 적립식"), ("etfin", "ETF 속 보기"), ("dividend", "배당 시뮬레이션"), ("sizer", "포지션 계산기"), ("glossary", "용어사전")])]
+          ("도구", "M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z", [("portfolio", "내 포트폴리오"), ("etf", "ETF 적립식"), ("etfin", "ETF 속 보기"), ("mix", "섞어 담기"), ("dividend", "배당 시뮬레이션"), ("sizer", "포지션 계산기"), ("glossary", "용어사전")])]
 # 메뉴 이름: 영어를 크게, 한글을 작게 (2026-12-19 사용자 선택). 휴대폰 아래 메뉴는 아이콘 + 영어
 GROUP_EN = {"시장": "Market", "종목": "Stocks", "기관·내부자": "Smart Money", "서학개미": "K-Flow", "뉴스·일정": "Insights", "도구": "Toolkit"}
 # 전체 메뉴(한눈에 보기)와 검색에 쓰는 화면 설명: 화면 키 → (한 줄 설명, 찾을 때 쓰는 낱말)
@@ -1372,7 +1375,7 @@ SCREEN_INFO = {
     "heatmap": ("S&P500 큰 회사들을 색 칸으로 한눈에", "시장 지도 히트맵 맵"),
     "themes": ("주도 테마, 섹터 로테이션, 업종별 거래대금", "테마 섹터 로테이션 거래대금 뉴스 관심도"),
     "chain": ("테마마다 재료부터 완성품까지 어느 회사가 맡는지", "테마 사전 밸류체인 공급망 가치사슬 관련주 단계 테마주"),
-    "sentiment": ("시장 폭·공포탐욕·AAII·VIX·COT 선물 포지션", "심리 공포 탐욕 aaii vix cot 시장 폭 레버리지 쏠림 옵션 쏠림 풋콜"),
+    "sentiment": ("증시 PER·시장 폭·공포탐욕·AAII·VIX·COT 선물 포지션", "증시 per 실러 per cape 고평가 저평가 심리 공포 탐욕 aaii vix cot 시장 폭 레버리지 쏠림 옵션 쏠림 풋콜"),
     "stock": ("한 종목의 소개·재무·실적·계절성·뉴스", "종목 검색 재무 계절성 회사 소개 실적 그래프"),
     "rank": ("시총·거래대금·거래 급증·상승·하락·공매도 순위", "순위 공매도 거래대금 상승률 하락률 거래 급증"),
     "discover": ("조건에 맞는 종목 골라내기", "발굴 스크리너 조건 검색 저평가"),
@@ -1387,10 +1390,11 @@ SCREEN_INFO = {
     "filings": ("SEC 공시: 8-K·대량 보유·자사주 등", "공시 sec 8-k 13d 자사주"),
     "calendar": ("실적·경제지표·FOMC·휴장일 달력", "일정 달력 캘린더 휴장일 fomc"),
     "earnings": ("실적 결과·서프라이즈·옵션 예상 변동폭", "실적 어닝 eps 서프라이즈 예상 변동폭"),
-    "fed": ("금리 곡선·시중 자금·연준 인사 발언·경제지표", "유동성 시중 자금 침체 삼의 법칙 역레포 tga 연준 인사 발언 연은 총재 의장 매파 비둘기파 경제 연준 금리 cpi 고용 fomc 지표 예상치 국채"),
+    "fed": ("금리 인상·인하 확률·물가·고용·실질금리·시중 자금·연준 인사 발언·경제지표", "금리 확률 fedwatch 인상 인하 실질금리 기대 인플레이션 주거비 비농업 고용 실업률 유동성 시중 자금 침체 삼의 법칙 역레포 tga 연준 인사 발언 연은 총재 의장 매파 비둘기파 경제 연준 금리 cpi 고용 fomc 지표 예상치 국채"),
     "portfolio": ("내 종목 수익·비중·리밸런싱·상관관계", "포트폴리오 보유 리밸런싱 상관관계 내 종목"),
     "etf": ("ETF 적립식으로 넣으면 얼마가 될까", "etf 적립식 dca 백테스트 예상"),
     "etfin": ("ETF가 많이 담은 종목과 두 ETF의 겹침", "etf 구성 종목 보유 비중 겹침 중복 비교 업종"),
+    "mix": ("여러 ETF·주식을 비율대로 섞었다면 과거에 어땠을까", "포트폴리오 백테스트 자산배분 비율 섞기 최대 하락 mdd 연평균 수익률 60 40"),
     "dividend": ("내 배당금 달력과 월별 배당 계산", "배당 배당금 커버드콜 리츠"),
     "sizer": ("손절에 맞춰 몇 주 살지 계산", "포지션 계산기 손절 리스크 몇 주"),
     "glossary": ("모르는 주식 용어 쉬운 설명", "용어 사전 뜻"),
@@ -1476,7 +1480,7 @@ def render_page(d: dict, archive: bool = False) -> str:
                 f'종목 상세와 옵션은 최신 자료예요. <a href="../index.html"><b>최신 브리핑 보기</b></a></div></div>')
     probs = d.get("problems") or []
     foot = ('<p class="note">출처: 야후파이낸스(시세·옵션·재무), CNN(공포탐욕), FRED, federalreserve.gov, SEC EDGAR(공시·13F·주식수), '
-            '위키백과(지수 구성종목), openinsider, ApeWisdom(레딧 언급), 각 언론사 RSS, NYSE(휴장일).</p>' +
+            '위키백과(지수 구성종목), openinsider, ApeWisdom(레딧 언급), 로버트 실러 교수(PER), OpenFIGI(증권 번호), 각 언론사 RSS, NYSE(휴장일).</p>' +
             (f'<details class="more"><summary>수집하지 못한 자료 {len(probs)}건</summary><ul class="note">' +
              "".join(f"<li>{e(p)}</li>" for p in probs) + "</ul></details>" if probs else '<p class="note">모든 자료를 정상으로 가져왔어요.</p>'))
     disc = f'<p class="note"><b>{DISCLAIMER}</b></p>'
@@ -1531,6 +1535,7 @@ def render_page(d: dict, archive: bool = False) -> str:
               f'<section class="panel" id="p-seohak">{panel_seohak(d)}</section>'
               f'<section class="panel" id="p-reddit">{panel_reddit(d, none_or_fail)}</section>'
               f'<section class="panel" id="p-etfin"><div id="eh"></div></section>'
+              f'<section class="panel" id="p-mix">{panel_mix(SEARCH_SVG)}</section>'
               f'<section class="panel" id="p-dividend">{panel_dividend(d)}</section>'
               f'<section class="panel" id="p-sizer">{panel_sizer()}</section>'
               f'<section class="panel" id="p-glossary">{panel_glossary()}</section>')
@@ -1553,9 +1558,9 @@ def render_page(d: dict, archive: bool = False) -> str:
     subnav = "".join(f'<nav class="subnav" data-sub="{" ".join(k for k, _ in subs)}" aria-label="{name} 안의 화면" hidden>' +
                      "".join(f'<button class="stab" data-tab="{k}" aria-selected="false">{v}</button>' for k, v in subs) + "</nav>"
                      for name, _, subs in GROUPS if len(subs) > 1)
-    return (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}{CSS_LIVE}{CSS_EXTRA}{CSS_CHAIN}{CSS_ETFIN}</style></head><body data-tab="market">'
+    return (head + f'<meta name="theme-color" content="#ffffff"><style>{CSS}{CSS_LIVE}{CSS_EXTRA}{CSS_CHAIN}{CSS_ETFIN}{CSS_MACRO}</style></head><body data-tab="market">'
             '<header class="appbar"><div class="wrap"><button class="brand" onclick="openTab(\'market\',true)">미장 브리핑</button>'
             f'<span class="asof">{e((d.get("market_date") or "")[5:].replace("-", "."))} 마감</span>{market_switch("us", base) if d.get("has_kr") else ""}<button class="all-btn" id="all-open" aria-label="전체 메뉴" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>전체</span></button><nav class="tabs" aria-label="메뉴">{menu(False)}</nav>'
             f'<button class="cmd-btn" id="cmd-open" aria-label="통합 검색">{SEARCH_SVG}<span>종목·화면·용어 검색</span></button></div><div class="mega" id="mega" hidden></div></header>'
             f'{past}<main class="wrap">{subnav}{panels}</main><footer class="wrap">{foot}{disc}</footer>'
-            f'<nav class="bnav" aria-label="메뉴">{menu(True)}</nav>{search_box}{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script><script>{JS_ETFIN.replace("__SEC_COL__", jdump(SEC_COL))}</script><script>{JS_DIV}</script><script>{JS_TOOLS}</script><script>{JS_LIVE}</script><script>{JS_CHAIN}</script></body></html>')
+            f'<nav class="bnav" aria-label="메뉴">{menu(True)}</nav>{search_box}{sheet}{data}<script>{JS}</script><script>{JS_ETF}</script><script>{JS_ETFIN.replace("__SEC_COL__", jdump(SEC_COL))}</script><script>{JS_MIX}</script><script>{JS_DIV}</script><script>{JS_TOOLS}</script><script>{JS_LIVE}</script><script>{JS_CHAIN}</script></body></html>')

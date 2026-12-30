@@ -174,7 +174,8 @@ def set_cfg(cfg):
     _CFG.update(cfg, gemini_models=cfg.get("gemini_models_light") or cfg.get("gemini_models", []))
 
 
-def stock_files(cache: dict, uni: dict, out_dir, series: dict | None = None, meds: dict | None = None, est: dict | None = None):
+def stock_files(cache: dict, uni: dict, out_dir, series: dict | None = None, meds: dict | None = None, est: dict | None = None,
+                holders: dict | None = None):
     """종목별 JSON 파일 (docs/stocks/티커.json) — 종목 탭에서 필요할 때만 불러옴.
     series: {티커: {"d": [날짜], "c": [종가]}} 1년 주가, meds: 섹터 중앙값"""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -189,6 +190,8 @@ def stock_files(cache: dict, uni: dict, out_dir, series: dict | None = None, med
             data["px"] = series[t]
         if est and est.get(t):  # 실적 예상치 (estimates.py)
             data["est"] = est[t]
+        if holders:  # 이 종목을 가진 투자 대가 (holders.py)
+            data["gu"] = {**(holders["by"].get(t) or {"h": [], "x": []}), "n": holders["n"], "asof": holders["asof"], "left": holders["left"]}
         sec = (uni.get(t) or {}).get("s")
         if sec in meds:
             data["med"] = meds[sec]

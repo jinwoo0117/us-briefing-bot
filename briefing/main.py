@@ -12,7 +12,7 @@ import sys
 import json as _json
 from datetime import timedelta
 
-from . import (breaking, chain, earn_move, weekly, live, calendar_events, caps, congress, digest, dividends, seohak, econ_fc, estimates, etf, etf_hold, fedspeak, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
+from . import (econ_detail, fedwatch, holders, valuation, breaking, chain, earn_move, weekly, live, calendar_events, caps, congress, digest, dividends, seohak, econ_fc, estimates, etf, etf_hold, fedspeak, options_store, feeds, fundamentals, insider, lite, llm, macro, market, moneyflow, options,
                prices, reddit, screener, sec, sentiment, themes, universe)
 from .render_html import MOVED, render_page, write_manifests
 from .telegram import build_message, build_weekly, send_telegram
@@ -140,6 +140,10 @@ def collect(cfg: dict, state: dict) -> dict:
             r["si"] = round(fin["shortPercentOfFloat"] * 100, 2)
         if fin.get("shortRatio") is not None:  # 공매도를 다 갚는 데 걸리는 날 수
             r["sr"] = round(fin["shortRatio"], 1)
+        if isinstance(fin.get("trailingPE"), (int, float)) and fin["trailingPE"] > 0:  # 히트맵 PER 색
+            r["pe"] = round(fin["trailingPE"], 1)
+        elif not r["etf"] and (fin.get("trailingEps") or 0) < 0:
+            r["pe"] = -1  # 적자
 
     # 3) 옵션 (여러 종목 미리 계산)
     d["options"] = safe("옵션", options_store.run, cfg.get("options_symbols", []), uni, cap, met, ny_today, default={}) or {}
@@ -177,6 +181,11 @@ def collect(cfg: dict, state: dict) -> dict:
     d["emove"] = earn_move.board(emv if emv is not None else earn_move.load(), d["_season"], d.get("market_date") or ny_today.isoformat())
     d["curve"] = safe("금리 곡선", macro.curve)
     d["signals"] = safe("시중 자금과 경기 신호", macro.money_signals, default={}) or {}
+    d["fedwatch"] = safe("금리 확률", fedwatch.fetch, ny_today, default={}) or {}
+    spx = frames["^GSPC"]["Close"].dropna() if "^GSPC" in frames else []
+    d["valuation"] = safe("증시 PER", valuation.fetch, float(spx.iloc[-1]) if len(spx) else None, ny_today, default={}) or {}
+    d["econ2"] = safe("물가·고용", econ_detail.prices_jobs, default={}) or {}
+    d["real"] = safe("실질금리", econ_detail.real_rates, default={}) or {}
     d["mlines"] = macro.lines(frames, [t for t, *_ in weekly.MACRO])
     d["weekly"] = safe("주간 리포트", weekly.build, frames, d, cfg, default={}) or {}
     d["filings_all"] = safe("SEC 공시", sec.latest_filings, default={}) or {}
@@ -196,6 +205,8 @@ def collect(cfg: dict, state: dict) -> dict:
     d["guru_changes"] = [f for f in pf["funds"] if f.get("new")]
     state["13f_seen"] = list(dict.fromkeys(state.get("13f_seen", []) + pf["seen"]))
     c13.write_text(_json.dumps(cache13, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    d["_holders"] = safe("종목별 투자 대가", holders.build, d["funds"], cache13, uni) if d["funds"] else None
 
     # 의회 의원 거래
     d["congress"] = safe("의회 거래", congress.trades, default=[]) or []
@@ -315,7 +326,7 @@ def main():
     if d.get("_fund") or d.get("_series"):
         uni_s = {r["t"]: {"s": r["s"]} for r in d.get("uni_rows", [])}
         fundamentals.stock_files(d.get("_fund", {}), uni_s, out_dir / "stocks", d.get("_series"),
-                                 fundamentals.sector_medians(d.get("_fund", {}), uni_s), d.get("_est"))
+                                 fundamentals.sector_medians(d.get("_fund", {}), uni_s), d.get("_est"), d.get("_holders"))
     if d.get("market_date"):  # 달력에서 열 수 있는 지난 브리핑 날짜 (오늘 것 포함)
         d["archive"] = sorted({p.stem for p in (out_dir / "archive").glob("20??-??-??.html")} | {d["market_date"]})
     d["has_kr"] = (out_dir / "kr.html").exists()  # 국내증시 페이지가 생긴 뒤부터 전환 버튼을 보여 줌

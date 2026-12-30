@@ -65,13 +65,24 @@ def last_trading_day(us_quotes: list[dict]) -> str:
     return us_quotes[0]["date"] if us_quotes else None
 
 
+# CNN 공포·탐욕 지수의 7가지 항목 (자료 이름). 화면 이름과 설명은 render_macro.py
+FG_PARTS = ("market_momentum_sp500", "stock_price_strength", "stock_price_breadth", "put_call_options", "market_volatility_vix", "junk_bond_demand", "safe_haven_demand")
+
+
 def get_fear_greed() -> dict:
     r = http_get(
         "https://production.dataviz.cnn.io/index/fearandgreed/graphdata",
         headers={"Referer": "https://edition.cnn.com/", "Accept": "application/json"},
     )
-    fg = r.json()["fear_and_greed"]
+    raw = r.json()
+    fg = raw["fear_and_greed"]
+    parts = []
+    for k in FG_PARTS:  # 점수를 만드는 7가지 (모양이 바뀌면 그 항목만 빠짐)
+        x = raw.get(k)
+        if isinstance(x, dict) and isinstance(x.get("score"), (int, float)):
+            parts.append({"k": k, "score": round(float(x["score"])), "rating": RATING_KO.get(str(x.get("rating")).lower(), "")})
     return {
+        "parts": parts,
         "score": round(float(fg["score"])),
         "rating": RATING_KO.get(fg["rating"].lower(), fg["rating"]),
         "prev_close": round(float(fg["previous_close"])),
