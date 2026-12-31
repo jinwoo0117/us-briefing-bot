@@ -1,75 +1,79 @@
-<b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-29 장)
+<b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-30 장)
 
-<b>📌 미 증시, 금리 상승과 연준 의사록 대기 속 일제히 하락</b>
-• 트레이더들이 연준 의사록 공개를 앞두고 관망세를 보였어요 [17]
-• 미국 국채 금리가 오르고 쿠바 타격 등 지정학적 긴장이 영향을 미쳤어요 [61][73]
+<b>📌 FOMC 의사록 공개 속 금리 인상 우려로 3대 지수 하락</b>
+• 연준 의사록에서 인플레이션 정체에 따른 추가 금리 인상 가능성 확인 [55]
+• 미국 원유 재고 급증 발표로 인한 국제유가 하락 [47]
+• 달러화 강세 영향에 따른 금 선물 가격 하락 [53]
+• AI 관련 보안 수요 증가 기대감에 사이버 보안주 강세 [7]
 
 <b>지수</b>
-🔻 S&amp;P 500 7,393.40 (-0.34%)
-🔻 나스닥 24,936.33 (-0.61%)
-🔻 다우 50,455.94 (-0.05%)
-🔻 러셀2000 2,686.33 (-0.22%)
-🔻 반도체(SOXX) 139.97 (-1.85%)
-😨 VIX 15.6 (+0.1%) · 공포탐욕 51 중립
-📊 200일선 위 57%(50일선 50%) · 신고가 7·신저가 0 · AAII 낙관 42%/비관 33%
-💵 10년물 5.04%(+0bp, FRED 12-28) · 달러 107.00(+0.2%) · 환율 1,333.08(-0.3%) · 유가 77.04(-2.4%) · 금 3,536.20(-0.8%)
-🏭 강한 섹터 에너지 +1.3% / 약한 섹터 커뮤니케이션 -0.8%
+🔻 S&amp;P 500 7,331.44 (-0.84%)
+🔻 나스닥 24,729.82 (-0.83%)
+🔻 다우 49,962.51 (-0.98%)
+🔻 러셀2000 2,645.17 (-1.53%)
+🔻 반도체(SOXX) 137.82 (-1.54%)
+😨 VIX 16.8 (+8.2%) · 공포탐욕 44 공포
+📊 200일선 위 54%(50일선 42%) · 신고가 6·신저가 3 · AAII 낙관 42%/비관 33%
+💵 10년물 5.07%(+3bp, FRED 12-29) · 달러 106.98(+0.2%) · 환율 1,334.41(-0.2%) · 유가 77.42(-1.9%) · 금 3,534.50(-0.8%)
+🏭 강한 섹터 헬스케어 -0.6% / 약한 섹터 소재 -1.7%
 
 <b>💰 거래대금 상위</b>
-🔻 MU $20.4B (-4.5%)
-🔻 NVDA $19.0B (-1.2%)
-🔻 ANT $16.8B (-2.5%)
-🔺 SPCX $13.1B (+0.0%)
-🔻 AAPL $7.1B (-0.1%)
+🔻 NVDA $21.3B (-2.5%)
+🔻 MU $17.5B (-2.0%)
+🔺 ANT $17.2B (+2.0%)
+🔻 SPCX $14.2B (-2.3%)
+🔻 AAPL $9.3B (-1.0%)
 
 <b>🔥 주도테마</b> (종목 평균)
-1. 양자컴퓨터 +2.9%, 1주 -11.2% · 대장주 IBM +1.0%
-2. 사이버보안 +2.7%, 1주 +4.7% · 대장주 PANW +1.5%
-3. 태양광·청정에너지 -0.1%, 1주 +0.9% · 대장주 BE -2.6%
+1. 사이버보안 +5.1%, 1주 +10.4% · 대장주 PANW +3.0%
+2. AI 소프트웨어 +0.7%, 1주 +2.4% · 대장주 MSFT +0.1%
+3. 방산 +0.6%, 1주 -0.9% · 대장주 RTX +0.2%
 
 <b>🔎 종목발굴</b>
-• 신고가: CSCO, PANW, FTNT, RBRK, NTSK
-• 거래량 급증: CRML, USAR, IONQ, BEP
-• 골든크로스: GE, LSCC, MDLN, FDX, CPRT
-🎲 SPY 감마 플러스·전환점 736 · 콜월 775 · 풋월 730 · 예상폭 ±0.7%
-🎲 QQQ 감마 마이너스·전환점 676 · 콜월 700 · 풋월 630 · 예상폭 ±1.1%
+• 신고가: PANW, CSCO, NET, OKTA, S
+• 거래량 급증: S
+• 골든크로스: GE, LSCC, VZ, MCD, MDLN
+• 임원 매수: TEAM
+🎲 SPY 감마 마이너스·전환점 734 · 콜월 775 · 풋월 730 · 예상폭 ±0.7%
+🎲 QQQ 감마 마이너스·전환점 672 · 콜월 700 · 풋월 630 · 예상폭 ±0.9%
 
-<b>📰 주요 뉴스</b> (전체 98건은 대시보드)
-🚨[속보] <a href="https://finance.yahoo.com/markets/stocks/articles/us-stock-market-today-p-130941062.html?.tsrc=rss">오늘의 미국 증시: 투자자들이 연준 의사록을 분석하는 가운데 S&amp;P 500 선물 소폭 상승</a> (외 1곳)
-🚨[속보] <a href="https://finance.yahoo.com/markets/stocks/articles/us-equity-futures-rise-pre-130607148.html?.tsrc=rss">미국 주식 선물, 연준의 12월 의사록 발표를 기다리며 개장 전 상승</a> (외 1곳)
-• <a href="https://finance.yahoo.com/markets/live/stock-market-today-wednesday-december-30-dow-sp-500-nasdaq-123530806.html?.tsrc=rss">오늘의 미국 증시: 다우·S&amp;P 500·나스닥 선물 소폭 상승하며 산타 랠리 기대감 유지</a>
-• <a href="https://finance.yahoo.com/markets/stocks/articles/stock-futures-rise-ahead-fed-123447240.html?.tsrc=rss">미국 주식 선물, 연준 FOMC 의사록 발표를 앞두고 상승</a> (외 1곳)
-• <a href="https://www.wsj.com/finance/stocks/stock-futures-steady-as-investors-look-to-fed-minutes-1e53561c?mod=rss_markets_main">연준 의사록 대기 속 주가 선물 보합세</a>
-• <a href="https://247wallst.com/investing/2026/12/30/the-sp-500-and-the-dow-just-flashed-death-crosses-on-the-same-day/?.tsrc=rss">S&amp;P 500과 다우 지수, 같은 날 데드크로스 발생</a>
-• <a href="https://www.marketwatch.com/story/wall-street-faces-two-death-crosses-can-santa-claus-still-deliver-a-rally-9c23e60d?mod=mw_rss_topstories">월가에 닥친 두 번의 &#x27;데드크로스&#x27;, 산타 랠리는 가능할까?</a>
+<b>📰 주요 뉴스</b> (전체 96건은 대시보드)
+• <a href="https://www.fool.com/coverage/stock-market-today/2026/12/30/stock-market-today-dec-30-markets-slide-but-cybersecurity-stocks-gain/?.tsrc=rss">[증시 오늘 12/30] 주요 지수 하락 속 사이버보안주는 상승</a>
+• <a href="https://www.wsj.com/finance/investing/u-s-stocks-extend-losses-as-hopes-of-year-end-rally-fade-b7d1531b?mod=rss_markets_main">미 증시, 연말 산타랠리 기대감 약화되며 하락세 이어져</a>
+• <a href="https://www.investing.com/news/stock-market-news/snapchat-parent-settles-with-states-over-claims-of-harm-to-teen-mental-health-5107427">스냅(SNAP), 청소년 중독 소송 합의 위해 최대 5억 달러 지불 및 플랫폼 개편</a> (외 1곳)
+• <a href="https://www.wsj.com/finance/commodities-futures/oil-declines-as-supply-recovery-offsets-diplomacy-stall-2b6c9c42?mod=rss_markets_main">미국 원유 재고 급증 소식에 국제유가 선물 하락세 지속</a>
+• <a href="https://www.wsj.com/finance/commodities-futures/gold-muted-market-appears-unmoved-by-u-s-strike-on-cuba-de7d2ee0?mod=rss_markets_main">달러 강세 여파에 금 선물 가격 하락 마감</a>
+• <a href="https://www.cnbc.com/2026/12/30/fed-officials-see-more-rate-hikes-ahead-with-some-open-to-bigger-moves-minutes-show.html">연준 의사록 &quot;위원들, 추가 금리 인상 가능성 시사…일부는 빅스텝도 열어두어&quot;</a> (외 1곳)
+• <a href="https://www.cnbc.com/2026/12/30/oracle-broadcom-financing-openai-chips.html">오라클(ORCL), 오픈AI용 칩 자금 조달 위해 브로드컴(AVGO)으로부터 최대 157억 달러 확보 추진</a>
 
 <b>🏦 연준</b>
-• 기관, 지역재투자법(CRA) 규정에 따른 연간 자산 규모 임계치 발표
+• 2026년 12월 8-9일 FOMC 의사록 공개
+• 지역재투자법 규정에 따른 연례 자산 규모 기준 발표
 
-<b>📑 중요 공시</b> (전체 8-K 124건)
+<b>📑 중요 공시</b> (전체 8-K 216건)
+• APO: 중요 계약 체결
 • AXON: 자산 인수·매각 완료
 • FLEX: 중요 계약 체결, 대규모 차입
+• FISV: 임원·이사 변동
+• PPL: 기타 중요 사항
 • NRG: 공정공시(Reg FD), 기타 중요 사항
-• SYM: 회계법인 변경, 기타 중요 사항
-• NWSA: 기타 중요 사항
-• NWSA: 기타 중요 사항
 
 <b>🕵️ 임원 큰 매수</b>
+• KYMR +$19,999,863 (Dir, 10%)
+• BORR +$18,200,000 (Dir)
 • SAGT +$5,775,000 (CEO, 10%)
-• XRPN +$4,306,955 (10%)
-• TEAM +$1,709,446 (CEO, Co-Founder, 10%)
 
 <b>🗓 다가오는 일정</b>
-• 12/30 FOMC 의사록 공개 (한국 12/31 04:00)
 • 01/01 미국 증시 휴장 (새해 첫날)
 • 01/12 DAL 실적
 • 01/14 JPM 실적
 • 01/14 MS 실적
 • 01/14 TSM 실적
 • 01/14 WFC 실적
-👀 2026-12-30 FOMC 의사록 공개 (한국 12/31 04:00)
-👀 2027-01-01 미국 증시 휴장 (새해 첫날)
-👀 미국 국채 금리 및 유가 변동성 추이
+• 01/14 BLK 실적
+👀 2027년 1월 1일 새해 첫날 미국 증시 휴장 일정
+👀 연준의 매파적 스탠스에 따른 미국 10년물 금리 5%대 추이
+👀 1월 중순 예정된 주요 금융주 및 빅테크 실적 발표
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/#market">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#sentiment">심리·수급</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
 
