@@ -73,6 +73,8 @@ python3 -m briefing.kr_main --demo               # 국내증시 페이지 가짜
 - 국내증시 메뉴는 `kr_render.GROUPS`(미국처럼 영어 크게 + 한글 작게: Market·Stocks·Smart Money(외국인·기관)·Insights(뉴스·공시)). 네이버를 못 받으면 `config.kr.fallback_stocks` + 야후 시가총액(`kr._yahoo_caps`)으로 히트맵을 그림
 - 미국/국내 전환 버튼: `render_html.market_switch`, 처음 열 때 한국 시간 6~18시는 국내, 밤은 미국으로 자동(`market_autopick`, 이번 방문 동안 한 번만). 미국 페이지는 `docs/kr.html`이 있을 때만 버튼을 보여 줌(`has_kr`)
 
+- 예약 지연 대비 (2026-12-31): GitHub 예약 실행이 5~8시간씩 밀려서 Cloudflare의 브리핑 시계(`cloudflare/clock.js`)가 제시간에 workflow_dispatch(`auto=true`)를 누름. 자동 실행은 `scripts/already_done.py`가 예정 시각 뒤 성공한 실행이 있으면 건너뜀(직접 누른 실행은 언제나 돎). 예정 시각을 바꾸면 workflow의 cron·확인 단계 시각과 `clock.js`의 `JOBS`를 같이 바꾸기
+
 ## 지킬 것
 - 저장소가 **공개**라서 키·토큰·채팅 ID·이메일을 코드, 커밋, 로그, 페이지에 넣지 않기. 키는 GitHub Secrets에만 두고, 바꿀 때는 이름만 알려 주기
 - 기존 기능과 데이터는 빼지 않기. 강제 push는 먼저 물어보기

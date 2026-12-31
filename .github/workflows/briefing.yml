@@ -3,10 +3,16 @@ name: 미국증시 브리핑
 on:
   schedule:
     - cron: "40 21 * * 1-5"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      auto:   # 브리핑 시계(cloudflare/clock.js)가 누를 때만 true. 직접 누르면 언제나 실행
+        description: 이미 끝난 실행이 있으면 건너뛰기
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: briefing
@@ -18,16 +24,28 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # 밀려서 늦게 돌아도 가장 새 코드·기록으로
+
+      - name: 이미 올렸는지 확인 (자동 실행만)
+        id: done
+        if: github.event_name != 'workflow_dispatch' || inputs.auto
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/already_done.py briefing.yml 21:40
 
       - uses: actions/setup-python@v5
+        if: steps.done.outputs.skip != 'true'
         with:
           python-version: "3.12"
           cache: pip
 
       - name: 프로그램 설치
+        if: steps.done.outputs.skip != 'true'
         run: pip install -r requirements.txt
 
       - name: 브리핑 만들기 + 텔레그램 보내기
+        if: steps.done.outputs.skip != 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -39,6 +57,7 @@ jobs:
         run: python -m briefing.main
 
       - name: 웹페이지·기록 저장
+        if: steps.done.outputs.skip != 'true'
         run: |
           git config user.name "briefing-bot"
           git config user.email "briefing-bot@users.noreply.github.com"

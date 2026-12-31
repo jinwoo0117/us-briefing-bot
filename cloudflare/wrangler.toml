@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 
 # 미국 정규장 근처(한국 시간 밤 10시~아침 7시, 평일)에만 1분마다 실행
 [triggers]
-crons = ["* 13-21 * * 1-5"]
+crons = ["* 13-21 * * MON-FRI"]  # Cloudflare는 1이 일요일이라 숫자 대신 MON-FRI로 적기
 
 # 하루 기록을 넣어 두는 저장소. id는 처음 만들 때 받은 값으로 바꿔 넣기
 [[kv_namespaces]]
