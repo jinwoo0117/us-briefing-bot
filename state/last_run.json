@@ -1,8 +1,7 @@
 {
- "generated_kst": "2026-12-31 08:44",
- "market_date": "2026-12-30",
+ "generated_kst": "2027-01-01 06:40",
+ "market_date": "2026-12-31",
  "problems": [
-  "가격 데이터를 못 받은 종목 1개: VRNS",
   "뉴스 나스닥닷컴: HTTPSConnectionPool(host='www.nasdaq.com', port=443): Read timed out. (read timeout=20)"
  ]
 }

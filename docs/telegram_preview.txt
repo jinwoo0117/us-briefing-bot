@@ -1,59 +1,56 @@
-<b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-30 장)
+<b>🇺🇸 미국증시 마감 브리핑</b> (2026-12-31 장)
 
-<b>📌 FOMC 의사록 공개 속 금리 인상 우려로 3대 지수 하락</b>
-• 연준 의사록에서 인플레이션 정체에 따른 추가 금리 인상 가능성 확인 [55]
-• 미국 원유 재고 급증 발표로 인한 국제유가 하락 [47]
-• 달러화 강세 영향에 따른 금 선물 가격 하락 [53]
-• AI 관련 보안 수요 증가 기대감에 사이버 보안주 강세 [7]
+<b>📌 중동 긴장 고조와 유가 급등에 3대 지수 일제히 하락 마감</b>
+• 미국의 대이란 군사 공격 가능성이 제기되며 지정학적 위험이 고조되었어요 [7], [29]
+• 중동 리스크 확대로 국제유가가 5% 이상 급등하며 증시에 부담을 주었어요 [23], [38]
+• 미국의 구리 관세 부과 및 중국과의 무역 갈등 격화가 투자심리를 냉각시켰어요 [34], [49]
 
 <b>지수</b>
-🔻 S&amp;P 500 7,331.44 (-0.84%)
-🔻 나스닥 24,729.82 (-0.83%)
-🔻 다우 49,962.51 (-0.98%)
-🔻 러셀2000 2,645.17 (-1.53%)
-🔻 반도체(SOXX) 137.82 (-1.54%)
-😨 VIX 16.8 (+8.2%) · 공포탐욕 44 공포
-📊 200일선 위 54%(50일선 42%) · 신고가 6·신저가 3 · AAII 낙관 42%/비관 33%
-💵 10년물 5.07%(+3bp, FRED 12-29) · 달러 106.98(+0.2%) · 환율 1,334.41(-0.2%) · 유가 77.42(-1.9%) · 금 3,534.50(-0.8%)
-🏭 강한 섹터 헬스케어 -0.6% / 약한 섹터 소재 -1.7%
+🔻 S&amp;P 500 7,265.61 (-0.90%)
+🔻 나스닥 24,493.17 (-0.96%)
+🔻 다우 49,520.78 (-0.88%)
+🔻 러셀2000 2,621.44 (-0.90%)
+🔻 반도체(SOXX) 135.67 (-1.56%)
+😨 VIX 17.7 (+5.2%) · 공포탐욕 41 공포
+📊 200일선 위 50%(50일선 36%) · 신고가 0·신저가 2 · AAII 낙관 39%/비관 33%
+💵 10년물 5.06%(-1bp, FRED 12-30) · 달러 107.48(+0.5%) · 환율 1,331.11(+0.0%) · 유가 80.63(+5.6%) · 금 3,584.80(+1.4%)
+🏭 강한 섹터 에너지 +0.1% / 약한 섹터 산업재 -1.5%
 
 <b>💰 거래대금 상위</b>
-🔻 NVDA $21.3B (-2.5%)
-🔻 MU $17.5B (-2.0%)
-🔺 ANT $17.2B (+2.0%)
-🔻 SPCX $14.2B (-2.3%)
-🔻 AAPL $9.3B (-1.0%)
+🔻 NVDA $18.8B (-1.3%)
+🔻 MU $18.0B (-2.6%)
+🔻 ANT $15.5B (-5.7%)
+🔻 META $9.4B (-0.3%)
+🔺 TSLA $9.3B (+0.6%)
 
 <b>🔥 주도테마</b> (종목 평균)
-1. 사이버보안 +5.1%, 1주 +10.4% · 대장주 PANW +3.0%
-2. AI 소프트웨어 +0.7%, 1주 +2.4% · 대장주 MSFT +0.1%
-3. 방산 +0.6%, 1주 -0.9% · 대장주 RTX +0.2%
+1. 전기차·자율주행 +0.6%, 1주 -2.7% · 대장주 TSLA +0.6%
+2. 비만치료제 -0.7%, 1주 -2.8% · 대장주 LLY -0.9%
+3. AI 소프트웨어 -0.7%, 1주 +0.7% · 대장주 MSFT -1.1%
 
 <b>🔎 종목발굴</b>
-• 신고가: PANW, CSCO, NET, OKTA, S
-• 거래량 급증: S
-• 골든크로스: GE, LSCC, VZ, MCD, MDLN
-• 임원 매수: TEAM
-🎲 SPY 감마 마이너스·전환점 734 · 콜월 775 · 풋월 730 · 예상폭 ±0.7%
-🎲 QQQ 감마 마이너스·전환점 672 · 콜월 700 · 풋월 630 · 예상폭 ±0.9%
+• 신고가: RBRK, ZIM
+• 거래량 급증: OLN, FCX, HBM
+• 골든크로스: GE, LSCC, VZ, MCD, CMCSA
+🎲 SPY 감마 마이너스·전환점 729 · 콜월 775 · 풋월 650 · 예상폭 ±0.8%
+🎲 QQQ 감마 마이너스·전환점 668 · 콜월 700 · 풋월 630 · 예상폭 ±1.1%
 
-<b>📰 주요 뉴스</b> (전체 96건은 대시보드)
-• <a href="https://www.fool.com/coverage/stock-market-today/2026/12/30/stock-market-today-dec-30-markets-slide-but-cybersecurity-stocks-gain/?.tsrc=rss">[증시 오늘 12/30] 주요 지수 하락 속 사이버보안주는 상승</a>
-• <a href="https://www.wsj.com/finance/investing/u-s-stocks-extend-losses-as-hopes-of-year-end-rally-fade-b7d1531b?mod=rss_markets_main">미 증시, 연말 산타랠리 기대감 약화되며 하락세 이어져</a>
-• <a href="https://www.investing.com/news/stock-market-news/snapchat-parent-settles-with-states-over-claims-of-harm-to-teen-mental-health-5107427">스냅(SNAP), 청소년 중독 소송 합의 위해 최대 5억 달러 지불 및 플랫폼 개편</a> (외 1곳)
-• <a href="https://www.wsj.com/finance/commodities-futures/oil-declines-as-supply-recovery-offsets-diplomacy-stall-2b6c9c42?mod=rss_markets_main">미국 원유 재고 급증 소식에 국제유가 선물 하락세 지속</a>
-• <a href="https://www.wsj.com/finance/commodities-futures/gold-muted-market-appears-unmoved-by-u-s-strike-on-cuba-de7d2ee0?mod=rss_markets_main">달러 강세 여파에 금 선물 가격 하락 마감</a>
-• <a href="https://www.cnbc.com/2026/12/30/fed-officials-see-more-rate-hikes-ahead-with-some-open-to-bigger-moves-minutes-show.html">연준 의사록 &quot;위원들, 추가 금리 인상 가능성 시사…일부는 빅스텝도 열어두어&quot;</a> (외 1곳)
-• <a href="https://www.cnbc.com/2026/12/30/oracle-broadcom-financing-openai-chips.html">오라클(ORCL), 오픈AI용 칩 자금 조달 위해 브로드컴(AVGO)으로부터 최대 157억 달러 확보 추진</a>
+<b>📰 주요 뉴스</b> (전체 99건은 대시보드)
+🚨[속보] <a href="https://finance.yahoo.com/markets/stocks/articles/p-500-ends-2026-weekly-214503595.html?.tsrc=rss">S&amp;P 500, 주간·월간 하락세로 2026년 마감… 연간 기준으로는 상승</a>
+🚨[속보] <a href="https://www.investing.com/news/stock-market-news/us-stocks-lower-at-close-of-trade-dow-jones-industrial-average-down-088-5109227">미국 증시 하락 마감… 다우 지수 0.88% 하락</a>
+🚨[속보] <a href="https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-fall-trade-212916372.html?.tsrc=rss">[속보] 미 증시 지수 하락… 무역 갈등 고조 및 중동 리스크 재부각 영향</a>
+🚨[속보] <a href="https://www.wsj.com/finance/stocks/u-s-stocks-slide-as-rising-iran-tensions-end-year-on-dour-note-46cd863a?mod=rss_markets_main">이란 긴장 고조에 미 증시 하락… 씁쓸하게 마감한 연말</a>
+🚨[속보] <a href="https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-end-lower-212454435.html?.tsrc=rss">미 증시 지수, 지정학적 리스크와 금리 우려 겹치며 주간 하락 마감</a>
+• <a href="https://finance.yahoo.com/markets/stocks/articles/us-equity-indexes-fall-amid-202608376.html?.tsrc=rss">[속보] 유가 급등과 중국의 차량 수입 금지발 무역 갈등에 미 증시 지수 하락</a>
+• <a href="https://www.wsj.com/finance/treasury-yields-jump-as-oil-prices-rise-73b94106?mod=rss_markets_main">미국 10년물 국채금리, 연 5% 웃돌며 연말 마감</a>
 
 <b>🏦 연준</b>
-• 2026년 12월 8-9일 FOMC 의사록 공개
-• 지역재투자법 규정에 따른 연례 자산 규모 기준 발표
+• 2026년 12월 8-9일 연방공개시장위원회(FOMC) 의사록
 
-<b>📑 중요 공시</b> (전체 8-K 216건)
+<b>📑 중요 공시</b> (전체 8-K 227건)
+• INTC: 임원·이사 변동
+• AON: 임원·이사 변동
 • APO: 중요 계약 체결
-• AXON: 자산 인수·매각 완료
-• FLEX: 중요 계약 체결, 대규모 차입
 • FISV: 임원·이사 변동
 • PPL: 기타 중요 사항
 • NRG: 공정공시(Reg FD), 기타 중요 사항
@@ -61,7 +58,7 @@
 <b>🕵️ 임원 큰 매수</b>
 • KYMR +$19,999,863 (Dir, 10%)
 • BORR +$18,200,000 (Dir)
-• SAGT +$5,775,000 (CEO, 10%)
+• CRK +$7,499,998 (10%)
 
 <b>🗓 다가오는 일정</b>
 • 01/01 미국 증시 휴장 (새해 첫날)
@@ -71,12 +68,39 @@
 • 01/14 TSM 실적
 • 01/14 WFC 실적
 • 01/14 BLK 실적
-👀 2027년 1월 1일 새해 첫날 미국 증시 휴장 일정
-👀 연준의 매파적 스탠스에 따른 미국 10년물 금리 5%대 추이
-👀 1월 중순 예정된 주요 금융주 및 빅테크 실적 발표
+👀 2027년 1월 1일 새해 첫날 미국 증시 휴장
+👀 10년물 국채금리 5%대 안착 여부 및 유가 변동성
+👀 2027년 1월 12일 델타항공(DAL) 실적 발표
 
 👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/#market">대시보드</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#heatmap">히트맵</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#discover">종목발굴</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#calendar">일정</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#sentiment">심리·수급</a> · <a href="https://jinwoo0117.github.io/us-briefing-bot/#etf">ETF 투자</a>
 
-<i>일부 자료 수집 실패 2건 (대시보드 맨 아래 참고)</i>
+<i>일부 자료 수집 실패 1건 (대시보드 맨 아래 참고)</i>
+
+<i>※ 이 자료는 투자 권유가 아니라 정보 제공용이에요. 투자 판단과 책임은 본인에게 있어요.</i>
+
+────────
+
+<b>🗓 주간 리포트</b> (12/28~12/31)
+<b>S&amp;P 500 -2.22%, 나스닥 -2.76% · 가장 강한 섹터 에너지 +1.1%</b>
+
+🔻 S&amp;P 500 -2.22%
+🔻 나스닥 -2.76%
+🔻 다우 -2.02%
+🔻 러셀2000 -2.96%
+🔻 반도체(SOXX) -4.30% · 2주 연속 하락
+
+🏭 강한 섹터 에너지 +1.1%, 헬스케어 -1.0% / 약한 섹터 커뮤니케이션 -3.5%, 부동산 -3.2%
+🚀 많이 오른 큰 회사: RBRK +17.6%, S +13.7%, FCX +10.0%, NTSK +9.3%
+🧊 많이 내린 큰 회사: MU -10.5%, SYM -9.8%, QNT -9.7%, NBIS -9.7%
+🔥 강한 테마: 사이버보안 +8.2%, AI 소프트웨어 +0.7%, 태양광·청정에너지 -1.2%
+💵 10년물 금리 +17bp · 달러인덱스 +1.3% · 원/달러 -0.4% · WTI 유가 -0.4% · 금 -1.7% · 비트코인 +0.2%
+😨 공포탐욕 41 (1주 전 52) · VIX 14.8→17.7
+
+<b>📅 다음 주 볼 것</b>
+• 01/05(화) 실적 RPM
+• 01/06(수) 실적 STZ, CALM
+• 01/07(목) 실적 CMC, APLD, LNN
+
+👉 <a href="https://jinwoo0117.github.io/us-briefing-bot/#weekly">주간 리포트 그림으로 보기</a>
 
 <i>※ 이 자료는 투자 권유가 아니라 정보 제공용이에요. 투자 판단과 책임은 본인에게 있어요.</i>
